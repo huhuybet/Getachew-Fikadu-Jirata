@@ -1051,7 +1051,7 @@
     </div>
   </div>
 
-  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ) -->
+  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ - UPDATE ONLY, DOES NOT SPAM /START) -->
   <div id="editCarModal" class="pin-modal">
     <div class="modal-content" style="width:100%; max-width:440px; margin:20px auto;">
       <div class="modal-header">
@@ -1413,7 +1413,7 @@
         </div>
 
         <div id="adm-orders">
-          <button type="button" class="btn-full btn-gold" style="padding:10px; font-size:13px; margin-bottom:10px;" onclick="syncIncomingOrdersFromTelegram()">
+          <button type="button" class="btn-full btn-gold" style="padding:10px; font-size:13px; margin-bottom:10px;" onclick="syncIncomingOrdersFromTelegram(false)">
             🔄 አዳዲስ የሰዎች ትዕዛዞችንና ስክሪንሾቶችን አምጣ (Sync)
           </button>
           <div id="adminOrdersList"></div>
@@ -1587,13 +1587,14 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v16", defaultRaffles),
-      orders: safeRead("gf_orders_v16", []),
-      banks: safeRead("gf_banks_v16", defaultBanks),
-      winners: safeRead("gf_winners_v16", defaultWinners),
-      usersRegistry: safeRead("gf_users_v16", []),
-      profile: safeRead("gf_profile_v16", { name: "", phone: "", lang: "", tgChatId: "" }),
-      telegram: safeRead("gf_tg_v16", {
+      raffles: safeRead("gf_raffles_v17", defaultRaffles),
+      orders: safeRead("gf_orders_v17", []),
+      banks: safeRead("gf_banks_v17", defaultBanks),
+      winners: safeRead("gf_winners_v17", defaultWinners),
+      usersRegistry: safeRead("gf_users_v17", []),
+      knownBotChatIds: safeRead("gf_botchats_v17", []),
+      profile: safeRead("gf_profile_v17", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v17", {
         token: DEFAULT_BOT_TOKEN,
         channelRaw: DEFAULT_CHANNEL_RAW,
         resolvedChatId: "@getachewufikadujirata1",
@@ -1615,25 +1616,39 @@
       return val;
     }
 
+    function registerBotChatId(cid) {
+      if (!cid) return;
+      const strId = String(cid).trim();
+      if (!strId || strId.startsWith("-100") || strId.startsWith("@")) return;
+      if (!db.knownBotChatIds.includes(strId)) {
+        db.knownBotChatIds.push(strId);
+      }
+    }
+
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v16", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v16", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v16", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v16", JSON.stringify(db.winners));
-        localStorage.setItem("gf_users_v16", JSON.stringify(db.usersRegistry));
-        localStorage.setItem("gf_profile_v16", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v16", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v17", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v17", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v17", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v17", JSON.stringify(db.winners));
+        localStorage.setItem("gf_users_v17", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_botchats_v17", JSON.stringify(db.knownBotChatIds));
+        localStorage.setItem("gf_profile_v17", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v17", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
     // ==========================================
-    // AUTO-CONNECT & RESOLVE CHANNEL + USER IDs ON BOOT & ADMIN
+    // RESOLVE CHANNEL & CAPTURE USER / ADMIN PRIVATE CHAT IDs
     // ==========================================
     async function resolveTelegramIdsSilently() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
       const targetChannel = normalizeChannelIdentifier(db.telegram.channelRaw);
+
+      if (tgUserChatId) {
+        registerBotChatId(tgUserChatId);
+      }
 
       try {
         const chatRes = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(targetChannel)}`);
@@ -1643,9 +1658,8 @@
         }
       } catch (e) {}
 
-      // Also scan recent bot updates to capture user chat_ids and admin private chat_id
       try {
-        const updRes = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`);
+        const updRes = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100&allowed_updates=%5B%22message%22,%22channel_post%22%5D`);
         const updJson = await updRes.json();
         if (updJson && updJson.ok && Array.isArray(updJson.result)) {
           for (const upd of updJson.result) {
@@ -1654,10 +1668,10 @@
 
             if (msg.chat && msg.chat.type === "private") {
               const cid = String(msg.chat.id);
+              registerBotChatId(cid);
               const fn = ((msg.chat.first_name || "") + " " + (msg.chat.last_name || "")).trim().toLowerCase();
               const un = (msg.chat.username || "").toLowerCase();
 
-              // Capture Admin private chat_id silently if name matches Yoni
               if (fn.includes("yoni") || fn.includes("ዮኒ") || un.includes("yoni")) {
                 db.telegram.adminDirectChatId = cid;
                 if (isAuthorizedAdmin() && db.profile) {
@@ -1665,7 +1679,6 @@
                 }
               }
 
-              // Capture current user's chat_id if their registered name matches
               if (db.profile && db.profile.name && !db.profile.tgChatId) {
                 const myFirst = db.profile.name.trim().toLowerCase().split(" ")[0];
                 if (myFirst && fn.includes(myFirst)) {
@@ -1673,7 +1686,6 @@
                 }
               }
 
-              // Match any pending orders missing tgChatId
               db.orders.forEach(o => {
                 if (!o.tgChatId && o.name) {
                   const ordFirst = o.name.trim().toLowerCase().split(" ")[0];
@@ -1698,6 +1710,7 @@
       db.telegram.channelRaw = rawCh;
       if (tgUserChatId && isAuthorizedAdmin()) {
         db.telegram.adminDirectChatId = tgUserChatId;
+        registerBotChatId(tgUserChatId);
       }
 
       statusBox.style.color = "var(--gold)";
@@ -1725,7 +1738,6 @@
         db.telegram.resolvedChatId = numericChannelId;
         saveDB();
 
-        // Send test confirmation into channel & broadcast current raffles to all users
         const testMsg = await sendDirectTelegramBotMessage(
           numericChannelId,
           `✅ <b>${chatJson.result.title || "Getachew Fikadu"}</b> ከቦቱ ጋር በትክክል ተገናኝቷል!`
@@ -1735,11 +1747,11 @@
 
         if (testMsg && testMsg.ok) {
           statusBox.style.color = "var(--green)";
-          statusBox.textContent = `✅ ተገናኝቷል! ቻናል: ${chatJson.result.title} (ID: ${numericChannelId})። ሁሉም ስክሪንሾቶችና ለውጦች በቀጥታ ይሰራጫሉ።`;
+          statusBox.textContent = `✅ ተገናኝቷል! ቻናል: ${chatJson.result.title} (ID: ${numericChannelId})።`;
           showToast("✅ ቦቱና ቻናሉ በትክክል ተገናኝተዋል!");
         } else {
           statusBox.style.color = "var(--red)";
-          statusBox.textContent = "⚠️ ቻናሉ ተገኝቷል ግን ቦቱ መልእክት መላክ አልቻለም፦ " + ((testMsg && testMsg.description) || "ቦቱን ቻናሉ ላይ Admin ያድርጉት");
+          statusBox.textContent = "⚠️ ቦቱን ቻናሉ ላይ Admin አድርጉት፦ " + ((testMsg && testMsg.description) || "");
         }
       } catch (err) {
         statusBox.style.color = "var(--red)";
@@ -1748,7 +1760,28 @@
     }
 
     // ==========================================
-    // ONLINE CLOUD SYNC (ADMIN <-> ALL USERS VIA TELEGRAM CHANNEL)
+    // BROADCAST TO ALL USERS' TELEGRAM BOT MAIN CHAT (/start AREA)
+    // Used ONLY when Admin posts a NEW Car or publishes a Winner (NOT when editing)
+    // ==========================================
+    async function broadcastAnnouncementToAllUsersBotStart(text) {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      if (!token) return;
+
+      await resolveTelegramIdsSilently();
+
+      const allChatIds = new Set(db.knownBotChatIds || []);
+      db.usersRegistry.forEach(u => { if (u.tgChatId) allChatIds.add(String(u.tgChatId)); });
+      db.orders.forEach(o => { if (o.tgChatId) allChatIds.add(String(o.tgChatId)); });
+      if (tgUserChatId) allChatIds.add(String(tgUserChatId));
+
+      for (const cid of allChatIds) {
+        if (!cid || cid.startsWith("-100") || cid.startsWith("@")) continue;
+        await sendDirectTelegramBotMessage(cid, text);
+      }
+    }
+
+    // ==========================================
+    // ONLINE CLOUD SYNC (ADMIN <-> ALL USERS VIA PINNED STATE)
     // ==========================================
     async function broadcastOnlineStateToChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
@@ -1839,13 +1872,13 @@
       } catch (e) {}
     }
 
-    // Pull other users' orders posted into Telegram Channel so Admin sees EVERY user's screenshot & order
+    // Pull other users' orders & screenshots into Admin Panel automatically
     async function syncIncomingOrdersFromTelegram(silent = false) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
       if (!silent) showToast("🔄 ትዕዛዞችን በመፈተሽ ላይ...");
       try {
-        const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`);
+        const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100&allowed_updates=%5B%22message%22,%22channel_post%22%5D`);
         const json = await resp.json();
         if (json && json.ok && Array.isArray(json.result)) {
           let addedCount = 0;
@@ -1853,9 +1886,9 @@
             const msg = upd.channel_post || upd.message;
             if (!msg) continue;
 
-            // Capture user's direct bot chat_id when they message or /start the bot
             if (msg.chat && msg.chat.type === "private") {
               const uid = String(msg.chat.id);
+              registerBotChatId(uid);
               const uName = ((msg.chat.first_name || "") + " " + (msg.chat.last_name || "")).trim().toLowerCase();
               if (uName.includes("yoni") || uName.includes("ዮኒ")) {
                 db.telegram.adminDirectChatId = uid;
@@ -1867,7 +1900,6 @@
               });
             }
 
-            // Parse #GF_ORDER_DATA JSON tag posted to channel by other users
             const captionText = msg.caption || msg.text || "";
             const markerIdx = captionText.indexOf("#GF_ORDER_DATA:");
             if (markerIdx !== -1) {
@@ -1890,6 +1922,7 @@
                       photoUrl = `https://api.telegram.org/file/bot${token}/${fJson.result.file_path}`;
                     }
                   }
+                  if (parsed.tgChatId) registerBotChatId(parsed.tgChatId);
                   db.orders.unshift({
                     ...parsed,
                     receipt: photoUrl || parsed.receipt || "",
@@ -1917,7 +1950,9 @@
     }
 
     // ==========================================
-    // DIRECT SCREENSHOT UPLOAD TO CHANNEL + PRIVATE ADMIN BOT CHAT
+    // SEPARATED ROUTING:
+    // 1) RECEIPT DETAILS -> CHANNEL (@getachewufikadujirata1) & ADMIN ONLY (NEVER USER CHAT)
+    // 2) ACCEPT / REJECT -> USER'S TELEGRAM BOT MAIN CHAT (/start AREA) ONLY
     // ==========================================
     function dataURLToBlob(dataUrl) {
       const parts = dataUrl.split(",");
@@ -1931,7 +1966,6 @@
 
     async function sendPhotoOrDocToTarget(token, targetChatId, blob, caption, orderId) {
       if (!token || !targetChatId || !blob) return false;
-      // 1. Try sendPhoto
       try {
         const fd = new FormData();
         fd.append("chat_id", targetChatId);
@@ -1942,7 +1976,6 @@
         if (json && json.ok) return true;
       } catch (e) {}
 
-      // 2. Fallback sendDocument
       try {
         const fd2 = new FormData();
         fd2.append("chat_id", targetChatId);
@@ -1953,7 +1986,6 @@
         if (json2 && json2.ok) return true;
       } catch (e) {}
 
-      // 3. Fallback sendMessage so order never gets lost
       try {
         const resp3 = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: "POST",
@@ -1967,11 +1999,10 @@
       return false;
     }
 
-    async function forwardReceiptToChannel(order, dataUrl, fileObj) {
+    async function forwardReceiptToChannelAndAdminOnly(order, dataUrl, fileObj) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return false;
 
-      // Ensure channel numeric ID is resolved first
       if (!db.telegram.resolvedChatId || !db.telegram.resolvedChatId.startsWith("-100")) {
         await resolveTelegramIdsSilently();
       }
@@ -1993,7 +2024,7 @@
         createdAt: order.createdAt
       });
 
-      const caption =
+      const channelCaption =
         `🧾 አዲስ የክፍያ ማረጋገጫ\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `🆔 ትዕዛዝ: #${order.id}\n` +
@@ -2008,12 +2039,12 @@
 
       const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
 
-      // Send directly to the Telegram Channel
-      const sentToChannel = await sendPhotoOrDocToTarget(token, channelTarget, blob, caption, order.id);
+      // 1. Send receipt & order details to the Channel (@getachewufikadujirata1)
+      const sentToChannel = await sendPhotoOrDocToTarget(token, channelTarget, blob, channelCaption, order.id);
 
-      // Also silently send directly to Admin's private Telegram bot chat if available
-      if (adminPrivateChat && adminPrivateChat !== channelTarget) {
-        sendPhotoOrDocToTarget(token, adminPrivateChat, blob, caption, order.id);
+      // 2. Also send to Admin's private bot chat (only if adminDirectChatId is known and not the buyer's chat)
+      if (adminPrivateChat && adminPrivateChat !== channelTarget && adminPrivateChat !== order.tgChatId) {
+        sendPhotoOrDocToTarget(token, adminPrivateChat, blob, channelCaption, order.id);
       }
 
       return sentToChannel;
@@ -2110,12 +2141,15 @@
     }
 
     function checkFirstEntrySignUp() {
-      if (tgUserChatId && db.profile && db.profile.phone) {
-        db.profile.tgChatId = tgUserChatId;
-        if (isAuthorizedAdmin()) {
-          db.telegram.adminDirectChatId = tgUserChatId;
+      if (tgUserChatId) {
+        registerBotChatId(tgUserChatId);
+        if (db.profile && db.profile.phone) {
+          db.profile.tgChatId = tgUserChatId;
+          if (isAuthorizedAdmin()) {
+            db.telegram.adminDirectChatId = tgUserChatId;
+          }
+          saveDB();
         }
-        saveDB();
       }
       if (db.profile && db.profile.lang) {
         currentLang = db.profile.lang;
@@ -2195,6 +2229,8 @@
         tgChatId: tgUserChatId || (db.profile && db.profile.tgChatId) || ""
       };
 
+      if (tgUserChatId) registerBotChatId(tgUserChatId);
+
       if (phone === ADMIN_ALLOWED_PHONE && ADMIN_ALLOWED_NAMES.includes(name.toLowerCase()) && tgUserChatId) {
         db.telegram.adminDirectChatId = tgUserChatId;
       }
@@ -2240,7 +2276,10 @@
         return;
       }
 
-      if (tgUserChatId) foundUser.tgChatId = tgUserChatId;
+      if (tgUserChatId) {
+        foundUser.tgChatId = tgUserChatId;
+        registerBotChatId(tgUserChatId);
+      }
       foundUser.lang = currentLang;
       db.profile = foundUser;
       if (isAuthorizedAdmin() && tgUserChatId) {
@@ -2320,13 +2359,13 @@
       }
     });
 
-    // Auto-sync incoming orders every 6 seconds while Admin panel is open
+    // Auto-sync incoming orders every 5 seconds while Admin panel is open
     setInterval(() => {
       const adminModal = document.getElementById("adminModal");
       if (adminModal && adminModal.classList.contains("open") && isAuthorizedAdmin()) {
         syncIncomingOrdersFromTelegram(true);
       }
-    }, 6000);
+    }, 5000);
 
     function compressImageFile(file, maxWidth, quality, callback) {
       const reader = new FileReader();
@@ -2367,7 +2406,7 @@
     }
 
     // ==========================================
-    // EDIT CAR SETTINGS MODAL (UNLIMITED COUNT + % SYNC + ONLINE BROADCAST)
+    // EDIT CAR SETTINGS MODAL (UPDATE ONLY - NO /START BROADCAST)
     // ==========================================
     function openEditCarModal(id) {
       const r = db.raffles.find(x => x.id === id);
@@ -2450,7 +2489,8 @@
       if (selectedRaffleId === r.id && isGridOpen) {
         renderNumberGrid();
       }
-      showToast(`✅ ተቀምጧል! (${newTotal} ቲኬቶች) ለሁሉም ተሰራጭቷል።`);
+      showToast(`✅ ማደሻው ተቀምጧል! (${newTotal} ቲኬቶች)`);
+      // Sync state silently without spamming users' /start chat
       broadcastOnlineStateToChannel();
     }
 
@@ -2565,7 +2605,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v16", db.raffles);
+      db.raffles = safeRead("gf_raffles_v17", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2668,7 +2708,7 @@
     // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v16", db.raffles);
+      db.raffles = safeRead("gf_raffles_v17", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -2916,8 +2956,8 @@
       db.orders.unshift(newOrder);
       saveDB();
 
-      // Send directly to Telegram Channel & Admin Private Bot Chat
-      await forwardReceiptToChannel(newOrder, uploadedReceiptData, rawReceiptFile);
+      // Send receipt & order details ONLY to Channel & Admin (never to user's /start chat)
+      await forwardReceiptToChannelAndAdminOnly(newOrder, uploadedReceiptData, rawReceiptFile);
 
       btn.disabled = false;
       btn.textContent = "ቀጥልና አረጋግጥ ✓";
@@ -3099,6 +3139,7 @@
       renderAdminOrders();
     }
 
+    // ONLY Accept / Reject decision message goes to User's Telegram Bot main chat (/start area)
     async function executeOrderDecision(orderId, decision) {
       pendingDecisionConfirm = null;
       const order = db.orders.find(o => o.id === orderId);
@@ -3108,7 +3149,6 @@
       order.locked = true;
       saveDB();
 
-      // If user's Telegram chat_id wasn't captured yet, scan bot updates right now
       if (!order.tgChatId) {
         await resolveTelegramIdsSilently();
       }
@@ -3129,7 +3169,6 @@
           `የትዕዛዝ #${order.id} (<b>${countText} ቁጥሮች: ${numsStr}</b>) ክፍያዎ ውድቅ ተደርጓል። ለዝርዝር መረጃ Gech app ይክፈቱ ወይም እርዳታ ይጠይቁ።`;
       }
 
-      // Send directly to User's Main Telegram Bot Chat (/start area)
       const targetUserChat = order.tgChatId || (db.profile && db.profile.phone === order.phone ? db.profile.tgChatId : "");
       const res = await sendDirectTelegramBotMessage(targetUserChat, userMsg);
 
@@ -3152,6 +3191,7 @@
       });
     }
 
+    // Adding a NEW Car notifies all users in their Telegram Bot /start chat
     async function addNewRaffle() {
       const title = document.getElementById("newCarTitle").value.trim();
       const model = document.getElementById("newCarModel").value.trim();
@@ -3193,6 +3233,15 @@
       saveDB();
 
       await broadcastOnlineStateToChannel();
+
+      // Send new car announcement directly to all users' Telegram Bot /start chat
+      const newCarAnnouncement =
+        `🚗 <b>አዲስ የመኪና ዕጣ ተለቋል!</b>\n` +
+        `🏆 መኪና: <b>${newRaffle.title}</b> (${newRaffle.model})\n` +
+        `🎟️ የትኬት ዋጋ: <b>${newRaffle.price.toLocaleString()} Birr</b>\n` +
+        `🔢 ጠቅላላ ትኬት: <b>${newRaffle.totalTickets}</b>\n` +
+        `Gech app ከፍተው የዕድል ቁጥርዎን አሁኑኑ ይቁረጡ!`;
+      await broadcastAnnouncementToAllUsersBotStart(newCarAnnouncement);
 
       btn.disabled = false;
       btn.textContent = "+ መኪና መዝግብና ለሁሉም ልቀቅ";
@@ -3246,7 +3295,8 @@
       });
     }
 
-    function publishWinner() {
+    // Publishing a Winner notifies all users in their Telegram Bot /start chat
+    async function publishWinner() {
       const name = document.getElementById("winName").value.trim();
       const phone = document.getElementById("winPhone").value.trim();
       const lottery = document.getElementById("winLottery").value.trim();
@@ -3258,6 +3308,16 @@
       saveDB();
       renderAdminWinners();
       broadcastOnlineStateToChannel();
+
+      const winnerAnnouncement =
+        `🏆 <b>አዲስ የዕጣ አሸናፊ ተለይቷል!</b>\n` +
+        `👤 አሸናፊ: <b>${name}</b>\n` +
+        `🚗 ዕጣ: <b>${lottery}</b>\n` +
+        `🎟️ አሸናፊ ቲኬት: <b>${ticket}</b>\n` +
+        `🎁 ሽልማት: <b>${prize}</b>\n` +
+        `እንኳን ደስ አለዎት!`;
+      await broadcastAnnouncementToAllUsersBotStart(winnerAnnouncement);
+
       document.getElementById("notifDot").style.display = "block";
       showToast("🏆 አሸናፊው ለሁሉም ተጠቃሚ ተለቋል!");
     }
