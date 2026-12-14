@@ -1460,10 +1460,10 @@
 
         <div id="adm-banks" class="hidden">
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
-            <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">+ አዲስ ባንክ / ቴሌብር ጨምር</h4>
-            <input type="text" id="newBankName" class="input-field" placeholder="የባንኩ ስም (ምሳሌ: Commercial Bank / Telebirr / Awash)" style="margin-bottom:6px;" />
+            <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">+ አዲስ ባንክ ጨምር</h4>
+            <input type="text" id="newBankName" class="input-field" placeholder="የባንኩ ስም (ምሳሌ: Commercial Bank of Ethiopia)" style="margin-bottom:6px;" />
             <input type="text" id="newBankHolder" class="input-field" placeholder="የአካውንት ባለቤት ስም (Getachew Fikadu Jirata)" style="margin-bottom:6px;" />
-            <input type="text" id="newBankAcc" class="input-field" placeholder="የአካውንት ወይም ስልክ ቁጥር" style="margin-bottom:8px;" />
+            <input type="text" id="newBankAcc" class="input-field" placeholder="የአካውንት ቁጥር" style="margin-bottom:8px;" />
             <button type="button" class="btn-full btn-green" onclick="addNewBank()">+ ባንክ አስቀምጥ</button>
           </div>
           <div id="adminBanksEditor"></div>
@@ -1560,9 +1560,9 @@
       }
     ];
 
+    // Commercial Bank of Ethiopia ONLY (Telebirr removed as requested)
     const defaultBanks = [
-      { id: "cbe", name: "Commercial Bank of Ethiopia", holder: "Getachew Fikadu Jirata", account: "1000528139489" },
-      { id: "telebirr", name: "Telebirr (ቴሌብር)", holder: "Getachew Fikadu", account: "0946161962" }
+      { id: "cbe", name: "Commercial Bank of Ethiopia", holder: "Getachew Fikadu Jirata", account: "1000822855947" }
     ];
 
     const defaultWinners = [
@@ -1587,14 +1587,14 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v17", defaultRaffles),
-      orders: safeRead("gf_orders_v17", []),
-      banks: safeRead("gf_banks_v17", defaultBanks),
-      winners: safeRead("gf_winners_v17", defaultWinners),
-      usersRegistry: safeRead("gf_users_v17", []),
-      knownBotChatIds: safeRead("gf_botchats_v17", []),
-      profile: safeRead("gf_profile_v17", { name: "", phone: "", lang: "", tgChatId: "" }),
-      telegram: safeRead("gf_tg_v17", {
+      raffles: safeRead("gf_raffles_v18", defaultRaffles),
+      orders: safeRead("gf_orders_v18", []),
+      banks: safeRead("gf_banks_v18", defaultBanks),
+      winners: safeRead("gf_winners_v18", defaultWinners),
+      usersRegistry: safeRead("gf_users_v18", []),
+      knownBotChatIds: safeRead("gf_botchats_v18", []),
+      profile: safeRead("gf_profile_v18", { name: "", phone: "", lang: "", tgChatId: "" }),
+      telegram: safeRead("gf_tg_v18", {
         token: DEFAULT_BOT_TOKEN,
         channelRaw: DEFAULT_CHANNEL_RAW,
         resolvedChatId: "@getachewufikadujirata1",
@@ -1627,14 +1627,14 @@
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v17", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v17", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v17", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v17", JSON.stringify(db.winners));
-        localStorage.setItem("gf_users_v17", JSON.stringify(db.usersRegistry));
-        localStorage.setItem("gf_botchats_v17", JSON.stringify(db.knownBotChatIds));
-        localStorage.setItem("gf_profile_v17", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v17", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v18", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v18", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v18", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v18", JSON.stringify(db.winners));
+        localStorage.setItem("gf_users_v18", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_botchats_v18", JSON.stringify(db.knownBotChatIds));
+        localStorage.setItem("gf_profile_v18", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v18", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
@@ -1951,7 +1951,7 @@
 
     // ==========================================
     // SEPARATED ROUTING:
-    // 1) RECEIPT DETAILS -> CHANNEL (@getachewufikadujirata1) & ADMIN ONLY (NEVER USER CHAT)
+    // 1) RECEIPT DETAILS -> CHANNEL (@getachewufikadujirata1) & ADMIN PANEL ONLY (NEVER USER CHAT)
     // 2) ACCEPT / REJECT -> USER'S TELEGRAM BOT MAIN CHAT (/start AREA) ONLY
     // ==========================================
     function dataURLToBlob(dataUrl) {
@@ -2042,7 +2042,7 @@
       // 1. Send receipt & order details to the Channel (@getachewufikadujirata1)
       const sentToChannel = await sendPhotoOrDocToTarget(token, channelTarget, blob, channelCaption, order.id);
 
-      // 2. Also send to Admin's private bot chat (only if adminDirectChatId is known and not the buyer's chat)
+      // 2. Also send to Admin's private bot chat (ensures getUpdates delivers it directly to Admin Panel)
       if (adminPrivateChat && adminPrivateChat !== channelTarget && adminPrivateChat !== order.tgChatId) {
         sendPhotoOrDocToTarget(token, adminPrivateChat, blob, channelCaption, order.id);
       }
@@ -2605,7 +2605,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v17", db.raffles);
+      db.raffles = safeRead("gf_raffles_v18", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2708,7 +2708,7 @@
     // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v17", db.raffles);
+      db.raffles = safeRead("gf_raffles_v18", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
