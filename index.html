@@ -51,7 +51,6 @@
       min-height: 100vh;
     }
 
-    /* Entry Gate (Language -> Login / Sign Up) */
     .signup-gate {
       display: none;
       position: fixed;
@@ -65,9 +64,7 @@
       align-items: center;
       justify-content: center;
     }
-    .signup-gate.open {
-      display: flex;
-    }
+    .signup-gate.open { display: flex; }
     .signup-card {
       width: 100%;
       max-width: 420px;
@@ -117,7 +114,6 @@
       color: #090b10;
     }
 
-    /* Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -131,9 +127,7 @@
       justify-content: space-between;
       gap: 6px;
     }
-    body.light-theme .topbar {
-      background: rgba(255, 255, 255, 0.95);
-    }
+    body.light-theme .topbar { background: rgba(255, 255, 255, 0.95); }
 
     .brand {
       display: flex;
@@ -166,7 +160,6 @@
       align-items: center;
       gap: 5px;
     }
-
     .signup-pill-btn {
       background: var(--gold-dim);
       color: var(--gold);
@@ -181,7 +174,6 @@
       align-items: center;
       gap: 4px;
     }
-
     .lang-select {
       background: var(--bg-card-2);
       color: var(--text-main);
@@ -192,7 +184,6 @@
       font-weight: 700;
       outline: none;
     }
-
     .icon-btn {
       position: relative;
       width: 36px;
@@ -314,20 +305,9 @@
       border-radius: 8px;
     }
 
-    .card-body {
-      padding: 15px;
-    }
-    .card-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin-bottom: 2px;
-    }
-    .card-model {
-      font-size: 12px;
-      color: var(--green);
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
+    .card-body { padding: 15px; }
+    .card-title { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+    .card-model { font-size: 12px; color: var(--green); font-weight: 700; margin-bottom: 12px; }
 
     .countdown-grid {
       display: grid;
@@ -342,15 +322,8 @@
       padding: 8px 4px;
       text-align: center;
     }
-    .time-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold);
-    }
-    .time-lbl {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
+    .time-val { font-size: 18px; font-weight: 800; color: var(--gold); }
+    .time-lbl { font-size: 10px; color: var(--text-muted); }
 
     .prog-header {
       display: flex;
@@ -359,9 +332,7 @@
       font-weight: 700;
       margin-bottom: 6px;
     }
-    .prog-pct {
-      color: var(--green);
-    }
+    .prog-pct { color: var(--green); }
     .prog-track {
       width: 100%;
       height: 8px;
@@ -375,11 +346,7 @@
       background: linear-gradient(90deg, #10b981, #34d399);
       border-radius: 999px;
     }
-    .prog-rem {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
+    .prog-rem { font-size: 11px; color: var(--text-muted); margin-bottom: 14px; }
 
     .card-footer {
       display: flex;
@@ -389,22 +356,10 @@
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
-    .meta-item {
-      display: flex;
-      flex-direction: column;
-    }
-    .meta-lbl {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-    .meta-val {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--gold);
-    }
-    .meta-val.white {
-      color: var(--text-main);
-    }
+    .meta-item { display: flex; flex-direction: column; }
+    .meta-lbl { font-size: 10px; color: var(--text-muted); }
+    .meta-val { font-size: 14px; font-weight: 800; color: var(--gold); }
+    .meta-val.white { color: var(--text-main); }
 
     .btn-buy {
       background: linear-gradient(135deg, #ffca28, #e09f00);
@@ -421,11 +376,7 @@
       box-shadow: 0 4px 14px rgba(245, 180, 0, 0.28);
     }
 
-    .search-box {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .search-box { display: flex; gap: 8px; margin-bottom: 14px; }
     .input-field {
       width: 100%;
       background: var(--bg-card);
@@ -436,9 +387,7 @@
       font-size: 15px;
       outline: none;
     }
-    .input-field:focus {
-      border-color: var(--gold);
-    }
+    .input-field:focus { border-color: var(--gold); }
     .input-locked {
       background: var(--bg-input);
       border: 1px solid var(--border-gold);
@@ -451,12 +400,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    .pin-input {
-      text-align: center;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 10px;
-    }
+    .pin-input { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 10px; }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -470,17 +414,10 @@
       padding: 12px;
       text-align: center;
     }
-    .stat-num {
-      font-size: 20px;
-      font-weight: 800;
-    }
+    .stat-num { font-size: 20px; font-weight: 800; }
     .stat-num.green { color: var(--green); }
     .stat-num.gold { color: var(--gold); }
-    .stat-name {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .stat-name { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
     .ticket-item {
       background: var(--bg-card);
@@ -489,17 +426,11 @@
       padding: 14px;
       margin-bottom: 10px;
     }
-    .status-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
+    .status-badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .status-active { background: var(--green-dim); color: var(--green); }
     .status-pending { background: var(--gold-dim); color: var(--gold); }
     .status-rejected { background: var(--red-dim); color: var(--red); }
 
-    /* Clean File Picker Box */
     .clean-file-box {
       border: 1px solid var(--border-gold);
       border-radius: 12px;
@@ -507,12 +438,7 @@
       background: var(--bg-input);
       margin-bottom: 12px;
     }
-    .choose-file-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
+    .choose-file-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .choose-file-btn {
       background: var(--gold);
       color: #090b10;
@@ -531,7 +457,6 @@
       white-space: nowrap;
     }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -544,9 +469,7 @@
       padding: 8px 0 12px;
       z-index: 40;
     }
-    body.light-theme .bottom-nav {
-      background: rgba(255, 255, 255, 0.97);
-    }
+    body.light-theme .bottom-nav { background: rgba(255, 255, 255, 0.97); }
     .nav-item {
       display: flex;
       flex-direction: column;
@@ -561,12 +484,8 @@
       padding: 6px 18px;
       border-radius: 12px;
     }
-    .nav-item.active {
-      color: var(--gold);
-      background: var(--gold-dim);
-    }
+    .nav-item.active { color: var(--gold); background: var(--gold-dim); }
 
-    /* FULL SCREEN BUY VIEW */
     .fullscreen-view {
       display: none;
       position: fixed;
@@ -579,9 +498,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
-    .fullscreen-view.open {
-      display: block;
-    }
+    .fullscreen-view.open { display: block; }
     .fs-topbar {
       position: sticky;
       top: 0;
@@ -593,9 +510,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    body.light-theme .fs-topbar {
-      background: rgba(255, 255, 255, 0.96);
-    }
+    body.light-theme .fs-topbar { background: rgba(255, 255, 255, 0.96); }
     .back-btn-large {
       width: 44px;
       height: 44px;
@@ -610,11 +525,7 @@
       justify-content: center;
       cursor: pointer;
     }
-    .fs-body {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px 14px 90px;
-    }
+    .fs-body { max-width: 480px; margin: 0 auto; padding: 16px 14px 90px; }
 
     .modal {
       display: none;
@@ -625,9 +536,7 @@
       overflow-y: auto;
       padding: 14px;
     }
-    .modal.open {
-      display: block;
-    }
+    .modal.open { display: block; }
     .modal-content {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -657,7 +566,6 @@
       justify-content: center;
     }
 
-    /* Full Screen Image Lightbox */
     .img-lightbox {
       display: none;
       position: fixed;
@@ -671,17 +579,9 @@
       justify-content: center;
       padding: 16px;
     }
-    .img-lightbox.open {
-      display: flex;
-    }
-    .img-lightbox img {
-      max-width: 100%;
-      max-height: 82vh;
-      border-radius: 12px;
-      object-fit: contain;
-    }
+    .img-lightbox.open { display: flex; }
+    .img-lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; object-fit: contain; }
 
-    /* Modals */
     .pin-modal {
       display: none;
       position: fixed;
@@ -693,11 +593,8 @@
       justify-content: center;
       padding: 16px;
     }
-    .pin-modal.open {
-      display: flex;
-    }
+    .pin-modal.open { display: flex; }
 
-    /* Unified Ticket Price & Select Numbers Box */
     .unified-picker-box {
       background: var(--bg-card);
       border: 1px solid var(--border-gold);
@@ -713,11 +610,7 @@
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
     }
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .qty-controls { display: flex; align-items: center; gap: 14px; }
     .qty-btn {
       width: 38px;
       height: 38px;
@@ -745,7 +638,6 @@
       gap: 7px;
     }
 
-    /* Inner Number Selection Container */
     .inner-grid-section {
       display: none;
       background: var(--bg-card);
@@ -754,11 +646,8 @@
       padding: 12px;
       margin-bottom: 14px;
     }
-    .inner-grid-section.open {
-      display: block;
-    }
+    .inner-grid-section.open { display: block; }
 
-    /* Ticket Grid */
     .legend-row {
       display: flex;
       justify-content: space-between;
@@ -769,16 +658,8 @@
       border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .leg-item {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-    }
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; }
     .num-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -878,7 +759,6 @@
     .btn-red { background: var(--red); color: #fff; }
     .btn-disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
 
-    /* Two-step Confirmation Overlay inside Order Card */
     .confirm-box {
       margin-top: 8px;
       padding: 10px;
@@ -950,7 +830,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- FIRST-ENTRY GATE: STEP 1 LANGUAGE -> STEP 2 SIGN UP / LOGIN -->
+  <!-- FIRST-ENTRY GATE -->
   <div id="signUpGate" class="signup-gate">
     <div class="signup-card">
       <div style="text-align:center; margin-bottom:18px;">
@@ -961,7 +841,6 @@
         <p style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="gateSubtitle">ቋንቋ ይምረጡ • Select Language • Afaan Filadhaa</p>
       </div>
 
-      <!-- STEP 1: LANGUAGE CHOICE -->
       <div id="gateStepLang">
         <button type="button" class="lang-choice-btn" onclick="selectInitialLanguage('am')">
           <span>🇪🇹 አማርኛ (Amharic)</span>
@@ -977,14 +856,12 @@
         </button>
       </div>
 
-      <!-- STEP 2: SIGN UP / LOGIN TABS -->
       <div id="gateStepForm" class="hidden">
         <div class="auth-switch-tabs">
           <button type="button" class="auth-tab-btn active" id="tabBtnSignUp" onclick="switchAuthMode('signup')">📝 ተመዝገብ (Sign Up)</button>
           <button type="button" class="auth-tab-btn" id="tabBtnLogin" onclick="switchAuthMode('login')">🔑 ግባ (Login)</button>
         </div>
 
-        <!-- SIGN UP PANEL -->
         <div id="authSignUpPanel">
           <label style="font-size:12px; font-weight:700; color:var(--gold); display:block; margin-bottom:6px;" id="gateNameLabel">
             ስም (Name)
@@ -1004,7 +881,6 @@
           </button>
         </div>
 
-        <!-- LOGIN PANEL -->
         <div id="authLoginPanel" class="hidden">
           <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px; line-height:1.5;">
             ቀድመው የተመዘገቡበትን <strong>ስልክ ቁጥር (09...)</strong> ወይም <strong>ስም</strong> ያስገቡ፦
@@ -1035,7 +911,7 @@
     <img id="lightboxImg" src="" onclick="event.stopPropagation()" />
   </div>
 
-  <!-- DELETE CONFIRMATION PIN MODAL (PASSWORD: 4616) -->
+  <!-- DELETE CONFIRMATION PIN MODAL -->
   <div id="deletePinModal" class="pin-modal">
     <div class="modal-content" style="width:100%; max-width:360px; margin:0;">
       <div class="modal-header">
@@ -1051,7 +927,7 @@
     </div>
   </div>
 
-  <!-- EDIT CAR SETTINGS MODAL (⚙️ ሲቲንግ) -->
+  <!-- EDIT CAR SETTINGS MODAL -->
   <div id="editCarModal" class="pin-modal">
     <div class="modal-content" style="width:100%; max-width:440px; margin:20px auto;">
       <div class="modal-header">
@@ -1083,7 +959,7 @@
           <input type="number" id="editCarPrice" class="input-field" />
         </div>
         <div>
-          <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት (140 / 1100 / 2500...)</label>
+          <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት (140 / 300 / 1100...)</label>
           <input type="number" id="editCarTotal" class="input-field" oninput="syncEditSoldFromPercent()" />
         </div>
       </div>
@@ -1107,7 +983,7 @@
       <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:3px;">ገለጻ (Description)</label>
       <textarea id="editCarDesc" class="input-field" style="margin-bottom:10px;"></textarea>
 
-      <button type="button" class="btn-full btn-green" onclick="saveEditedCar()">💾 ለውጡን አስቀምጥ (ለሁሉም ይሰራጫል)</button>
+      <button type="button" id="btnSaveEditedCar" class="btn-full btn-green" onclick="saveEditedCar()">💾 ለውጡን አስቀምጥ (ለሁሉም ይሰራጫል)</button>
     </div>
   </div>
 
@@ -1193,7 +1069,7 @@
       <div id="userTicketsList"></div>
     </section>
 
-    <!-- TAB 3: PROFILE (LOCKED READ-ONLY + LOGOUT BUTTON) -->
+    <!-- TAB 3: PROFILE -->
     <section id="tab-profile" class="section">
       <div class="card" style="padding:20px; text-align:center;">
         <div style="width:68px; height:68px; border-radius:50%; background:var(--gold-dim); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; color:var(--gold); margin:0 auto 12px;">
@@ -1266,7 +1142,6 @@
     </div>
 
     <div class="fs-body">
-      <!-- STEP 1: Car Details + Quantity + Select Numbers Button -->
       <div id="buyStep1">
         <div style="position:relative; height:190px; border-radius:16px; overflow:hidden; margin-bottom:14px; border:1px solid var(--border);">
           <img id="modalCarImg" src="" style="width:100%; height:100%; object-fit:cover;" />
@@ -1297,7 +1172,6 @@
           </button>
         </div>
 
-        <!-- Inner Ticket Number Selection Part (HIDDEN until clicked) -->
         <div id="innerGridSection" class="inner-grid-section">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span style="font-size:13px; font-weight:800; color:var(--gold);">የዕድል ቁጥሮችዎን ይምረጡ (<span id="selectedCountLabel">0</span>/<span id="targetQtyLabel">1</span>)</span>
@@ -1319,7 +1193,6 @@
         </div>
       </div>
 
-      <!-- STEP 2: Full Name & Phone -->
       <div id="buyStep2" class="hidden">
         <div style="background:var(--bg-card); padding:14px; border-radius:14px; margin-bottom:14px; border:1px solid var(--border-gold);">
           <div style="font-size:12px; color:var(--text-muted);" id="summaryTitle">17 Gech Mekina Ekub</div>
@@ -1339,7 +1212,6 @@
         </div>
       </div>
 
-      <!-- STEP 3: Bank Details + Clean Choose File Screenshot Upload -->
       <div id="buyStep3" class="hidden">
         <div style="background:rgba(239,68,68,0.14); border:1px solid var(--red); border-radius:12px; padding:11px; margin-bottom:12px; font-size:12px; color:#fca5a5; line-height:1.5;">
           ⚠️ <strong>ማሳሰቢያ፦</strong> ክፍያ ሳይፈጽሙ እና ትክክለኛ የክፍያ ደረሰኝ ፎቶ ሳያያይዙ ጥያቄ አይላኩ! ቁጥሩ በቀይ የሚቆለፈው ክፍያዎ ሲረጋገጥ ብቻ ነው።
@@ -1370,7 +1242,6 @@
         </div>
       </div>
 
-      <!-- STEP 4: Big Circle Checkmark Confirmation -->
       <div id="buyStep4" class="hidden" style="text-align:center; padding:30px 10px;">
         <div class="big-check-circle">
           <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1400,7 +1271,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: PRIVATE ADMIN PANEL (0946161962 + NAME "ዮኒ" ONLY • 5 TAPS) -->
+  <!-- MODAL 3: PRIVATE ADMIN PANEL -->
   <div id="adminModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -1484,7 +1355,7 @@
           <div style="background:var(--bg-input); padding:14px; border-radius:12px;">
             <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቦትና ቻናል ማገናኛ</h4>
             <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
-              ቦቱና ቻናሉ በራሳቸው ተገናኝተዋል። አስፈላጊ ከሆነ <strong>«🔌 አገናኝና አረጋግጥ»</strong> የሚለውን ይጫኑ፦
+              ቦቱን ከከፈቱ በኋላ <strong>«🔌 አገናኝና አረጋግጥ»</strong> የሚለውን ይጫኑ፤ ሁሉም ተጠቃሚዎች ከአንተ ጋር ይገናኛሉ፦
             </p>
             <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token</label>
             <input type="text" id="tgBotTokenInput" class="input-field" value="9258869727:AAHzdpCacNEUSJqKPdWOiRhzAMl7PIzAios" style="margin-bottom:8px;" />
@@ -1652,6 +1523,35 @@
     }
 
     // ==========================================
+    // UPLOAD CAR IMAGE TO TELEGRAM SO ALL USERS SEE THE REAL PHOTO
+    // ==========================================
+    async function uploadCarImageToTelegram(dataUrl) {
+      if (!dataUrl || !dataUrl.startsWith("data:")) return dataUrl;
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      const chatId = (db.telegram && db.telegram.resolvedChatId) || DEFAULT_CHANNEL_USERNAME;
+      if (!token || !chatId) return dataUrl;
+
+      try {
+        const blob = dataURLToBlob(dataUrl);
+        const fd = new FormData();
+        fd.append("chat_id", chatId);
+        fd.append("photo", blob, `car_${Date.now()}.jpg`);
+        fd.append("caption", "#GF_CAR_IMAGE");
+        const resp = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
+        const json = await resp.json();
+        if (json && json.ok && json.result && Array.isArray(json.result.photo) && json.result.photo.length > 0) {
+          const best = json.result.photo[json.result.photo.length - 1];
+          const fRes = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${best.file_id}`);
+          const fJson = await fRes.json();
+          if (fJson && fJson.ok && fJson.result && fJson.result.file_path) {
+            return `https://api.telegram.org/file/bot${token}/${fJson.result.file_path}`;
+          }
+        }
+      } catch (e) {}
+      return dataUrl;
+    }
+
+    // ==========================================
     // GLOBAL AUTO-CONNECTION FOR ALL USERS + ADMIN ORDER DELIVERY
     // ==========================================
     async function resolveTelegramIdsSilently() {
@@ -1661,6 +1561,10 @@
 
       if (tgUserChatId) {
         registerBotChatId(tgUserChatId);
+        if (isAuthorizedAdmin()) {
+          db.telegram.adminDirectChatId = tgUserChatId;
+          db.profile.tgChatId = tgUserChatId;
+        }
       }
 
       try {
@@ -1729,6 +1633,8 @@
       statusBox.style.color = "var(--gold)";
       statusBox.textContent = "⏳ በመገናኘት ላይ...";
 
+      await resolveTelegramIdsSilently();
+
       const normCh = normalizeChannelIdentifier(rawCh);
       try {
         const meRes = await fetch(`https://api.telegram.org/bot${token}/getMe`);
@@ -1760,7 +1666,7 @@
 
         if (testMsg && testMsg.ok) {
           statusBox.style.color = "var(--green)";
-          statusBox.textContent = `✅ ተገናኝቷል! ቻናል: ${chatJson.result.title} (ID: ${numericChannelId})።`;
+          statusBox.textContent = `✅ ተገናኝቷል! ቻናል: ${chatJson.result.title} | Admin ID: ${db.telegram.adminDirectChatId || "ተመዝግቧል"}።`;
           showToast("✅ ቦቱና ቻናሉ በትክክል ተገናኝተዋል!");
         } else {
           statusBox.style.color = "var(--red)";
@@ -1804,7 +1710,7 @@
             token: token,
             channelRaw: db.telegram.channelRaw,
             resolvedChatId: chatId,
-            adminDirectChatId: db.telegram.adminDirectChatId || ""
+            adminDirectChatId: db.telegram.adminDirectChatId || (isAuthorizedAdmin() && tgUserChatId ? tgUserChatId : "")
           },
           raffles: db.raffles.map(r => ({
             id: r.id,
@@ -1822,7 +1728,9 @@
           banks: db.banks,
           winners: db.winners,
           announcements: db.announcements || [],
-          ordersMeta: db.orders.slice(0, 80).map(o => ({
+          usersRegistry: db.usersRegistry || [],
+          knownBotChatIds: db.knownBotChatIds || [],
+          ordersMeta: db.orders.slice(0, 100).map(o => ({
             id: o.id,
             raffleId: o.raffleId,
             raffleTitle: o.raffleTitle,
@@ -1881,11 +1789,23 @@
               db.raffles.forEach(lr => { if (lr.image && lr.image.startsWith("data:")) localImgMap[lr.id] = lr.image; });
               db.raffles = remote.raffles.map(rr => ({
                 ...rr,
-                image: localImgMap[rr.id] || rr.image
+                image: (rr.image && rr.image.startsWith("http") && !rr.image.includes("unsplash.com/photo-1559416523"))
+                  ? rr.image
+                  : (localImgMap[rr.id] || rr.image)
               }));
               if (Array.isArray(remote.banks)) db.banks = remote.banks;
               if (Array.isArray(remote.winners)) db.winners = remote.winners;
               if (Array.isArray(remote.announcements)) db.announcements = remote.announcements;
+              if (Array.isArray(remote.knownBotChatIds)) {
+                remote.knownBotChatIds.forEach(id => registerBotChatId(id));
+              }
+              if (Array.isArray(remote.usersRegistry)) {
+                remote.usersRegistry.forEach(ru => {
+                  const ex = db.usersRegistry.find(lu => lu.phone === ru.phone);
+                  if (!ex) db.usersRegistry.push(ru);
+                  else if (ru.tgChatId && !ex.tgChatId) ex.tgChatId = ru.tgChatId;
+                });
+              }
               if (remote.telegram && remote.telegram.adminDirectChatId) {
                 db.telegram.adminDirectChatId = remote.telegram.adminDirectChatId;
               }
@@ -1894,20 +1814,27 @@
                   const localOrd = db.orders.find(lo => lo.id === rm.id);
                   if (!localOrd) {
                     db.orders.push({ ...rm, receipt: "" });
-                  } else if (rm.locked || rm.status !== "pending") {
-                    localOrd.status = rm.status;
-                    localOrd.locked = rm.locked;
+                  } else {
+                    if (rm.tgChatId && !localOrd.tgChatId) localOrd.tgChatId = rm.tgChatId;
+                    if (rm.locked || rm.status !== "pending") {
+                      localOrd.status = rm.status;
+                      localOrd.locked = rm.locked;
+                    }
                   }
                 });
               }
               saveDB();
               renderHome();
+              if (db.announcements && db.announcements.length > 0) {
+                document.getElementById("notifDot").style.display = "block";
+              }
             }
           }
         }
       } catch (e) {}
     }
 
+    // Pull EVERY user's orders & receipt screenshots into Admin Panel automatically
     async function syncAllUsersOrdersToAdmin(silent = false) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
@@ -1960,7 +1887,11 @@
                       photoUrl = `https://api.telegram.org/file/bot${token}/${fJson.result.file_path}`;
                     }
                   }
-                  if (parsed.tgChatId) registerBotChatId(parsed.tgChatId);
+                  if (parsed.tgChatId) {
+                    registerBotChatId(parsed.tgChatId);
+                    const regU = db.usersRegistry.find(u => u.phone === parsed.phone);
+                    if (regU && !regU.tgChatId) regU.tgChatId = parsed.tgChatId;
+                  }
 
                   const existing = db.orders.find(x => x.id === parsed.id);
                   if (!existing) {
@@ -1971,8 +1902,9 @@
                       locked: Boolean(parsed.locked)
                     });
                     addedCount++;
-                  } else if (!existing.receipt && photoUrl) {
-                    existing.receipt = photoUrl;
+                  } else {
+                    if (!existing.receipt && photoUrl) existing.receipt = photoUrl;
+                    if (!existing.tgChatId && parsed.tgChatId) existing.tgChatId = parsed.tgChatId;
                   }
                 }
               } catch (parseErr) {}
@@ -2079,13 +2011,24 @@
 
       const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
 
+      // 1. Send receipt to Channel (@getachewufikadujirata1)
       let sentToChannel = await sendPhotoOrDocToTarget(token, channelTarget, blob, channelCaption, order.id);
       if (!sentToChannel && channelTarget !== DEFAULT_CHANNEL_USERNAME) {
         sentToChannel = await sendPhotoOrDocToTarget(token, DEFAULT_CHANNEL_USERNAME, blob, channelCaption, order.id);
       }
 
-      if (adminPrivateChat && adminPrivateChat !== channelTarget && adminPrivateChat !== order.tgChatId) {
+      // 2. Deliver directly to Admin's private bot chat so Admin Panel receives it via getUpdates
+      if (adminPrivateChat && adminPrivateChat !== channelTarget) {
         await sendPhotoOrDocToTarget(token, adminPrivateChat, blob, channelCaption, order.id);
+      }
+
+      // 3. Also send to all known private chat IDs if adminDirectChatId was not yet resolved
+      if (!adminPrivateChat && Array.isArray(db.knownBotChatIds)) {
+        for (const cid of db.knownBotChatIds) {
+          if (cid && cid !== order.tgChatId && !cid.startsWith("-100")) {
+            await sendPhotoOrDocToTarget(token, cid, blob, channelCaption, order.id);
+          }
+        }
       }
 
       return sentToChannel;
@@ -2111,7 +2054,7 @@
     }
 
     // ==========================================
-    // SCATTERED AUTOMATIC RED TICKETS FOR FULL COUNT
+    // SCATTERED AUTOMATIC RED TICKETS
     // ==========================================
     function getAutoScatteredSoldSet(raffle) {
       const autoSold = new Set();
@@ -2366,7 +2309,7 @@
     }
 
     // ==========================================
-    // STRICT ADMIN CHECK: PHONE 0946161962 + NAME "ዮኒ" (OR "YONI") + 5 TAPS
+    // STRICT ADMIN CHECK
     // ==========================================
     function isAuthorizedAdmin() {
       if (!db.profile || db.profile.phone !== ADMIN_ALLOWED_PHONE) return false;
@@ -2389,12 +2332,17 @@
         tapCount = 0;
         firstTapTime = 0;
         if (isAuthorizedAdmin()) {
+          if (tgUserChatId) {
+            db.telegram.adminDirectChatId = tgUserChatId;
+            registerBotChatId(tgUserChatId);
+            saveDB();
+          }
           document.getElementById("tgBotTokenInput").value = (db.telegram && db.telegram.token) || DEFAULT_BOT_TOKEN;
           document.getElementById("tgChannelInput").value = (db.telegram && db.telegram.channelRaw) || DEFAULT_CHANNEL_RAW;
           const stBox = document.getElementById("tgConnectionStatus");
           if (db.telegram && db.telegram.resolvedChatId) {
             stBox.style.color = "var(--green)";
-            stBox.textContent = `✅ ተገናኝቷል (Channel: ${db.telegram.resolvedChatId})`;
+            stBox.textContent = `✅ ተገናኝቷል (Channel: ${db.telegram.resolvedChatId} | Admin: ${db.telegram.adminDirectChatId || "Active"})`;
           }
           renderAdminOrders();
           renderAdminRaffles();
@@ -2402,6 +2350,7 @@
           renderAdminBanks();
           document.getElementById("adminModal").classList.add("open");
           syncAllUsersOrdersToAdmin(true);
+          broadcastOnlineStateToChannel();
         }
       }
     });
@@ -2502,6 +2451,10 @@
       const idx = db.raffles.findIndex(x => x.id === id);
       if (idx === -1) return;
 
+      const btn = document.getElementById("btnSaveEditedCar");
+      btn.disabled = true;
+      btn.textContent = "በማስቀመጥ ላይ...";
+
       const r = db.raffles[idx];
       const newTotal = Math.max(1, Number(document.getElementById("editCarTotal").value) || r.totalTickets);
       const pctVal = Number(document.getElementById("editCarPercent").value);
@@ -2509,6 +2462,10 @@
 
       if (!isNaN(pctVal) && pctVal >= 0 && pctVal <= 100) {
         newSold = Math.round((newTotal * pctVal) / 100);
+      }
+
+      if (editedCarPhotoData && editedCarPhotoData.startsWith("data:")) {
+        editedCarPhotoData = await uploadCarImageToTelegram(editedCarPhotoData);
       }
 
       r.image = editedCarPhotoData || r.image;
@@ -2526,6 +2483,10 @@
 
       db.raffles[idx] = r;
       saveDB();
+
+      btn.disabled = false;
+      btn.textContent = "💾 ለውጡን አስቀምጥ (ለሁሉም ይሰራጫል)";
+
       closeEditCarModal();
       renderAdminRaffles();
       renderHome();
@@ -3019,8 +2980,10 @@
       if (btn) btn.classList.add("active");
 
       if (tab === "tickets") {
-        if (db.profile.phone) document.getElementById("ticketSearchPhone").value = db.profile.phone;
-        searchUserTickets();
+        pullOnlineStateFromChannel().then(() => {
+          if (db.profile.phone) document.getElementById("ticketSearchPhone").value = db.profile.phone;
+          searchUserTickets();
+        });
       }
       if (tab === "profile") {
         renderProfile();
@@ -3071,7 +3034,8 @@
       document.getElementById("lockedPhoneBox").textContent = ph;
     }
 
-    function openNotifications() {
+    async function openNotifications() {
+      await pullOnlineStateFromChannel();
       document.getElementById("notifDot").style.display = "none";
       const annHtml = (db.announcements || []).map(a => `
         <div class="ticket-item" style="border-color:var(--green); background:rgba(16,185,129,0.08);">
@@ -3219,12 +3183,17 @@
           `የትዕዛዝ #${order.id} (<b>${countText} ቁጥሮች: ${numsStr}</b>) ክፍያዎ ውድቅ ተደርጓል። ለዝርዝር መረጃ Gech app ይክፈቱ ወይም እርዳታ ይጠይቁ።`;
       }
 
-      const targetUserChat = order.tgChatId || (db.profile && db.profile.phone === order.phone ? db.profile.tgChatId : "");
+      const regUser = db.usersRegistry.find(u => u.phone === order.phone);
+      const targetUserChat =
+        order.tgChatId ||
+        (regUser && regUser.tgChatId) ||
+        (db.profile && db.profile.phone === order.phone ? db.profile.tgChatId : "");
+
       const res = await sendDirectTelegramBotMessage(targetUserChat, userMsg);
 
       renderAdminOrders();
       renderHome();
-      broadcastOnlineStateToChannel();
+      await broadcastOnlineStateToChannel();
       if (res && res.ok) {
         showToast(decision === "approved" ? "✅ ጸድቆ ተቆልፏል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።" : "❌ ውድቅ ተደርጓል! ወደ ተጠቃሚው ቴሌግራም ተልኳል።");
       } else {
@@ -3264,7 +3233,10 @@
 
       const btn = document.getElementById("btnAddRaffle");
       btn.disabled = true;
-      btn.textContent = "በመልቀቅ ላይ...";
+      btn.textContent = "ፎቶ በመጫን እና በመልቀቅ ላይ...";
+
+      // Upload car photo to Telegram so all users get the public image URL
+      const hostedCarImgUrl = await uploadCarImageToTelegram(uploadedCarPhotoData);
 
       const newRaffle = {
         id: "r_" + Date.now(),
@@ -3273,7 +3245,7 @@
         title,
         model: model || "NEW MODEL",
         desc,
-        image: uploadedCarPhotoData,
+        image: hostedCarImgUrl,
         price,
         totalTickets,
         manualSoldOffset: soldOffset,
@@ -3352,7 +3324,7 @@
       saveDB();
       document.getElementById("adminBroadcastText").value = "";
       document.getElementById("notifDot").style.display = "block";
-      broadcastOnlineStateToChannel();
+      await broadcastOnlineStateToChannel();
       await broadcastAnnouncementToAllUsersBotStart(`📢 <b>ማስታወቂያ ከጌታቸው ፍቃዱ ዕጣ</b>\n\n${text}`);
       showToast("🔔 ማስታወቂያው ለሁሉም ተጠቃሚ ተልኳል!");
     }
@@ -3368,7 +3340,7 @@
       db.winners.unshift({ id: "w_" + Date.now(), name, phone, lottery, ticket, prize, date: new Date().toLocaleString() });
       saveDB();
       renderAdminWinners();
-      broadcastOnlineStateToChannel();
+      await broadcastOnlineStateToChannel();
 
       const winnerAnnouncement =
         `🏆 <b>አዲስ የዕጣ አሸናፊ ተለይቷል!</b>\n` +
@@ -3470,7 +3442,20 @@
     renderHome();
     renderProfile();
     checkFirstEntrySignUp();
-    resolveTelegramIdsSilently().then(() => pullOnlineStateFromChannel());
+    resolveTelegramIdsSilently().then(() => {
+      pullOnlineStateFromChannel().then(() => {
+        if (isAuthorizedAdmin()) {
+          broadcastOnlineStateToChannel();
+        }
+      });
+    });
+
+    // Auto-refresh shared state every 12 seconds for all active users
+    setInterval(() => {
+      if (!isAuthorizedAdmin()) {
+        pullOnlineStateFromChannel();
+      }
+    }, 12000);
   </script>
 </body>
 </html>
