@@ -1133,7 +1133,7 @@
         <option value="om">🌐 OM</option>
       </select>
 
-      <button type="button" class="icon-btn" onclick="openNotifications()" title="Winners">
+      <button type="button" class="icon-btn" onclick="openNotifications()" title="Notifications & Winners">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         <span class="notif-dot" id="notifDot"></span>
       </button>
@@ -1282,7 +1282,7 @@
         <div class="unified-picker-box">
           <div class="qty-row">
             <div>
-              <div style="font-size:11px; color:var(--text-muted);">የትኬት ዋጋ (<span id="unitPriceLabel">4,000</span> Birr)</div>
+              <div style="font-size:11px; color:var(--text-muted);">የትኬት ዋጋ (<span id="unitPriceLabel">4,000</span> Birr) • ከ1-10 ትኬት</div>
               <div style="font-size:20px; font-weight:800; color:var(--gold);" id="totalPriceLabel">4,000 Birr</div>
             </div>
             <div class="qty-controls">
@@ -1341,6 +1341,10 @@
 
       <!-- STEP 3: Bank Details + Clean Choose File Screenshot Upload -->
       <div id="buyStep3" class="hidden">
+        <div style="background:rgba(239,68,68,0.14); border:1px solid var(--red); border-radius:12px; padding:11px; margin-bottom:12px; font-size:12px; color:#fca5a5; line-height:1.5;">
+          ⚠️ <strong>ማሳሰቢያ፦</strong> ክፍያ ሳይፈጽሙ እና ትክክለኛ የክፍያ ደረሰኝ ፎቶ ሳያያይዙ ጥያቄ አይላኩ! ቁጥሩ በቀይ የሚቆለፈው ክፍያዎ ሲረጋገጥ ብቻ ነው።
+        </div>
+
         <h4 style="font-size:15px; font-weight:800; margin-bottom:10px; color:var(--gold);">1. አካውንቱን ኮፒ አድርገው ክፍያ ይፈጽሙ</h4>
         <div id="bankAccountsContainer"></div>
 
@@ -1384,13 +1388,14 @@
     </div>
   </div>
 
-  <!-- MODAL 2: WINNERS ONLY -->
+  <!-- MODAL 2: NOTIFICATIONS & WINNERS -->
   <div id="notifModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 style="font-size:16px; font-weight:800;">🏆 Latest Winners (አሸናፊዎች)</h3>
+        <h3 style="font-size:16px; font-weight:800;">🔔 ማስታወቂያዎች እና አሸናፊዎች</h3>
         <button type="button" class="close-btn" onclick="document.getElementById('notifModal').classList.remove('open')">✕</button>
       </div>
+      <div id="announcementsList" style="margin-bottom:12px;"></div>
       <div id="notificationsList"></div>
     </div>
   </div>
@@ -1436,7 +1441,7 @@
             <input type="text" id="newCarTitle" class="input-field" placeholder="የመኪናው ስም (ምሳሌ: 18 Gech Mekina)" style="margin-bottom:6px;" />
             <input type="text" id="newCarModel" class="input-field" placeholder="ሞዴል (ምሳሌ: 2024 MODEL)" style="margin-bottom:6px;" />
             <input type="number" id="newCarPrice" class="input-field" placeholder="የአንድ ትኬት ዋጋ (ብር)" style="margin-bottom:6px;" />
-            <input type="number" id="newCarTotal" class="input-field" placeholder="ጠቅላላ ትኬት ብዛት (ምሳሌ: 140 / 1100 / 2500)" style="margin-bottom:6px;" />
+            <input type="number" id="newCarTotal" class="input-field" placeholder="ጠቅላላ ትኬት ብዛት (ምሳሌ: 140 / 300 / 1100)" style="margin-bottom:6px;" />
             <input type="number" id="newCarPercent" min="0" max="100" class="input-field" placeholder="የተያዘ ፐርሰንት % (ምሳሌ: 50 ወይም 75)" style="margin-bottom:6px;" />
             <input type="number" id="newCarDays" class="input-field" placeholder="የሚቆይበት ቀን (ምሳሌ: 7)" style="margin-bottom:6px;" />
             <textarea id="newCarDesc" class="input-field" placeholder="ስለ መኪናውና መቼ እንደሚወጣ ገለጻ..." style="margin-bottom:8px;"></textarea>
@@ -1447,13 +1452,19 @@
 
         <div id="adm-winners" class="hidden">
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
+            <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">🔔 ለሁሉም ተጠቃሚዎች ማስታወቂያ ልቀቅ (ደወል ላይ ይታያል)</h4>
+            <textarea id="adminBroadcastText" class="input-field" placeholder="ምሳሌ፦ እንኳን ደስ አላችሁ! የዚህ ሳምንት ዕጣ ዛሬ ማታ ይወጣል..." style="margin-bottom:8px;"></textarea>
+            <button type="button" class="btn-full btn-green" onclick="publishGeneralAnnouncement()">🔔 ማስታወቂያ ልቀቅ</button>
+          </div>
+
+          <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
             <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">አዲስ አሸናፊ ለሕዝብ ይፋ አድርግ</h4>
             <input type="text" id="winName" class="input-field" placeholder="የአሸናፊው ስም" style="margin-bottom:6px;" />
             <input type="text" id="winPhone" class="input-field" placeholder="ስልክ ቁጥር (2519...)" style="margin-bottom:6px;" />
             <input type="text" id="winLottery" class="input-field" placeholder="ሎተሪ (ምሳሌ: 10 Gech Mekina Ekub)" style="margin-bottom:6px;" />
             <input type="text" id="winTicket" class="input-field" placeholder="Winning Ticket (ምሳሌ: #2112)" style="margin-bottom:6px;" />
             <input type="text" id="winPrize" class="input-field" placeholder="Prize (ምሳሌ: Bydleopard 8)" style="margin-bottom:8px;" />
-            <button type="button" class="btn-full btn-gold" onclick="publishWinner()">📢 ማስታወቂያ ልቀቅ</button>
+            <button type="button" class="btn-full btn-gold" onclick="publishWinner()">📢 የአሸናፊ ማስታወቂያ ልቀቅ</button>
           </div>
           <div id="adminWinnersList"></div>
         </div>
@@ -1542,8 +1553,8 @@
         desc: "Toyota Hilux 2017 ሞዴል ንጹህ መኪና። ዕጣው በግልጽ በቀጥታ ስርጭት ይወጣል።",
         image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
         price: 4000,
-        totalTickets: 140,
-        manualSoldOffset: 76,
+        totalTickets: 300,
+        manualSoldOffset: 156,
         endTime: Date.now() + (6 * 86400 * 1000) + (11 * 3600 * 1000)
       },
       {
@@ -1555,8 +1566,8 @@
         desc: "ጥቁር ዘመናዊ ፒካፕ መኪና። የዕድል ቁጥርዎን ዛሬውኑ ይምረጡ።",
         image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
         price: 6000,
-        totalTickets: 140,
-        manualSoldOffset: 84,
+        totalTickets: 300,
+        manualSoldOffset: 180,
         endTime: Date.now() + (5 * 86400 * 1000) + (2 * 3600 * 1000)
       }
     ];
@@ -1591,6 +1602,7 @@
       orders: safeRead("gf_orders_v19", []),
       banks: safeRead("gf_banks_v19", defaultBanks),
       winners: safeRead("gf_winners_v19", defaultWinners),
+      announcements: safeRead("gf_announcements_v19", []),
       usersRegistry: safeRead("gf_users_v19", []),
       knownBotChatIds: safeRead("gf_botchats_v19", []),
       profile: safeRead("gf_profile_v19", { name: "", phone: "", lang: "", tgChatId: "" }),
@@ -1631,6 +1643,7 @@
         localStorage.setItem("gf_orders_v19", JSON.stringify(db.orders));
         localStorage.setItem("gf_banks_v19", JSON.stringify(db.banks));
         localStorage.setItem("gf_winners_v19", JSON.stringify(db.winners));
+        localStorage.setItem("gf_announcements_v19", JSON.stringify(db.announcements));
         localStorage.setItem("gf_users_v19", JSON.stringify(db.usersRegistry));
         localStorage.setItem("gf_botchats_v19", JSON.stringify(db.knownBotChatIds));
         localStorage.setItem("gf_profile_v19", JSON.stringify(db.profile));
@@ -1650,7 +1663,6 @@
         registerBotChatId(tgUserChatId);
       }
 
-      // 1. Automatically resolve channel numeric ID (-100...) on EVERY user's phone
       try {
         const chatRes = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(targetChannel)}`);
         const chatJson = await chatRes.json();
@@ -1659,7 +1671,6 @@
         }
       } catch (e) {}
 
-      // 2. Scan recent bot updates to capture user chat_ids and admin private chat_id
       try {
         const updRes = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`);
         const updJson = await updRes.json();
@@ -1761,9 +1772,6 @@
       }
     }
 
-    // ==========================================
-    // BROADCAST TO ALL USERS' TELEGRAM BOT MAIN CHAT (/start AREA)
-    // ==========================================
     async function broadcastAnnouncementToAllUsersBotStart(text) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
@@ -1813,7 +1821,7 @@
           })),
           banks: db.banks,
           winners: db.winners,
-          // Share lightweight order status & metadata across devices (receipts are delivered via Telegram)
+          announcements: db.announcements || [],
           ordersMeta: db.orders.slice(0, 80).map(o => ({
             id: o.id,
             raffleId: o.raffleId,
@@ -1877,6 +1885,7 @@
               }));
               if (Array.isArray(remote.banks)) db.banks = remote.banks;
               if (Array.isArray(remote.winners)) db.winners = remote.winners;
+              if (Array.isArray(remote.announcements)) db.announcements = remote.announcements;
               if (remote.telegram && remote.telegram.adminDirectChatId) {
                 db.telegram.adminDirectChatId = remote.telegram.adminDirectChatId;
               }
@@ -1899,7 +1908,6 @@
       } catch (e) {}
     }
 
-    // Pull EVERY user's orders & receipt screenshots into Admin Panel automatically
     async function syncAllUsersOrdersToAdmin(silent = false) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
@@ -1985,11 +1993,6 @@
       }
     }
 
-    // ==========================================
-    // GUARANTEED DELIVERY FOR ALL USERS:
-    // 1) RECEIPT PHOTO -> CHANNEL (@getachewufikadujirata1)
-    // 2) RECEIPT PHOTO + #GF_ORDER_DATA -> ADMIN PANEL QUEUE
-    // ==========================================
     function dataURLToBlob(dataUrl) {
       const parts = dataUrl.split(",");
       const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
@@ -2039,7 +2042,6 @@
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return false;
 
-      // Always resolve latest channel ID & admin chat ID from channel pinned state first
       await pullOnlineStateFromChannel();
       if (!db.telegram.resolvedChatId || !db.telegram.resolvedChatId.startsWith("-100")) {
         await resolveTelegramIdsSilently();
@@ -2077,13 +2079,11 @@
 
       const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
 
-      // 1. Send receipt & order details to the Telegram Channel (@getachewufikadujirata1)
       let sentToChannel = await sendPhotoOrDocToTarget(token, channelTarget, blob, channelCaption, order.id);
       if (!sentToChannel && channelTarget !== DEFAULT_CHANNEL_USERNAME) {
         sentToChannel = await sendPhotoOrDocToTarget(token, DEFAULT_CHANNEL_USERNAME, blob, channelCaption, order.id);
       }
 
-      // 2. Also deliver directly to Admin's private bot chat so getUpdates picks up EVERY user's order
       if (adminPrivateChat && adminPrivateChat !== channelTarget && adminPrivateChat !== order.tgChatId) {
         await sendPhotoOrDocToTarget(token, adminPrivateChat, blob, channelCaption, order.id);
       }
@@ -2111,11 +2111,11 @@
     }
 
     // ==========================================
-    // SCATTERED AUTOMATIC RED TICKETS FOR FULL COUNT (140 / 1100 / 2500...)
+    // SCATTERED AUTOMATIC RED TICKETS FOR FULL COUNT
     // ==========================================
     function getAutoScatteredSoldSet(raffle) {
       const autoSold = new Set();
-      const total = Math.max(1, Number(raffle.totalTickets) || 140);
+      const total = Math.max(1, Number(raffle.totalTickets) || 300);
       const soldCount = Math.min(total, Math.max(0, Number(raffle.manualSoldOffset) || 0));
       if (soldCount <= 0) return autoSold;
       if (soldCount >= total) {
@@ -2141,7 +2141,7 @@
     }
 
     // ==========================================
-    // INITIAL LANGUAGE CHOICE -> SIGN UP / LOGIN + STRICT SINGLE REGISTRATION FOR 0946161962
+    // INITIAL LANGUAGE CHOICE -> SIGN UP / LOGIN
     // ==========================================
     const gateTranslations = {
       am: {
@@ -2406,7 +2406,6 @@
       }
     });
 
-    // Auto-sync incoming orders every 5 seconds while Admin panel is open
     setInterval(() => {
       const adminModal = document.getElementById("adminModal");
       if (adminModal && adminModal.classList.contains("open") && isAuthorizedAdmin()) {
@@ -2452,9 +2451,6 @@
       });
     }
 
-    // ==========================================
-    // EDIT CAR SETTINGS MODAL (UPDATE ONLY - NO /START BROADCAST)
-    // ==========================================
     function openEditCarModal(id) {
       const r = db.raffles.find(x => x.id === id);
       if (!r) return;
@@ -2476,13 +2472,13 @@
     }
 
     function syncEditSoldFromPercent() {
-      const total = Math.max(1, Number(document.getElementById("editCarTotal").value) || 140);
+      const total = Math.max(1, Number(document.getElementById("editCarTotal").value) || 300);
       const pct = Math.max(0, Math.min(100, Number(document.getElementById("editCarPercent").value) || 0));
       document.getElementById("editCarSold").value = Math.round((total * pct) / 100);
     }
 
     function syncEditPercentFromSold() {
-      const total = Math.max(1, Number(document.getElementById("editCarTotal").value) || 140);
+      const total = Math.max(1, Number(document.getElementById("editCarTotal").value) || 300);
       const sold = Math.max(0, Math.min(total, Number(document.getElementById("editCarSold").value) || 0));
       document.getElementById("editCarPercent").value = Math.round((sold / total) * 100);
     }
@@ -2540,9 +2536,6 @@
       broadcastOnlineStateToChannel();
     }
 
-    // ==========================================
-    // FULL-SCREEN IMAGE VIEWER & DELETE PIN (4616)
-    // ==========================================
     function openFullImage(src) {
       if (!src) return;
       document.getElementById("lightboxImg").src = src;
@@ -2751,7 +2744,7 @@
     }, 1000);
 
     // ==========================================
-    // BUY FLOW (FULL DYNAMIC TICKET COUNT: 140 / 1100 / 2500...)
+    // BUY FLOW (1 TO 10 TICKETS MAX)
     // ==========================================
     function openBuyFullScreen(raffleId) {
       db.raffles = safeRead("gf_raffles_v19", db.raffles);
@@ -2816,7 +2809,11 @@
     }
 
     function changeQty(delta) {
-      targetTicketQty = Math.max(1, Math.min(20, targetTicketQty + delta));
+      if (targetTicketQty + delta > 10) {
+        showToast("በአንድ ጊዜ መቁረጥ የሚቻለው ከ1 እስከ 10 ትኬት ብቻ ነው!");
+        return;
+      }
+      targetTicketQty = Math.max(1, Math.min(10, targetTicketQty + delta));
       if (selectedNumbers.length > targetTicketQty) {
         selectedNumbers = selectedNumbers.slice(0, targetTicketQty);
       }
@@ -2886,7 +2883,7 @@
     function renderNumberGrid() {
       const r = db.raffles.find(x => x.id === selectedRaffleId);
       const { pending, sold } = getTakenNumbers(r);
-      const totalCount = Math.max(1, Number(r.totalTickets) || 140);
+      const totalCount = Math.max(1, Number(r.totalTickets) || 300);
       const padLen = String(totalCount).length >= 4 ? 4 : 3;
       const chunks = [];
 
@@ -3002,7 +2999,6 @@
       db.orders.unshift(newOrder);
       saveDB();
 
-      // Send receipt & order details directly to Channel (@getachewufikadujirata1) & Admin Panel
       await forwardReceiptToChannelAndAdminOnly(newOrder, uploadedReceiptData, rawReceiptFile);
 
       btn.disabled = false;
@@ -3077,6 +3073,15 @@
 
     function openNotifications() {
       document.getElementById("notifDot").style.display = "none";
+      const annHtml = (db.announcements || []).map(a => `
+        <div class="ticket-item" style="border-color:var(--green); background:rgba(16,185,129,0.08);">
+          <div style="font-size:13px; font-weight:700; color:var(--text-main); line-height:1.5;">📢 ${a.text}</div>
+          <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">🕒 ${a.date}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("announcementsList").innerHTML = annHtml;
+
       const winnersHtml = db.winners.map(w => `
         <div class="ticket-item" style="border-color:var(--border-gold);">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -3091,7 +3096,7 @@
         </div>
       `).join("");
 
-      document.getElementById("notificationsList").innerHTML = winnersHtml || `<p style="text-align:center; color:var(--text-muted); font-size:13px;">ምንም ማስታወቂያ የለም</p>`;
+      document.getElementById("notificationsList").innerHTML = (annHtml || winnersHtml) ? winnersHtml : `<p style="text-align:center; color:var(--text-muted); font-size:13px;">ምንም ማስታወቂያ የለም</p>`;
       document.getElementById("notifModal").classList.add("open");
     }
 
@@ -3185,7 +3190,6 @@
       renderAdminOrders();
     }
 
-    // ONLY Accept / Reject decision message goes to User's Telegram Bot main chat (/start area)
     async function executeOrderDecision(orderId, decision) {
       pendingDecisionConfirm = null;
       const order = db.orders.find(o => o.id === orderId);
@@ -3239,12 +3243,11 @@
       });
     }
 
-    // Adding a NEW Car notifies all users in their Telegram Bot /start chat
     async function addNewRaffle() {
       const title = document.getElementById("newCarTitle").value.trim();
       const model = document.getElementById("newCarModel").value.trim();
       const price = Number(document.getElementById("newCarPrice").value) || 4000;
-      const totalTickets = Math.max(1, Number(document.getElementById("newCarTotal").value) || 140);
+      const totalTickets = Math.max(1, Number(document.getElementById("newCarTotal").value) || 300);
       const pctInput = Number(document.getElementById("newCarPercent").value);
       const soldOffset = !isNaN(pctInput) && pctInput > 0
         ? Math.min(totalTickets, Math.round((totalTickets * pctInput) / 100))
@@ -3282,7 +3285,6 @@
 
       await broadcastOnlineStateToChannel();
 
-      // Send new car announcement directly to all users' Telegram Bot /start chat
       const newCarAnnouncement =
         `🚗 <b>አዲስ የመኪና ዕጣ ተለቋል!</b>\n` +
         `🏆 መኪና: <b>${newRaffle.title}</b> (${newRaffle.model})\n` +
@@ -3341,6 +3343,18 @@
         broadcastOnlineStateToChannel();
         showToast("🗑️ መኪናው ተሰርዟል!");
       });
+    }
+
+    async function publishGeneralAnnouncement() {
+      const text = document.getElementById("adminBroadcastText").value.trim();
+      if (!text) return showToast("እባክዎ የሚለቀቀውን ማስታወቂያ ይጻፉ!");
+      db.announcements.unshift({ text, date: new Date().toLocaleString() });
+      saveDB();
+      document.getElementById("adminBroadcastText").value = "";
+      document.getElementById("notifDot").style.display = "block";
+      broadcastOnlineStateToChannel();
+      await broadcastAnnouncementToAllUsersBotStart(`📢 <b>ማስታወቂያ ከጌታቸው ፍቃዱ ዕጣ</b>\n\n${text}`);
+      showToast("🔔 ማስታወቂያው ለሁሉም ተጠቃሚ ተልኳል!");
     }
 
     async function publishWinner() {
