@@ -1476,16 +1476,17 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v20", defaultRaffles),
-      orders: safeRead("gf_orders_v20", []),
-      banks: safeRead("gf_banks_v20", defaultBanks),
-      winners: safeRead("gf_winners_v20", defaultWinners),
-      announcements: safeRead("gf_announcements_v20", []),
-      usersRegistry: safeRead("gf_users_v20", []),
-      knownBotChatIds: safeRead("gf_botchats_v20", []),
-      botDirectory: safeRead("gf_botdir_v20", {}),
-      profile: safeRead("gf_profile_v20", { name: "", phone: "", lang: "", tgChatId: "", tgFullName: "", tgUsername: "" }),
-      telegram: safeRead("gf_tg_v20", {
+      raffles: safeRead("gf_raffles_v21", defaultRaffles),
+      orders: safeRead("gf_orders_v21", []),
+      banks: safeRead("gf_banks_v21", defaultBanks),
+      winners: safeRead("gf_winners_v21", defaultWinners),
+      announcements: safeRead("gf_announcements_v21", []),
+      usersRegistry: safeRead("gf_users_v21", []),
+      knownBotChatIds: safeRead("gf_botchats_v21", []),
+      botDirectory: safeRead("gf_botdir_v21", {}),
+      lastUpdateOffset: safeRead("gf_updoffset_v21", 0),
+      profile: safeRead("gf_profile_v21", { name: "", phone: "", lang: "", tgChatId: "", tgFullName: "", tgUsername: "" }),
+      telegram: safeRead("gf_tg_v21", {
         token: DEFAULT_BOT_TOKEN,
         channelRaw: DEFAULT_CHANNEL_RAW,
         resolvedChatId: DEFAULT_CHANNEL_USERNAME,
@@ -1497,6 +1498,13 @@
     if (!db.telegram.token) db.telegram.token = DEFAULT_BOT_TOKEN;
     if (!db.telegram.channelRaw) db.telegram.channelRaw = DEFAULT_CHANNEL_RAW;
     db.telegram.adminPhone = ADMIN_ALLOWED_PHONE;
+
+    function normalizeEthPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.startsWith("251") && digits.length === 12) return "0" + digits.slice(3);
+      if (digits.length === 9 && (digits.startsWith("9") || digits.startsWith("7"))) return "0" + digits;
+      return digits;
+    }
 
     function normalizeChannelIdentifier(raw) {
       let val = (raw || DEFAULT_CHANNEL_RAW).trim();
@@ -1516,27 +1524,29 @@
       if (!db.knownBotChatIds.includes(strId)) {
         db.knownBotChatIds.push(strId);
       }
+      const prev = db.botDirectory[strId] || {};
       db.botDirectory[strId] = {
         chatId: strId,
-        fullName: (info.fullName || (db.botDirectory[strId] && db.botDirectory[strId].fullName) || "").trim(),
-        username: (info.username || (db.botDirectory[strId] && db.botDirectory[strId].username) || "").trim(),
-        phone: (info.phone || (db.botDirectory[strId] && db.botDirectory[strId].phone) || "").trim(),
-        appName: (info.appName || (db.botDirectory[strId] && db.botDirectory[strId].appName) || "").trim()
+        fullName: (info.fullName || prev.fullName || "").trim(),
+        username: (info.username || prev.username || "").trim(),
+        phone: normalizeEthPhone(info.phone || prev.phone || ""),
+        appName: (info.appName || prev.appName || "").trim()
       };
     }
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v20", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v20", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v20", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v20", JSON.stringify(db.winners));
-        localStorage.setItem("gf_announcements_v20", JSON.stringify(db.announcements));
-        localStorage.setItem("gf_users_v20", JSON.stringify(db.usersRegistry));
-        localStorage.setItem("gf_botchats_v20", JSON.stringify(db.knownBotChatIds));
-        localStorage.setItem("gf_botdir_v20", JSON.stringify(db.botDirectory));
-        localStorage.setItem("gf_profile_v20", JSON.stringify(db.profile));
-        localStorage.setItem("gf_tg_v20", JSON.stringify(db.telegram));
+        localStorage.setItem("gf_raffles_v21", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v21", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v21", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v21", JSON.stringify(db.winners));
+        localStorage.setItem("gf_announcements_v21", JSON.stringify(db.announcements));
+        localStorage.setItem("gf_users_v21", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_botchats_v21", JSON.stringify(db.knownBotChatIds));
+        localStorage.setItem("gf_botdir_v21", JSON.stringify(db.botDirectory));
+        localStorage.setItem("gf_updoffset_v21", JSON.stringify(db.lastUpdateOffset || 0));
+        localStorage.setItem("gf_profile_v21", JSON.stringify(db.profile));
+        localStorage.setItem("gf_tg_v21", JSON.stringify(db.telegram));
       } catch (e) {}
     }
 
@@ -1570,7 +1580,7 @@
     }
 
     // ==========================================
-    // RESOLVE TELEGRAM BOT USERS (WHO PRESSED /START IN BOT) & ADMIN 0946161962
+    // RESOLVE TELEGRAM BOT USERS & ADMIN 0946161962
     // ==========================================
     async function resolveTelegramIdsSilently() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
@@ -1603,7 +1613,8 @@
       } catch (e) {}
 
       try {
-        const updRes = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`);
+        const allowed = encodeURIComponent(JSON.stringify(["message", "channel_post"]));
+        const updRes = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100&allowed_updates=${allowed}`);
         const updJson = await updRes.json();
         if (updJson && updJson.ok && Array.isArray(updJson.result)) {
           for (const upd of updJson.result) {
@@ -1614,23 +1625,26 @@
               const cid = String(msg.chat.id);
               const fn = ((msg.chat.first_name || "") + " " + (msg.chat.last_name || "")).trim();
               const un = (msg.chat.username || "").trim();
-              const sharedPhone = (msg.contact && msg.contact.phone_number) ? msg.contact.phone_number.replace(/\D/g, "") : "";
-              const normPhone = sharedPhone.startsWith("251") ? "0" + sharedPhone.slice(3) : sharedPhone;
+              const sharedPhone = (msg.contact && msg.contact.phone_number) ? msg.contact.phone_number : "";
+              const normPhone = normalizeEthPhone(sharedPhone);
 
-              registerBotChatId(cid, { fullName: fn, username: un, phone: normPhone });
+              // ተጠቃሚው ቦቱን /start ሲል ወይም ስልክ ቁጥር ሲጽፍ መያዝ
+              const textPhoneMatch = (msg.text || "").match(/0[79]\d{8}/);
+              const extractedPhone = normPhone || (textPhoneMatch ? textPhoneMatch[0] : "");
+
+              registerBotChatId(cid, { fullName: fn, username: un, phone: extractedPhone });
 
               const fnLow = fn.toLowerCase();
               const unLow = un.toLowerCase();
-              if (normPhone === ADMIN_ALLOWED_PHONE || fnLow.includes("yoni") || fnLow.includes("ዮኒ") || unLow.includes("yoni")) {
+              if (extractedPhone === ADMIN_ALLOWED_PHONE || fnLow.includes("yoni") || fnLow.includes("ዮኒ") || unLow.includes("yoni")) {
                 db.telegram.adminDirectChatId = cid;
                 if (isAuthorizedAdmin() && db.profile) {
                   db.profile.tgChatId = cid;
                 }
               }
 
-              // ተጠቃሚው ቦቱን Start ሲል የላከውን ID ከተመዘገበበት ስልክ/ስም ጋር ማያያዝ
               if (db.profile && !db.profile.tgChatId) {
-                if (normPhone && db.profile.phone === normPhone) {
+                if (extractedPhone && db.profile.phone === extractedPhone) {
                   db.profile.tgChatId = cid;
                 } else if (db.profile.name) {
                   const myFirst = db.profile.name.trim().toLowerCase().split(" ")[0];
@@ -1640,7 +1654,7 @@
 
               db.usersRegistry.forEach(u => {
                 if (!u.tgChatId) {
-                  if (normPhone && u.phone === normPhone) u.tgChatId = cid;
+                  if (extractedPhone && u.phone === extractedPhone) u.tgChatId = cid;
                   else if (u.tgFullName && fnLow && u.tgFullName.toLowerCase() === fnLow) u.tgChatId = cid;
                   else if (u.name) {
                     const uFirst = u.name.trim().toLowerCase().split(" ")[0];
@@ -1651,7 +1665,7 @@
 
               db.orders.forEach(o => {
                 if (!o.tgChatId) {
-                  if (normPhone && (o.phone === normPhone || o.senderPhone === normPhone)) o.tgChatId = cid;
+                  if (extractedPhone && (o.phone === extractedPhone || o.senderPhone === extractedPhone)) o.tgChatId = cid;
                   else if (o.tgFullName && fnLow && o.tgFullName.toLowerCase() === fnLow) o.tgChatId = cid;
                   else if (o.name) {
                     const ordFirst = o.name.trim().toLowerCase().split(" ")[0];
@@ -1666,7 +1680,7 @@
       saveDB();
     }
 
-    // ተጠቃሚው ትክክለኛውን የግል ቴሌግራም ቦት Chat ID ፈልጎ ማግኘት (Start ብሎ የገባበትን ቦት)
+    // ተጠቃሚው ቦትህን ሰርች አድርጎ Start ብሎ የገባበትን ትክክለኛ የግል ቴሌግራም Chat ID ፈልጎ ማግኘት
     async function findUserPrivateBotChatId(order) {
       await resolveTelegramIdsSilently();
 
@@ -1704,8 +1718,13 @@
           saveDB();
           return entry.chatId;
         }
+        if (entry.appName && entry.appName.toLowerCase() === (order.name || "").trim().toLowerCase()) {
+          order.tgChatId = entry.chatId;
+          saveDB();
+          return entry.chatId;
+        }
         const ordFirst = (order.name || "").trim().toLowerCase().split(" ")[0];
-        if (ordFirst && entry.fullName && entry.fullName.toLowerCase().includes(ordFirst)) {
+        if (ordFirst && ordFirst.length >= 2 && entry.fullName && entry.fullName.toLowerCase().includes(ordFirst)) {
           order.tgChatId = entry.chatId;
           saveDB();
           return entry.chatId;
@@ -1837,7 +1856,7 @@
           usersRegistry: db.usersRegistry || [],
           knownBotChatIds: db.knownBotChatIds || [],
           botDirectory: db.botDirectory || {},
-          ordersMeta: db.orders.slice(0, 120).map(o => ({
+          ordersMeta: db.orders.slice(0, 150).map(o => ({
             id: o.id,
             raffleId: o.raffleId,
             raffleTitle: o.raffleTitle,
@@ -1847,6 +1866,8 @@
             tgChatId: o.tgChatId || "",
             tgFullName: o.tgFullName || "",
             tgUsername: o.tgUsername || "",
+            receiptFileId: o.receiptFileId || "",
+            receiptUrl: (o.receipt && o.receipt.startsWith("http")) ? o.receipt : (o.receiptUrl || ""),
             targetAdminPhone: ADMIN_ALLOWED_PHONE,
             numbers: o.numbers,
             amount: o.amount,
@@ -1876,6 +1897,18 @@
       } catch (e) {}
     }
 
+    async function resolveTelegramFileUrl(token, fileId) {
+      if (!token || !fileId) return "";
+      try {
+        const fRes = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(fileId)}`);
+        const fJson = await fRes.json();
+        if (fJson && fJson.ok && fJson.result && fJson.result.file_path) {
+          return `https://api.telegram.org/file/bot${token}/${fJson.result.file_path}`;
+        }
+      } catch (e) {}
+      return "";
+    }
+
     async function pullOnlineStateFromChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       const chatId = (db.telegram && db.telegram.resolvedChatId) || normalizeChannelIdentifier(db.telegram.channelRaw);
@@ -1889,10 +1922,9 @@
         }
         const pinned = chatJson && chatJson.ok && chatJson.result && chatJson.result.pinned_message;
         if (pinned && pinned.document && pinned.caption && pinned.caption.includes("#GF_STATE_SYNC")) {
-          const fileResp = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${pinned.document.file_id}`);
-          const fileJson = await fileResp.json();
-          if (fileJson && fileJson.ok && fileJson.result && fileJson.result.file_path) {
-            const rawResp = await fetch(`https://api.telegram.org/file/bot${token}/${fileJson.result.file_path}`);
+          const fileUrl = await resolveTelegramFileUrl(token, pinned.document.file_id);
+          if (fileUrl) {
+            const rawResp = await fetch(fileUrl);
             const remote = await rawResp.json();
             if (remote && Array.isArray(remote.raffles) && remote.raffles.length > 0) {
               const localImgMap = {};
@@ -1927,11 +1959,20 @@
                 db.telegram.adminDirectChatId = remote.telegram.adminDirectChatId;
               }
               if (Array.isArray(remote.ordersMeta)) {
-                remote.ordersMeta.forEach(rm => {
+                for (const rm of remote.ordersMeta) {
+                  let resolvedReceipt = rm.receiptUrl || "";
+                  if (!resolvedReceipt && rm.receiptFileId) {
+                    resolvedReceipt = await resolveTelegramFileUrl(token, rm.receiptFileId);
+                  }
                   const localOrd = db.orders.find(lo => lo.id === rm.id);
                   if (!localOrd) {
-                    db.orders.push({ ...rm, receipt: "" });
+                    db.orders.push({
+                      ...rm,
+                      receipt: resolvedReceipt || ""
+                    });
                   } else {
+                    if (!localOrd.receipt && resolvedReceipt) localOrd.receipt = resolvedReceipt;
+                    if (!localOrd.receiptFileId && rm.receiptFileId) localOrd.receiptFileId = rm.receiptFileId;
                     if (rm.tgChatId && !localOrd.tgChatId) localOrd.tgChatId = rm.tgChatId;
                     if (rm.tgFullName && !localOrd.tgFullName) localOrd.tgFullName = rm.tgFullName;
                     if (rm.tgUsername && !localOrd.tgUsername) localOrd.tgUsername = rm.tgUsername;
@@ -1940,7 +1981,7 @@
                       localOrd.locked = rm.locked;
                     }
                   }
-                });
+                }
               }
               saveDB();
               renderHome();
@@ -1963,10 +2004,32 @@
       await resolveTelegramIdsSilently();
 
       try {
-        const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100`);
+        const allowed = encodeURIComponent(JSON.stringify(["message", "channel_post"]));
+        const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100&allowed_updates=${allowed}`);
         const json = await resp.json();
         if (json && json.ok && Array.isArray(json.result)) {
           let addedCount = 0;
+
+          // በመጀመሪያ ሁሉንም ፎቶዎች በትዕዛዝ ቁጥር (#GF_RECEIPT_PHOTO:12345) መሰብሰብ
+          const receiptPhotoMap = {};
+          for (const upd of json.result) {
+            const msg = upd.message || upd.channel_post;
+            if (!msg) continue;
+            const cap = msg.caption || "";
+            const photoTagMatch = cap.match(/#GF_RECEIPT_PHOTO:(\d+)/);
+            if (photoTagMatch) {
+              const oid = Number(photoTagMatch[1]);
+              if (msg.photo && msg.photo.length > 0) {
+                const bestPhoto = msg.photo[msg.photo.length - 1];
+                const url = await resolveTelegramFileUrl(token, bestPhoto.file_id);
+                if (url) receiptPhotoMap[oid] = { url, fileId: bestPhoto.file_id };
+              } else if (msg.document && msg.document.file_id) {
+                const url = await resolveTelegramFileUrl(token, msg.document.file_id);
+                if (url) receiptPhotoMap[oid] = { url, fileId: msg.document.file_id };
+              }
+            }
+          }
+
           for (const upd of json.result) {
             const msg = upd.message || upd.channel_post;
             if (!msg) continue;
@@ -1975,10 +2038,11 @@
               const uid = String(msg.chat.id);
               const uName = ((msg.chat.first_name || "") + " " + (msg.chat.last_name || "")).trim();
               const uUser = (msg.chat.username || "").trim();
-              registerBotChatId(uid, { fullName: uName, username: uUser });
+              const sharedPhone = (msg.contact && msg.contact.phone_number) ? normalizeEthPhone(msg.contact.phone_number) : "";
+              registerBotChatId(uid, { fullName: uName, username: uUser, phone: sharedPhone });
 
               const uNameLow = uName.toLowerCase();
-              if (uNameLow.includes("yoni") || uNameLow.includes("ዮኒ") || uUser.toLowerCase().includes("yoni")) {
+              if (sharedPhone === ADMIN_ALLOWED_PHONE || uNameLow.includes("yoni") || uNameLow.includes("ዮኒ") || uUser.toLowerCase().includes("yoni")) {
                 db.telegram.adminDirectChatId = uid;
               }
               db.orders.forEach(o => {
@@ -1988,28 +2052,27 @@
               });
             }
 
-            const captionText = msg.caption || msg.text || "";
-            const markerIdx = captionText.indexOf("#GF_ORDER_DATA:");
+            const fullText = msg.caption || msg.text || "";
+            const markerIdx = fullText.indexOf("#GF_ORDER_DATA:");
             if (markerIdx !== -1) {
               try {
-                const jsonStr = captionText.slice(markerIdx + "#GF_ORDER_DATA:".length).trim();
+                const jsonStr = fullText.slice(markerIdx + "#GF_ORDER_DATA:".length).trim();
                 const parsed = JSON.parse(jsonStr);
                 if (parsed && parsed.id) {
-                  let photoUrl = "";
-                  if (msg.photo && msg.photo.length > 0) {
+                  let photoUrl = (receiptPhotoMap[parsed.id] && receiptPhotoMap[parsed.id].url) || parsed.receiptUrl || "";
+                  let photoFileId = (receiptPhotoMap[parsed.id] && receiptPhotoMap[parsed.id].fileId) || parsed.receiptFileId || "";
+
+                  if (!photoUrl && msg.photo && msg.photo.length > 0) {
                     const bestPhoto = msg.photo[msg.photo.length - 1];
-                    const fRes = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${bestPhoto.file_id}`);
-                    const fJson = await fRes.json();
-                    if (fJson && fJson.ok && fJson.result) {
-                      photoUrl = `https://api.telegram.org/file/bot${token}/${fJson.result.file_path}`;
-                    }
-                  } else if (msg.document && msg.document.file_id) {
-                    const fRes = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${msg.document.file_id}`);
-                    const fJson = await fRes.json();
-                    if (fJson && fJson.ok && fJson.result) {
-                      photoUrl = `https://api.telegram.org/file/bot${token}/${fJson.result.file_path}`;
-                    }
+                    photoFileId = bestPhoto.file_id;
+                    photoUrl = await resolveTelegramFileUrl(token, bestPhoto.file_id);
+                  } else if (!photoUrl && msg.document && msg.document.file_id) {
+                    photoFileId = msg.document.file_id;
+                    photoUrl = await resolveTelegramFileUrl(token, msg.document.file_id);
+                  } else if (!photoUrl && photoFileId) {
+                    photoUrl = await resolveTelegramFileUrl(token, photoFileId);
                   }
+
                   if (parsed.tgChatId) {
                     registerBotChatId(parsed.tgChatId, {
                       fullName: parsed.tgFullName || "",
@@ -2026,12 +2089,16 @@
                     db.orders.unshift({
                       ...parsed,
                       receipt: photoUrl || parsed.receipt || "",
+                      receiptUrl: photoUrl || "",
+                      receiptFileId: photoFileId || "",
                       status: parsed.status || "pending",
                       locked: Boolean(parsed.locked)
                     });
                     addedCount++;
                   } else {
                     if (!existing.receipt && photoUrl) existing.receipt = photoUrl;
+                    if (!existing.receiptUrl && photoUrl) existing.receiptUrl = photoUrl;
+                    if (!existing.receiptFileId && photoFileId) existing.receiptFileId = photoFileId;
                     if (!existing.tgChatId && parsed.tgChatId) existing.tgChatId = parsed.tgChatId;
                     if (!existing.tgFullName && parsed.tgFullName) existing.tgFullName = parsed.tgFullName;
                   }
@@ -2039,6 +2106,18 @@
               } catch (parseErr) {}
             }
           }
+
+          // ለማንኛውም ትዕዛዝ ፎቶው ገና ካልተጫነ ከreceiptFileId መፍታት
+          for (const ord of db.orders) {
+            if (!ord.receipt && ord.receiptFileId) {
+              const resolved = await resolveTelegramFileUrl(token, ord.receiptFileId);
+              if (resolved) {
+                ord.receipt = resolved;
+                ord.receiptUrl = resolved;
+              }
+            }
+          }
+
           saveDB();
           renderAdminOrders();
           if (!silent) {
@@ -2064,39 +2143,37 @@
       return new Blob([arr], { type: mime });
     }
 
-    async function sendPhotoOrDocToTarget(token, targetChatId, blob, caption, orderId) {
-      if (!token || !targetChatId || !blob) return false;
+    async function uploadReceiptPhotoAndGetFileInfo(token, targetChatId, blob, shortCaption, orderId) {
+      if (!token || !targetChatId || !blob) return { ok: false, fileId: "", url: "" };
       try {
         const fd = new FormData();
         fd.append("chat_id", targetChatId);
         fd.append("photo", blob, `receipt_${orderId}.jpg`);
-        fd.append("caption", caption);
+        fd.append("caption", shortCaption);
         const resp = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
         const json = await resp.json();
-        if (json && json.ok) return true;
+        if (json && json.ok && json.result && Array.isArray(json.result.photo) && json.result.photo.length > 0) {
+          const best = json.result.photo[json.result.photo.length - 1];
+          const url = await resolveTelegramFileUrl(token, best.file_id);
+          return { ok: true, fileId: best.file_id, url };
+        }
       } catch (e) {}
 
       try {
         const fd2 = new FormData();
         fd2.append("chat_id", targetChatId);
         fd2.append("document", blob, `receipt_${orderId}.jpg`);
-        fd2.append("caption", caption);
+        fd2.append("caption", shortCaption);
         const resp2 = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: fd2 });
         const json2 = await resp2.json();
-        if (json2 && json2.ok) return true;
+        if (json2 && json2.ok && json2.result && json2.result.document) {
+          const fid = json2.result.document.file_id;
+          const url = await resolveTelegramFileUrl(token, fid);
+          return { ok: true, fileId: fid, url };
+        }
       } catch (e) {}
 
-      try {
-        const resp3 = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: targetChatId, text: caption })
-        });
-        const json3 = await resp3.json();
-        if (json3 && json3.ok) return true;
-      } catch (e) {}
-
-      return false;
+      return { ok: false, fileId: "", url: "" };
     }
 
     // ማንኛውም ተጠቃሚ ስክሪንሹት ሲልክ በቀጥታ ወደ 0946161962 (Admin) እንዲገባ ማድረግ
@@ -2111,6 +2188,35 @@
       const adminPrivateChat = (db.telegram && db.telegram.adminDirectChatId) || "";
 
       const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
+      const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
+
+      // 1. ስክሪንሹቱን አጭር ካፕሽን አድርጎ መጀመሪያ ወደ ቻናሉ እና ወደ አድሚኑ በመላክ File ID እና URL ማግኘት
+      const shortPhotoCap =
+        `🧾 የክፍያ ስክሪንሹት #${order.id}\n` +
+        `👤 ${order.name} (${order.phone})\n` +
+        `💰 ${order.amount.toLocaleString()} Birr | 🎟️ ${numsStr}\n` +
+        `#GF_RECEIPT_PHOTO:${order.id}`;
+
+      let uploadRes = await uploadReceiptPhotoAndGetFileInfo(token, channelTarget, blob, shortPhotoCap, order.id);
+      if (!uploadRes.ok && channelTarget !== DEFAULT_CHANNEL_USERNAME) {
+        uploadRes = await uploadReceiptPhotoAndGetFileInfo(token, DEFAULT_CHANNEL_USERNAME, blob, shortPhotoCap, order.id);
+      }
+
+      if (adminPrivateChat && adminPrivateChat !== channelTarget) {
+        const admUpload = await uploadReceiptPhotoAndGetFileInfo(token, adminPrivateChat, blob, shortPhotoCap, order.id);
+        if (!uploadRes.ok && admUpload.ok) uploadRes = admUpload;
+      }
+
+      if (uploadRes.ok) {
+        order.receiptFileId = uploadRes.fileId;
+        if (uploadRes.url) {
+          order.receiptUrl = uploadRes.url;
+          order.receipt = uploadRes.url;
+        }
+        saveDB();
+      }
+
+      // 2. ሙሉ የትዕዛዙን JSON መረጃ (ሳይቆረጥ) በጽሑፍ መላክ
       const syncPayload = JSON.stringify({
         id: order.id,
         raffleId: order.raffleId,
@@ -2121,13 +2227,15 @@
         tgChatId: order.tgChatId || "",
         tgFullName: order.tgFullName || "",
         tgUsername: order.tgUsername || "",
+        receiptFileId: order.receiptFileId || "",
+        receiptUrl: order.receiptUrl || "",
         targetAdminPhone: ADMIN_ALLOWED_PHONE,
         numbers: order.numbers,
         amount: order.amount,
         createdAt: order.createdAt
       });
 
-      const adminCaption =
+      const fullDataMessage =
         `🧾 አዲስ የክፍያ ማረጋገጫ -> ወደ አድሚን (${ADMIN_ALLOWED_PHONE})\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `🆔 ትዕዛዝ: #${order.id}\n` +
@@ -2140,30 +2248,40 @@
         `🕒 ሰዓት: ${order.createdAt}\n` +
         `#GF_ORDER_DATA:${syncPayload}`;
 
-      const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
-
-      // 1. በቀጥታ ወደ 0946161962 አድሚን የቴሌግራም ቦት ቻት መላክ (አድሚን ፓነሉ ላይ ስክሪንሹቱ ወዲያው እንዲታይ)
-      let deliveredToAdmin = false;
-      if (adminPrivateChat) {
-        deliveredToAdmin = await sendPhotoOrDocToTarget(token, adminPrivateChat, blob, adminCaption, order.id);
+      await sendPlainTextToTelegram(token, channelTarget, fullDataMessage);
+      if (adminPrivateChat && adminPrivateChat !== channelTarget) {
+        await sendPlainTextToTelegram(token, adminPrivateChat, fullDataMessage);
       }
 
-      // 2. ለመጠባበቂያ እና ለሁሉም ስልኮች Sync ወደ ቻናሉ መላክ
-      let sentToChannel = await sendPhotoOrDocToTarget(token, channelTarget, blob, adminCaption, order.id);
-      if (!sentToChannel && channelTarget !== DEFAULT_CHANNEL_USERNAME) {
-        sentToChannel = await sendPhotoOrDocToTarget(token, DEFAULT_CHANNEL_USERNAME, blob, adminCaption, order.id);
-      }
-
-      // 3. የአድሚን ID ገና ካልተያዘ ለታወቁ ፕራይቬት ቻቶች መላክ (አድሚኑ 0946161962 ሲከፍተው ወዲያው ይቀበለዋል)
+      // 3. የአድሚን ID ገና ካልተያዘ ለታወቁ ፕራይቬት ቻቶች መላክ
       if (!adminPrivateChat && Array.isArray(db.knownBotChatIds)) {
         for (const cid of db.knownBotChatIds) {
           if (cid && cid !== order.tgChatId && !cid.startsWith("-100")) {
-            await sendPhotoOrDocToTarget(token, cid, blob, adminCaption, order.id);
+            await uploadReceiptPhotoAndGetFileInfo(token, cid, blob, shortPhotoCap, order.id);
+            await sendPlainTextToTelegram(token, cid, fullDataMessage);
           }
         }
       }
 
-      return deliveredToAdmin || sentToChannel;
+      // 4. ሁሉም ስልኮች ወዲያው እንዲያገኙት Shared State ማዘመን
+      await broadcastOnlineStateToChannel();
+
+      return uploadRes.ok;
+    }
+
+    async function sendPlainTextToTelegram(token, chatId, text) {
+      if (!token || !chatId) return false;
+      try {
+        const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text: text })
+        });
+        const json = await resp.json();
+        return Boolean(json && json.ok);
+      } catch (e) {
+        return false;
+      }
     }
 
     async function sendDirectTelegramBotMessage(chatId, text) {
@@ -2756,7 +2874,7 @@
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v20", db.raffles);
+      db.raffles = safeRead("gf_raffles_v21", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
       const featContainer = document.getElementById("featuredContainer");
@@ -2859,7 +2977,7 @@
     // BUY FLOW (1 TO 10 TICKETS MAX)
     // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v20", db.raffles);
+      db.raffles = safeRead("gf_raffles_v21", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
       selectedRaffleId = raffleId;
@@ -3102,6 +3220,8 @@
         tgChatId: (db.profile && db.profile.tgChatId) || tgUserChatId || "",
         tgFullName: (db.profile && db.profile.tgFullName) || tgUserFullName || "",
         tgUsername: (db.profile && db.profile.tgUsername) || tgUserUsername || "",
+        receiptFileId: "",
+        receiptUrl: "",
         targetAdminPhone: ADMIN_ALLOWED_PHONE,
         numbers: [...selectedNumbers],
         amount: r.price * selectedNumbers.length,
@@ -3276,6 +3396,8 @@
           `;
         }
 
+        const imgSrc = o.receipt || o.receiptUrl || "";
+
         return `
           <div class="ticket-item">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -3287,12 +3409,12 @@
             <div style="font-size:12px; color:var(--green); font-weight:700; margin:4px 0;">
               ቁጥሮች: ${o.numbers.map(n => '#' + String(n).padStart(3, '0')).join(', ')}
             </div>
-            ${o.receipt ? `
-              <div style="position:relative; margin:8px 0; cursor:pointer;" onclick="openFullImage('${o.receipt}')">
-                <img src="${o.receipt}" style="width:100%; max-height:170px; object-fit:contain; border-radius:10px; background:#000; border:1px solid var(--border-gold);" />
+            ${imgSrc ? `
+              <div style="position:relative; margin:8px 0; cursor:pointer;" onclick="openFullImage('${imgSrc}')">
+                <img src="${imgSrc}" style="width:100%; max-height:170px; object-fit:contain; border-radius:10px; background:#000; border:1px solid var(--border-gold);" />
                 <div style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.8); color:var(--gold); font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px;">🔍 ሙሉ ለማየት ይንኩ</div>
               </div>
-            ` : ''}
+            ` : `<div style="font-size:11px; color:var(--gold); margin:6px 0;">⏳ ስክሪንሹቱ እየተጫነ ነው... Sync ይጫኑ</div>`}
             ${controlsHtml}
           </div>
         `;
