@@ -915,7 +915,7 @@
   <div id="adminLoginModal" class="pin-modal">
     <div class="modal-content" style="width:100%; max-width:360px; margin:0;">
       <div class="modal-header">
-        <h3 style="font-size:15px; font-weight:800; color:var(--gold);">🛡️ የአድሚን መግቢያ</h3>
+        <h3 style="font-size:15px; font-weight:800; color:var(--gold);">🛡️ የአድሚን መግቢያ (0946161962)</h3>
         <button type="button" class="close-btn" onclick="closeAdminLoginModal()">✕</button>
       </div>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">ወደ አድሚን መቆጣጠሪያ ለመግባት ሚስጥራዊ ቁጥር ያስገቡ፦</p>
@@ -975,7 +975,7 @@
           <input type="number" id="editCarPrice" class="input-field" />
         </div>
         <div>
-          <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት (140 / 300 / 1100...)</label>
+          <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:3px;">ጠቅላላ ትኬት ብዛት</label>
           <input type="number" id="editCarTotal" class="input-field" oninput="syncEditSoldFromPercent()" />
         </div>
       </div>
@@ -1265,7 +1265,7 @@
         <h3 style="font-size:20px; font-weight:800; margin-bottom:10px; color:var(--green);">ጥያቄው ተልኳል!</h3>
         <p style="font-size:14px; color:var(--text-main); line-height:1.7; margin-bottom:10px;">
           የትዕዛዝ ቁጥርዎ <strong style="color:var(--gold);" id="orderCodeDisplay">#86942</strong> ነው።<br>
-          ጥያቄዎ ወደ አድሚን ቦታ ተልኳል፤ እስኪረጋገጥ እስከ <strong>24 ሰዓታት</strong> ሊወስድ ይችላል፤ ትንሽ ይጠብቁ።
+          ጥያቄዎ ወደ አድሚን ቦታ (<strong>0946161962</strong>) ተልኳል፤ እስኪረጋገጥ እስከ <strong>24 ሰዓታት</strong> ሊወስድ ይችላል፤ ትንሽ ይጠብቁ።
         </p>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:22px;">
           የመረጧቸው ቁጥሮች (<span id="confirmedNumsText" style="color:var(--gold); font-weight:700;"></span>) በመጠባበቅ ላይ ናቸው።
@@ -1291,13 +1291,14 @@
   <div id="adminModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 style="font-size:16px; font-weight:800; color:var(--gold);">🛡️ Admin Control Panel</h3>
+        <h3 style="font-size:16px; font-weight:800; color:var(--gold);">🛡️ Admin Panel (0946161962)</h3>
         <button type="button" class="close-btn" onclick="document.getElementById('adminModal').classList.remove('open')">✕</button>
       </div>
 
       <div id="adminDashboard">
         <div class="filter-row" style="margin-bottom:12px;">
           <button type="button" class="pill active" onclick="switchAdminTab('orders', this)">📋 ትዕዛዞች</button>
+          <button type="button" class="pill" onclick="switchAdminTab('users', this)">👥 ተመዝጋቢዎች</button>
           <button type="button" class="pill" onclick="switchAdminTab('raffles', this)">🚗 መኪናዎች</button>
           <button type="button" class="pill" onclick="switchAdminTab('winners', this)">🏆 አሸናፊ</button>
           <button type="button" class="pill" onclick="switchAdminTab('banks', this)">🏦 ባንኮች</button>
@@ -1306,9 +1307,17 @@
 
         <div id="adm-orders">
           <button type="button" class="btn-full btn-gold" style="padding:10px; font-size:13px; margin-bottom:10px;" onclick="syncAllUsersOrdersToAdmin(false)">
-            🔄 አዳዲስ የሰዎች ትዕዛዞችንና ስክሪንሾቶችን አምጣ (Sync)
+            🔄 አዳዲስ ትዕዛዞችንና ስክሪንሾቶችን አምጣ (Sync)
           </button>
           <div id="adminOrdersList"></div>
+        </div>
+
+        <div id="adm-users" class="hidden">
+          <button type="button" class="btn-full btn-gold" style="padding:10px; font-size:13px; margin-bottom:10px;" onclick="syncAllUsersOrdersToAdmin(false)">
+            🔄 አዳዲስ ተመዝጋቢዎችን አምጣ (Refresh)
+          </button>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">ጠቅላላ የተመዘገቡ ሰዎች: <strong id="adminUsersCount" style="color:var(--gold);">0</strong></div>
+          <div id="adminUsersList"></div>
         </div>
 
         <div id="adm-raffles" class="hidden">
@@ -1371,7 +1380,7 @@
           <div style="background:var(--bg-input); padding:14px; border-radius:12px;">
             <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቦትና ቻናል ማገናኛ</h4>
             <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
-              ቦቱና ቻናሉ በቀጥታ ተገናኝተዋል፤ ሁሉም ስክሪንሹቶች ወደ አድሚን ፓነል ይገባሉ፦
+              አድሚን ስልክ: <strong>0946161962</strong> • ሁሉም ምዝገባዎች፣ ትዕዛዞች እና ስክሪንሹቶች ወደዚህ አድሚን ፓነል ይገባሉ፦
             </p>
             <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token</label>
             <input type="text" id="tgBotTokenInput" class="input-field" value="9231402820:AAFR6pj_5eONqZEpMNQkBVd4RnQI7xiiB6k" style="margin-bottom:8px;" />
@@ -1388,6 +1397,7 @@
   </div>
 
   <script>
+    const ADMIN_PHONE = "0946161962";
     const ADMIN_ENTRY_PASS = "1962";
     const ADMIN_DELETE_PASS = "4616";
     const DEFAULT_BOT_TOKEN = "9231402820:AAFR6pj_5eONqZEpMNQkBVd4RnQI7xiiB6k";
@@ -1491,20 +1501,20 @@
     }
 
     let db = {
-      raffles: safeRead("gf_raffles_v23", defaultRaffles),
-      orders: safeRead("gf_orders_v23", []),
-      banks: safeRead("gf_banks_v23", defaultBanks),
-      winners: safeRead("gf_winners_v23", defaultWinners),
-      announcements: safeRead("gf_announcements_v23", []),
-      usersRegistry: safeRead("gf_users_v23", []),
-      knownBotChatIds: safeRead("gf_botchats_v23", []),
-      botDirectory: safeRead("gf_botdir_v23", {}),
-      profile: safeRead("gf_profile_v23", { name: "", phone: "", lang: "", tgChatId: "", tgFullName: "", tgUsername: "" }),
+      raffles: safeRead("gf_raffles_v24", defaultRaffles),
+      orders: safeRead("gf_orders_v24", []),
+      banks: safeRead("gf_banks_v24", defaultBanks),
+      winners: safeRead("gf_winners_v24", defaultWinners),
+      announcements: safeRead("gf_announcements_v24", []),
+      usersRegistry: safeRead("gf_users_v24", []),
+      knownBotChatIds: safeRead("gf_botchats_v24", []),
+      botDirectory: safeRead("gf_botdir_v24", {}),
+      profile: safeRead("gf_profile_v24", { name: "", phone: "", lang: "", tgChatId: "", tgFullName: "", tgUsername: "" }),
       telegram: {
         token: DEFAULT_BOT_TOKEN,
         channelRaw: DEFAULT_CHANNEL_RAW,
         resolvedChatId: DEFAULT_CHANNEL_USERNAME,
-        adminDirectChatId: safeRead("gf_admin_cid_v23", "")
+        adminDirectChatId: safeRead("gf_admin_cid_v24", "")
       }
     };
 
@@ -1545,17 +1555,17 @@
 
     function saveDB() {
       try {
-        localStorage.setItem("gf_raffles_v23", JSON.stringify(db.raffles));
-        localStorage.setItem("gf_orders_v23", JSON.stringify(db.orders));
-        localStorage.setItem("gf_banks_v23", JSON.stringify(db.banks));
-        localStorage.setItem("gf_winners_v23", JSON.stringify(db.winners));
-        localStorage.setItem("gf_announcements_v23", JSON.stringify(db.announcements));
-        localStorage.setItem("gf_users_v23", JSON.stringify(db.usersRegistry));
-        localStorage.setItem("gf_botchats_v23", JSON.stringify(db.knownBotChatIds));
-        localStorage.setItem("gf_botdir_v23", JSON.stringify(db.botDirectory));
-        localStorage.setItem("gf_profile_v23", JSON.stringify(db.profile));
+        localStorage.setItem("gf_raffles_v24", JSON.stringify(db.raffles));
+        localStorage.setItem("gf_orders_v24", JSON.stringify(db.orders));
+        localStorage.setItem("gf_banks_v24", JSON.stringify(db.banks));
+        localStorage.setItem("gf_winners_v24", JSON.stringify(db.winners));
+        localStorage.setItem("gf_announcements_v24", JSON.stringify(db.announcements));
+        localStorage.setItem("gf_users_v24", JSON.stringify(db.usersRegistry));
+        localStorage.setItem("gf_botchats_v24", JSON.stringify(db.knownBotChatIds));
+        localStorage.setItem("gf_botdir_v24", JSON.stringify(db.botDirectory));
+        localStorage.setItem("gf_profile_v24", JSON.stringify(db.profile));
         if (db.telegram.adminDirectChatId) {
-          localStorage.setItem("gf_admin_cid_v23", JSON.stringify(db.telegram.adminDirectChatId));
+          localStorage.setItem("gf_admin_cid_v24", JSON.stringify(db.telegram.adminDirectChatId));
         }
       } catch (e) {}
     }
@@ -1583,7 +1593,6 @@
       return dataUrl;
     }
 
-    // Silent connection without posting repetitive "connected" text to channel
     async function resolveTelegramIdsSilently() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
@@ -1600,7 +1609,7 @@
         if (tgUserFullName) db.profile.tgFullName = tgUserFullName;
         if (tgUserUsername) db.profile.tgUsername = tgUserUsername;
 
-        if (isAdminSessionUnlocked) {
+        if (isAdminSessionUnlocked || db.profile.phone === ADMIN_PHONE) {
           db.telegram.adminDirectChatId = tgUserChatId;
         }
       }
@@ -1631,39 +1640,11 @@
               const textPhoneMatch = (msg.text || "").match(/0[79]\d{8}/);
               const extractedPhone = normPhone || (textPhoneMatch ? textPhoneMatch[0] : "");
 
-              registerBotChatId(cid, { fullName: fn, username: un, phone: extractedPhone });
-
-              const fnLow = fn.toLowerCase();
-              if (db.profile && !db.profile.tgChatId) {
-                if (extractedPhone && db.profile.phone === extractedPhone) {
-                  db.profile.tgChatId = cid;
-                } else if (db.profile.name) {
-                  const myFirst = db.profile.name.trim().toLowerCase().split(" ")[0];
-                  if (myFirst && fnLow.includes(myFirst)) db.profile.tgChatId = cid;
-                }
+              if (extractedPhone === ADMIN_PHONE) {
+                db.telegram.adminDirectChatId = cid;
               }
 
-              db.usersRegistry.forEach(u => {
-                if (!u.tgChatId) {
-                  if (extractedPhone && u.phone === extractedPhone) u.tgChatId = cid;
-                  else if (u.tgFullName && fnLow && u.tgFullName.toLowerCase() === fnLow) u.tgChatId = cid;
-                  else if (u.name) {
-                    const uFirst = u.name.trim().toLowerCase().split(" ")[0];
-                    if (uFirst && fnLow.includes(uFirst)) u.tgChatId = cid;
-                  }
-                }
-              });
-
-              db.orders.forEach(o => {
-                if (!o.tgChatId) {
-                  if (extractedPhone && (o.phone === extractedPhone || o.senderPhone === extractedPhone)) o.tgChatId = cid;
-                  else if (o.tgFullName && fnLow && o.tgFullName.toLowerCase() === fnLow) o.tgChatId = cid;
-                  else if (o.name) {
-                    const ordFirst = o.name.trim().toLowerCase().split(" ")[0];
-                    if (ordFirst && fnLow.includes(ordFirst)) o.tgChatId = cid;
-                  }
-                }
-              });
+              registerBotChatId(cid, { fullName: fn, username: un, phone: extractedPhone });
             }
           }
         }
@@ -1673,61 +1654,19 @@
 
     async function findUserPrivateBotChatId(order) {
       await resolveTelegramIdsSilently();
-
-      if (order.tgChatId && !String(order.tgChatId).startsWith("-100")) {
-        return String(order.tgChatId);
-      }
-
+      if (order.tgChatId && !String(order.tgChatId).startsWith("-100")) return String(order.tgChatId);
       const regUser = db.usersRegistry.find(
         u => u.phone === order.phone || (order.senderPhone && u.phone === order.senderPhone) || u.name.toLowerCase() === order.name.toLowerCase()
       );
-      if (regUser && regUser.tgChatId && !String(regUser.tgChatId).startsWith("-100")) {
-        order.tgChatId = String(regUser.tgChatId);
-        saveDB();
-        return String(regUser.tgChatId);
-      }
-
+      if (regUser && regUser.tgChatId && !String(regUser.tgChatId).startsWith("-100")) return String(regUser.tgChatId);
       const dirEntries = Object.values(db.botDirectory || {});
       for (const entry of dirEntries) {
         if (!entry || !entry.chatId) continue;
-        if (entry.phone && (entry.phone === order.phone || entry.phone === order.senderPhone)) {
-          order.tgChatId = entry.chatId;
-          saveDB();
-          return entry.chatId;
-        }
-        if (order.tgFullName && entry.fullName && entry.fullName.toLowerCase() === order.tgFullName.toLowerCase()) {
-          order.tgChatId = entry.chatId;
-          saveDB();
-          return entry.chatId;
-        }
-        if (order.tgUsername && entry.username && entry.username.toLowerCase() === order.tgUsername.toLowerCase()) {
-          order.tgChatId = entry.chatId;
-          saveDB();
-          return entry.chatId;
-        }
-        if (entry.appName && entry.appName.toLowerCase() === (order.name || "").trim().toLowerCase()) {
-          order.tgChatId = entry.chatId;
-          saveDB();
-          return entry.chatId;
-        }
-        const ordFirst = (order.name || "").trim().toLowerCase().split(" ")[0];
-        if (ordFirst && ordFirst.length >= 2 && entry.fullName && entry.fullName.toLowerCase().includes(ordFirst)) {
-          order.tgChatId = entry.chatId;
-          saveDB();
-          return entry.chatId;
-        }
+        if (entry.phone && (entry.phone === order.phone || entry.phone === order.senderPhone)) return entry.chatId;
       }
-
-      if (db.profile && (db.profile.phone === order.phone || db.profile.phone === order.senderPhone) && db.profile.tgChatId) {
-        order.tgChatId = String(db.profile.tgChatId);
-        saveDB();
-        return String(db.profile.tgChatId);
-      }
-
       return "";
     }
 
-    // Verify bot & channel silently without spamming "connected" messages to channel
     async function connectAndVerifyTelegram() {
       const token = document.getElementById("tgBotTokenInput").value.trim() || DEFAULT_BOT_TOKEN;
       const rawCh = document.getElementById("tgChannelInput").value.trim() || DEFAULT_CHANNEL_RAW;
@@ -1737,12 +1676,11 @@
       db.telegram.channelRaw = rawCh;
       if (tgUserChatId) {
         db.telegram.adminDirectChatId = tgUserChatId;
-        registerBotChatId(tgUserChatId, { fullName: tgUserFullName, username: tgUserUsername });
+        registerBotChatId(tgUserChatId, { fullName: tgUserFullName, username: tgUserUsername, phone: ADMIN_PHONE });
       }
 
       statusBox.style.color = "var(--gold)";
       statusBox.textContent = "⏳ በመፈተሽ ላይ...";
-
       await resolveTelegramIdsSilently();
 
       const normCh = normalizeChannelIdentifier(rawCh);
@@ -1751,53 +1689,42 @@
         const meJson = await meRes.json();
         if (!meJson || !meJson.ok) {
           statusBox.style.color = "var(--red)";
-          statusBox.textContent = "❌ የቦት Token ስህተት ነው፦ " + ((meJson && meJson.description) || "Invalid Token");
+          statusBox.textContent = "❌ የቦት Token ስህተት ነው";
           return;
         }
-
         const chatRes = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${encodeURIComponent(normCh)}`);
         const chatJson = await chatRes.json();
         if (!chatJson || !chatJson.ok) {
           statusBox.style.color = "var(--red)";
-          statusBox.textContent = "❌ ቻናሉ አልተገኘም፦ " + ((chatJson && chatJson.description) || normCh);
+          statusBox.textContent = "❌ ቻናሉ አልተገኘም";
           return;
         }
-
-        const numericChannelId = String(chatJson.result.id);
-        db.telegram.resolvedChatId = numericChannelId;
+        db.telegram.resolvedChatId = String(chatJson.result.id);
         saveDB();
-
         await broadcastOnlineStateToChannel();
 
         statusBox.style.color = "var(--green)";
-        statusBox.textContent = `✅ ዝግጁ ነው! ቻናል: ${chatJson.result.title} (@${meJson.result.username})`;
+        statusBox.textContent = `✅ ዝግጁ ነው! አድሚን: ${ADMIN_PHONE} | ቻናል: ${chatJson.result.title}`;
         showToast("✅ ቦቱና ቻናሉ በትክክል ተገናኝተዋል!");
       } catch (err) {
         statusBox.style.color = "var(--red)";
-        statusBox.textContent = "❌ የኔትወርክ ስህተት: " + String(err);
+        statusBox.textContent = "❌ የኔትወርክ ስህተት";
       }
     }
 
     async function broadcastAnnouncementToAllUsersBotStart(text) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
-
       await resolveTelegramIdsSilently();
-
       const allChatIds = new Set(db.knownBotChatIds || []);
       db.usersRegistry.forEach(u => { if (u.tgChatId) allChatIds.add(String(u.tgChatId)); });
       db.orders.forEach(o => { if (o.tgChatId) allChatIds.add(String(o.tgChatId)); });
-      if (tgUserChatId) allChatIds.add(String(tgUserChatId));
-
       for (const cid of allChatIds) {
         if (!cid || cid.startsWith("-100") || cid.startsWith("@")) continue;
         await sendDirectTelegramBotMessage(cid, text);
       }
     }
 
-    // ==========================================
-    // SHARED CLOUD SYNC (DISTRIBUTES SCREENSHOTS & ORDERS ONLY TO ADMIN PANEL)
-    // ==========================================
     async function broadcastOnlineStateToChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       const chatId = (db.telegram && db.telegram.resolvedChatId) || normalizeChannelIdentifier(db.telegram.channelRaw);
@@ -1806,6 +1733,7 @@
       try {
         const lightState = {
           ts: Date.now(),
+          adminPhone: ADMIN_PHONE,
           telegram: {
             token: token,
             channelRaw: db.telegram.channelRaw,
@@ -1813,17 +1741,9 @@
             adminDirectChatId: db.telegram.adminDirectChatId || ""
           },
           raffles: db.raffles.map(r => ({
-            id: r.id,
-            featured: r.featured,
-            tag: r.tag,
-            title: r.title,
-            model: r.model,
-            desc: r.desc,
+            id: r.id, featured: r.featured, tag: r.tag, title: r.title, model: r.model, desc: r.desc,
             image: r.image && r.image.startsWith("http") ? r.image : "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80",
-            price: r.price,
-            totalTickets: r.totalTickets,
-            manualSoldOffset: r.manualSoldOffset,
-            endTime: r.endTime
+            price: r.price, totalTickets: r.totalTickets, manualSoldOffset: r.manualSoldOffset, endTime: r.endTime
           })),
           banks: db.banks,
           winners: db.winners,
@@ -1832,22 +1752,11 @@
           knownBotChatIds: db.knownBotChatIds || [],
           botDirectory: db.botDirectory || {},
           ordersMeta: db.orders.slice(0, 150).map(o => ({
-            id: o.id,
-            raffleId: o.raffleId,
-            raffleTitle: o.raffleTitle,
-            name: o.name,
-            phone: o.phone,
-            senderPhone: o.senderPhone,
-            tgChatId: o.tgChatId || "",
-            tgFullName: o.tgFullName || "",
-            tgUsername: o.tgUsername || "",
-            receiptFileId: o.receiptFileId || "",
+            id: o.id, raffleId: o.raffleId, raffleTitle: o.raffleTitle, name: o.name, phone: o.phone,
+            senderPhone: o.senderPhone, tgChatId: o.tgChatId || "", tgFullName: o.tgFullName || "",
+            tgUsername: o.tgUsername || "", receiptFileId: o.receiptFileId || "",
             receiptUrl: (o.receipt && o.receipt.startsWith("http")) ? o.receipt : (o.receiptUrl || ""),
-            numbers: o.numbers,
-            amount: o.amount,
-            status: o.status,
-            locked: Boolean(o.locked),
-            createdAt: o.createdAt
+            numbers: o.numbers, amount: o.amount, status: o.status, locked: Boolean(o.locked), createdAt: o.createdAt
           }))
         };
         const blob = new Blob([JSON.stringify(lightState)], { type: "application/json" });
@@ -1861,11 +1770,7 @@
           await fetch(`https://api.telegram.org/bot${token}/pinChatMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: chatId,
-              message_id: data.result.message_id,
-              disable_notification: true
-            })
+            body: JSON.stringify({ chat_id: chatId, message_id: data.result.message_id, disable_notification: true })
           });
         }
       } catch (e) {}
@@ -1906,15 +1811,12 @@
               db.raffles = remote.raffles.map(rr => ({
                 ...rr,
                 image: (rr.image && rr.image.startsWith("http") && !rr.image.includes("unsplash.com/photo-1559416523"))
-                  ? rr.image
-                  : (localImgMap[rr.id] || rr.image)
+                  ? rr.image : (localImgMap[rr.id] || rr.image)
               }));
               if (Array.isArray(remote.banks)) db.banks = remote.banks;
               if (Array.isArray(remote.winners)) db.winners = remote.winners;
               if (Array.isArray(remote.announcements)) db.announcements = remote.announcements;
-              if (Array.isArray(remote.knownBotChatIds)) {
-                remote.knownBotChatIds.forEach(id => registerBotChatId(id));
-              }
+              if (Array.isArray(remote.knownBotChatIds)) remote.knownBotChatIds.forEach(id => registerBotChatId(id));
               if (remote.botDirectory && typeof remote.botDirectory === "object") {
                 db.botDirectory = { ...remote.botDirectory, ...db.botDirectory };
               }
@@ -1922,43 +1824,24 @@
                 remote.usersRegistry.forEach(ru => {
                   const ex = db.usersRegistry.find(lu => lu.phone === ru.phone);
                   if (!ex) db.usersRegistry.push(ru);
-                  else {
-                    if (ru.tgChatId && !ex.tgChatId) ex.tgChatId = ru.tgChatId;
-                    if (ru.tgFullName && !ex.tgFullName) ex.tgFullName = ru.tgFullName;
-                    if (ru.tgUsername && !ex.tgUsername) ex.tgUsername = ru.tgUsername;
-                  }
                 });
-              }
-              if (remote.telegram && remote.telegram.adminDirectChatId) {
-                db.telegram.adminDirectChatId = remote.telegram.adminDirectChatId;
               }
               if (Array.isArray(remote.ordersMeta)) {
                 for (const rm of remote.ordersMeta) {
                   let resolvedReceipt = rm.receiptUrl || "";
-                  if (!resolvedReceipt && rm.receiptFileId) {
-                    resolvedReceipt = await resolveTelegramFileUrl(token, rm.receiptFileId);
-                  }
+                  if (!resolvedReceipt && rm.receiptFileId) resolvedReceipt = await resolveTelegramFileUrl(token, rm.receiptFileId);
                   const localOrd = db.orders.find(lo => lo.id === rm.id);
                   if (!localOrd) {
-                    db.orders.push({
-                      ...rm,
-                      receipt: resolvedReceipt || ""
-                    });
+                    db.orders.push({ ...rm, receipt: resolvedReceipt || "" });
                   } else {
                     if (!localOrd.receipt && resolvedReceipt) localOrd.receipt = resolvedReceipt;
-                    if (!localOrd.receiptFileId && rm.receiptFileId) localOrd.receiptFileId = rm.receiptFileId;
-                    if (rm.tgChatId && !localOrd.tgChatId) localOrd.tgChatId = rm.tgChatId;
-                    if (rm.tgFullName && !localOrd.tgFullName) localOrd.tgFullName = rm.tgFullName;
-                    if (rm.tgUsername && !localOrd.tgUsername) localOrd.tgUsername = rm.tgUsername;
-                    if (rm.locked || rm.status !== "pending") {
-                      localOrd.status = rm.status;
-                      localOrd.locked = rm.locked;
-                    }
+                    if (rm.locked || rm.status !== "pending") { localOrd.status = rm.status; localOrd.locked = rm.locked; }
                   }
                 }
               }
               saveDB();
               renderHome();
+              if (isAdminSessionUnlocked) renderAdminUsers();
               if (db.announcements && db.announcements.length > 0) {
                 document.getElementById("notifDot").style.display = "block";
               }
@@ -1968,11 +1851,29 @@
       } catch (e) {}
     }
 
-    // Pull all user screenshots and orders directly into Admin Panel (unlocked via 1962)
+    // Send new registered user directly to Admin Panel (0946161962)
+    async function forwardNewUserRegistrationToAdmin(userObj) {
+      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
+      const channelTarget = (db.telegram && db.telegram.resolvedChatId) || DEFAULT_CHANNEL_USERNAME;
+      const payload = JSON.stringify(userObj);
+      const msg =
+        `👤 <b>አዲስ ተጠቃሚ ተመዝግቧል! (ለአድሚን ${ADMIN_PHONE})</b>\n` +
+        `ስም: <b>${userObj.name}</b>\n` +
+        `ስልክ: <b>${userObj.phone}</b>\n` +
+        `ሰዓት: ${userObj.registeredAt || new Date().toLocaleString()}\n` +
+        `#GF_USER_REG:${payload}`;
+
+      await sendPlainTextToTelegram(token, channelTarget, msg);
+      if (db.telegram.adminDirectChatId) {
+        await sendDirectTelegramBotMessage(db.telegram.adminDirectChatId, msg);
+      }
+      await broadcastOnlineStateToChannel();
+    }
+
     async function syncAllUsersOrdersToAdmin(silent = false) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
-      if (!silent) showToast("🔄 የሁሉም ተጠቃሚዎች ትዕዛዞች እና ስክሪንሾቶች በመምጣት ላይ...");
+      if (!silent) showToast("🔄 የሁሉም ተጠቃሚዎች ምዝገባ፣ ትዕዛዞች እና ስክሪንሾቶች በመምጣት ላይ...");
 
       await pullOnlineStateFromChannel();
       await resolveTelegramIdsSilently();
@@ -1982,8 +1883,6 @@
         const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100&allowed_updates=${allowed}`);
         const json = await resp.json();
         if (json && json.ok && Array.isArray(json.result)) {
-          let addedCount = 0;
-
           const receiptPhotoMap = {};
           for (const upd of json.result) {
             const msg = upd.message || upd.channel_post;
@@ -1996,9 +1895,6 @@
                 const bestPhoto = msg.photo[msg.photo.length - 1];
                 const url = await resolveTelegramFileUrl(token, bestPhoto.file_id);
                 if (url) receiptPhotoMap[oid] = { url, fileId: bestPhoto.file_id };
-              } else if (msg.document && msg.document.file_id) {
-                const url = await resolveTelegramFileUrl(token, msg.document.file_id);
-                if (url) receiptPhotoMap[oid] = { url, fileId: msg.document.file_id };
               }
             }
           }
@@ -2006,89 +1902,42 @@
           for (const upd of json.result) {
             const msg = upd.message || upd.channel_post;
             if (!msg) continue;
+            const fullText = msg.caption || msg.text || "";
 
-            if (msg.chat && msg.chat.type === "private") {
-              const uid = String(msg.chat.id);
-              const uName = ((msg.chat.first_name || "") + " " + (msg.chat.last_name || "")).trim();
-              const uUser = (msg.chat.username || "").trim();
-              const sharedPhone = (msg.contact && msg.contact.phone_number) ? normalizeEthPhone(msg.contact.phone_number) : "";
-              registerBotChatId(uid, { fullName: uName, username: uUser, phone: sharedPhone });
+            // Sync registered users
+            const userIdx = fullText.indexOf("#GF_USER_REG:");
+            if (userIdx !== -1) {
+              try {
+                const uParsed = JSON.parse(fullText.slice(userIdx + "#GF_USER_REG:".length).trim());
+                if (uParsed && uParsed.phone && !db.usersRegistry.some(u => u.phone === uParsed.phone)) {
+                  db.usersRegistry.unshift(uParsed);
+                }
+              } catch (e) {}
             }
 
-            const fullText = msg.caption || msg.text || "";
+            // Sync orders
             const markerIdx = fullText.indexOf("#GF_ORDER_DATA:");
             if (markerIdx !== -1) {
               try {
-                const jsonStr = fullText.slice(markerIdx + "#GF_ORDER_DATA:".length).trim();
-                const parsed = JSON.parse(jsonStr);
+                const parsed = JSON.parse(fullText.slice(markerIdx + "#GF_ORDER_DATA:".length).trim());
                 if (parsed && parsed.id) {
                   let photoUrl = (receiptPhotoMap[parsed.id] && receiptPhotoMap[parsed.id].url) || parsed.receiptUrl || "";
                   let photoFileId = (receiptPhotoMap[parsed.id] && receiptPhotoMap[parsed.id].fileId) || parsed.receiptFileId || "";
-
-                  if (!photoUrl && msg.photo && msg.photo.length > 0) {
-                    const bestPhoto = msg.photo[msg.photo.length - 1];
-                    photoFileId = bestPhoto.file_id;
-                    photoUrl = await resolveTelegramFileUrl(token, bestPhoto.file_id);
-                  } else if (!photoUrl && msg.document && msg.document.file_id) {
-                    photoFileId = msg.document.file_id;
-                    photoUrl = await resolveTelegramFileUrl(token, msg.document.file_id);
-                  } else if (!photoUrl && photoFileId) {
-                    photoUrl = await resolveTelegramFileUrl(token, photoFileId);
-                  }
-
-                  if (parsed.tgChatId) {
-                    registerBotChatId(parsed.tgChatId, {
-                      fullName: parsed.tgFullName || "",
-                      username: parsed.tgUsername || "",
-                      phone: parsed.phone,
-                      appName: parsed.name
-                    });
-                    const regU = db.usersRegistry.find(u => u.phone === parsed.phone);
-                    if (regU && !regU.tgChatId) regU.tgChatId = parsed.tgChatId;
-                  }
-
                   const existing = db.orders.find(x => x.id === parsed.id);
                   if (!existing) {
-                    db.orders.unshift({
-                      ...parsed,
-                      receipt: photoUrl || parsed.receipt || "",
-                      receiptUrl: photoUrl || "",
-                      receiptFileId: photoFileId || "",
-                      status: parsed.status || "pending",
-                      locked: Boolean(parsed.locked)
-                    });
-                    addedCount++;
-                  } else {
-                    if (!existing.receipt && photoUrl) existing.receipt = photoUrl;
-                    if (!existing.receiptUrl && photoUrl) existing.receiptUrl = photoUrl;
-                    if (!existing.receiptFileId && photoFileId) existing.receiptFileId = photoFileId;
-                    if (!existing.tgChatId && parsed.tgChatId) existing.tgChatId = parsed.tgChatId;
-                    if (!existing.tgFullName && parsed.tgFullName) existing.tgFullName = parsed.tgFullName;
+                    db.orders.unshift({ ...parsed, receipt: photoUrl || "", receiptUrl: photoUrl || "", receiptFileId: photoFileId || "", status: parsed.status || "pending", locked: Boolean(parsed.locked) });
+                  } else if (!existing.receipt && photoUrl) {
+                    existing.receipt = photoUrl;
                   }
                 }
-              } catch (parseErr) {}
-            }
-          }
-
-          for (const ord of db.orders) {
-            if (!ord.receipt && ord.receiptFileId) {
-              const resolved = await resolveTelegramFileUrl(token, ord.receiptFileId);
-              if (resolved) {
-                ord.receipt = resolved;
-                ord.receiptUrl = resolved;
-              }
+              } catch (e) {}
             }
           }
 
           saveDB();
           renderAdminOrders();
-          if (!silent) {
-            if (addedCount > 0) {
-              showToast(`✅ ${addedCount} አዳዲስ ትዕዛዞች ወደ አድሚን ፓነል ገብተዋል!`);
-            } else {
-              showToast("✅ ሁሉም ትዕዛዞች ተዘምነዋል");
-            }
-          }
+          renderAdminUsers();
+          if (!silent) showToast("✅ ሁሉም ምዝገባዎችና ትዕዛዞች ተዘምነዋል!");
         }
       } catch (e) {
         if (!silent) showToast("⚠️ ኢንተርኔትዎን ያረጋግጡ");
@@ -2099,9 +1948,8 @@
       const parts = dataUrl.split(",");
       const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
       const binary = atob(parts[1]);
-      const len = binary.length;
-      const arr = new Uint8Array(len);
-      for (let i = 0; i < len; i++) arr[i] = binary.charCodeAt(i);
+      const arr = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
       return new Blob([arr], { type: mime });
     }
 
@@ -2120,29 +1968,12 @@
           return { ok: true, fileId: best.file_id, url };
         }
       } catch (e) {}
-
-      try {
-        const fd2 = new FormData();
-        fd2.append("chat_id", targetChatId);
-        fd2.append("document", blob, `receipt_${orderId}.jpg`);
-        fd2.append("caption", shortCaption);
-        const resp2 = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: fd2 });
-        const json2 = await resp2.json();
-        if (json2 && json2.ok && json2.result && json2.result.document) {
-          const fid = json2.result.document.file_id;
-          const url = await resolveTelegramFileUrl(token, fid);
-          return { ok: true, fileId: fid, url };
-        }
-      } catch (e) {}
-
       return { ok: false, fileId: "", url: "" };
     }
 
-    // Send receipt screenshot to channel & distribute strictly to Admin Panel (unlocked via 1962)
     async function forwardReceiptToChannelAndAdmin(order, dataUrl, fileObj) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return false;
-
       await pullOnlineStateFromChannel();
       await resolveTelegramIdsSilently();
 
@@ -2150,62 +1981,37 @@
       const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
       const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
 
-      // 1. Send only the screenshot + order list to the channel
       const shortPhotoCap =
-        `🧾 የክፍያ ስክሪንሹት #${order.id}\n` +
+        `🧾 የክፍያ ስክሪንሹት #${order.id} (ለአድሚን ${ADMIN_PHONE})\n` +
         `🚗 ${order.raffleTitle}\n` +
         `👤 ${order.name} (${order.phone})\n` +
         `📲 የላከበት: ${order.senderPhone}\n` +
         `💰 ${order.amount.toLocaleString()} Birr | 🎟️ ${numsStr}\n` +
         `#GF_RECEIPT_PHOTO:${order.id}`;
 
-      let uploadRes = await uploadReceiptPhotoAndGetFileInfo(token, channelTarget, blob, shortPhotoCap, order.id);
-      if (!uploadRes.ok && channelTarget !== DEFAULT_CHANNEL_USERNAME) {
-        uploadRes = await uploadReceiptPhotoAndGetFileInfo(token, DEFAULT_CHANNEL_USERNAME, blob, shortPhotoCap, order.id);
-      }
-
+      const uploadRes = await uploadReceiptPhotoAndGetFileInfo(token, channelTarget, blob, shortPhotoCap, order.id);
       if (uploadRes.ok) {
         order.receiptFileId = uploadRes.fileId;
-        if (uploadRes.url) {
-          order.receiptUrl = uploadRes.url;
-          order.receipt = uploadRes.url;
-        }
+        if (uploadRes.url) { order.receiptUrl = uploadRes.url; order.receipt = uploadRes.url; }
         saveDB();
       }
 
-      // 2. Sync order details & screenshot strictly into Admin Panel across all devices (never sent to user DMs)
       const syncPayload = JSON.stringify({
-        id: order.id,
-        raffleId: order.raffleId,
-        raffleTitle: order.raffleTitle,
-        name: order.name,
-        phone: order.phone,
-        senderPhone: order.senderPhone,
-        tgChatId: order.tgChatId || "",
-        tgFullName: order.tgFullName || "",
-        tgUsername: order.tgUsername || "",
-        receiptFileId: order.receiptFileId || "",
-        receiptUrl: order.receiptUrl || "",
-        numbers: order.numbers,
-        amount: order.amount,
-        createdAt: order.createdAt
+        id: order.id, raffleId: order.raffleId, raffleTitle: order.raffleTitle, name: order.name,
+        phone: order.phone, senderPhone: order.senderPhone, tgChatId: order.tgChatId || "",
+        receiptFileId: order.receiptFileId || "", receiptUrl: order.receiptUrl || "",
+        numbers: order.numbers, amount: order.amount, createdAt: order.createdAt
       });
 
       const fullDataMessage =
-        `🧾 የስክሪንሹት ዝርዝር #${order.id}\n` +
-        `🚗 ዕጣ: ${order.raffleTitle}\n` +
-        `👤 ስም: ${order.name} (${order.phone})\n` +
-        `🎟️ ቁጥሮች: ${numsStr} | 💰 ${order.amount.toLocaleString()} Birr\n` +
+        `🧾 የስክሪንሹት ዝርዝር #${order.id} -> Admin: ${ADMIN_PHONE}\n` +
         `#GF_ORDER_DATA:${syncPayload}`;
 
       await sendPlainTextToTelegram(token, channelTarget, fullDataMessage);
-      if (channelTarget !== DEFAULT_CHANNEL_USERNAME) {
-        await sendPlainTextToTelegram(token, DEFAULT_CHANNEL_USERNAME, fullDataMessage);
+      if (db.telegram.adminDirectChatId) {
+        await sendDirectTelegramBotMessage(db.telegram.adminDirectChatId, `🔔 <b>አዲስ የቲኬት ሪኬስት #${order.id}</b>\n${shortPhotoCap}`);
       }
-
-      // Distribute strictly to Admin Panel state (only accessible with password 1962)
       await broadcastOnlineStateToChannel();
-
       return uploadRes.ok;
     }
 
@@ -2219,33 +2025,22 @@
         });
         const json = await resp.json();
         return Boolean(json && json.ok);
-      } catch (e) {
-        return false;
-      }
+      } catch (e) { return false; }
     }
 
     async function sendDirectTelegramBotMessage(chatId, text) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      if (!token || !chatId) return { ok: false, error: "Missing chatId/token" };
+      if (!token || !chatId) return { ok: false };
       try {
         const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: text,
-            parse_mode: "HTML"
-          })
+          body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: "HTML" })
         });
         return await resp.json();
-      } catch (e) {
-        return { ok: false, error: String(e) };
-      }
+      } catch (e) { return { ok: false }; }
     }
 
-    // ==========================================
-    // SCATTERED AUTOMATIC RED TICKETS
-    // ==========================================
     function getAutoScatteredSoldSet(raffle) {
       const autoSold = new Set();
       const total = Math.max(1, Number(raffle.totalTickets) || 300);
@@ -2255,55 +2050,21 @@
         for (let i = 1; i <= total; i++) autoSold.add(i);
         return autoSold;
       }
-
       let seed = 0;
-      for (let c = 0; c < raffle.id.length; c++) {
-        seed = ((seed << 5) - seed) + raffle.id.charCodeAt(c);
-        seed |= 0;
-      }
+      for (let c = 0; c < raffle.id.length; c++) { seed = ((seed << 5) - seed) + raffle.id.charCodeAt(c); seed |= 0; }
       const candidates = [];
       for (let i = 1; i <= total; i++) {
-        const score = Math.abs(Math.sin(i * 12.9898 + seed) * 43758.5453) % 1;
-        candidates.push({ num: i, score });
+        candidates.push({ num: i, score: Math.abs(Math.sin(i * 12.9898 + seed) * 43758.5453) % 1 });
       }
       candidates.sort((a, b) => a.score - b.score);
-      for (let k = 0; k < soldCount; k++) {
-        autoSold.add(candidates[k].num);
-      }
+      for (let k = 0; k < soldCount; k++) autoSold.add(candidates[k].num);
       return autoSold;
     }
 
-    // ==========================================
-    // INITIAL LANGUAGE CHOICE -> SIGN UP / LOGIN
-    // ==========================================
     const gateTranslations = {
-      am: {
-        sub: "ለመቀጠል ይመዝገቡ ወይም ቀድመው ከተመዘገቡ ይግቡ",
-        nameLbl: "ስም (Name)",
-        namePh: "ስምዎን ያስገቡ",
-        phoneLbl: "ስልክ ቁጥር (09... 10 አሃዝ ብቻ)",
-        phoneHint: "በ 09 ወይም 07 የሚጀምር 10 ቁጥር ብቻ ያስገቡ",
-        submitBtn: "ተመዝገብ",
-        changeLang: "🌐 ቋንቋ ቀይር"
-      },
-      en: {
-        sub: "Sign up or log in with your registered phone/name",
-        nameLbl: "Name",
-        namePh: "Enter your name",
-        phoneLbl: "Phone Number (09... 10 digits only)",
-        phoneHint: "Enter 10 digits starting with 09 or 07",
-        submitBtn: "Sign Up",
-        changeLang: "🌐 Change Language"
-      },
-      om: {
-        sub: "Itti fufuuf galmaa'aa ykn yoo galmooftan seenaa",
-        nameLbl: "Maqaa (Name)",
-        namePh: "Maqaa keessan galchaa",
-        phoneLbl: "Lakkoofsa Bilbilaa (09... lakkoofsa 10 qofa)",
-        phoneHint: "Lakkoofsa 10 kan 09 ykn 07 jalqabu galchaa",
-        submitBtn: "Galmaa'i",
-        changeLang: "🌐 Afaan Jijjiiri"
-      }
+      am: { sub: "ለመቀጠል ይመዝገቡ ወይም ቀድመው ከተመዘገቡ ይግቡ", nameLbl: "ስም (Name)", namePh: "ስምዎን ያስገቡ", phoneLbl: "ስልክ ቁጥር (09... 10 አሃዝ ብቻ)", phoneHint: "በ 09 ወይም 07 የሚጀምር 10 ቁጥር ብቻ ያስገቡ", submitBtn: "ተመዝገብ", changeLang: "🌐 ቋንቋ ቀይር" },
+      en: { sub: "Sign up or log in with your registered phone/name", nameLbl: "Name", namePh: "Enter your name", phoneLbl: "Phone Number (09... 10 digits only)", phoneHint: "Enter 10 digits starting with 09 or 07", submitBtn: "Sign Up", changeLang: "🌐 Change Language" },
+      om: { sub: "Itti fufuuf galmaa'aa ykn yoo galmooftan seenaa", nameLbl: "Maqaa (Name)", namePh: "Maqaa keessan galchaa", phoneLbl: "Lakkoofsa Bilbilaa (09... lakkoofsa 10 qofa)", phoneHint: "Lakkoofsa 10 kan 09 ykn 07 jalqabu galchaa", submitBtn: "Galmaa'i", changeLang: "🌐 Afaan Jijjiiri" }
     };
 
     function switchAuthMode(mode) {
@@ -2315,20 +2076,6 @@
     }
 
     function checkFirstEntrySignUp() {
-      if (tgUserChatId) {
-        registerBotChatId(tgUserChatId, {
-          fullName: tgUserFullName,
-          username: tgUserUsername,
-          phone: db.profile && db.profile.phone,
-          appName: db.profile && db.profile.name
-        });
-        if (db.profile && db.profile.phone) {
-          db.profile.tgChatId = tgUserChatId;
-          if (tgUserFullName) db.profile.tgFullName = tgUserFullName;
-          if (tgUserUsername) db.profile.tgUsername = tgUserUsername;
-          saveDB();
-        }
-      }
       if (db.profile && db.profile.lang) {
         currentLang = db.profile.lang;
         document.getElementById("langSwitcher").value = currentLang;
@@ -2337,7 +2084,6 @@
       if (!db.profile || !db.profile.name || !db.profile.phone) {
         document.getElementById("gateStepLang").classList.remove("hidden");
         document.getElementById("gateStepForm").classList.add("hidden");
-        document.getElementById("gateSubtitle").textContent = "ቋንቋ ይምረጡ • Select Language • Afaan Filadhaa";
         document.getElementById("signUpGate").classList.add("open");
       } else {
         updateHeaderSignUpBadge();
@@ -2348,7 +2094,6 @@
       currentLang = lang;
       document.getElementById("langSwitcher").value = lang;
       changeLang(lang);
-
       const gt = gateTranslations[lang] || gateTranslations.am;
       document.getElementById("gateSubtitle").textContent = gt.sub;
       document.getElementById("gateNameLabel").textContent = gt.nameLbl;
@@ -2357,7 +2102,6 @@
       document.getElementById("gatePhoneHint").textContent = gt.phoneHint;
       document.getElementById("gateSubmitBtn").textContent = gt.submitBtn;
       document.getElementById("gateChangeLangBtn").textContent = gt.changeLang;
-
       switchAuthMode("signup");
       document.getElementById("gateStepLang").classList.add("hidden");
       document.getElementById("gateStepForm").classList.remove("hidden");
@@ -2366,203 +2110,97 @@
     function backToLangChoice() {
       document.getElementById("gateStepForm").classList.add("hidden");
       document.getElementById("gateStepLang").classList.remove("hidden");
-      document.getElementById("gateSubtitle").textContent = "ቋንቋ ይምረጡ • Select Language • Afaan Filadhaa";
     }
 
     function handleHeaderSignUpClick() {
       if (db.profile && db.profile.name && db.profile.phone) {
-        const profBtn = document.querySelectorAll(".nav-item")[2];
-        switchTab("profile", profBtn);
+        switchTab("profile", document.querySelectorAll(".nav-item")[2]);
       } else {
         checkFirstEntrySignUp();
       }
     }
 
-    function completeSignUpGate() {
+    async function completeSignUpGate() {
       const name = document.getElementById("gateNameInput").value.trim();
       const phone = document.getElementById("gatePhoneInput").value.trim();
 
-      if (name.length < 2) {
-        showToast("እባክዎ ስምዎን ያስገቡ!");
-        return;
-      }
+      if (name.length < 2) return showToast("እባክዎ ስምዎን ያስገቡ!");
+      if (!/^0[79]\d{8}$/.test(phone)) return showToast("ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!");
 
-      if (!/^0[79]\d{8}$/.test(phone)) {
-        showToast("ስልክ ቁጥር በ 09 ወይም 07 የሚጀምር 10 አሃዝ ብቻ መሆን አለበት!");
-        return;
-      }
-
-      const alreadyExists = db.usersRegistry.some(u => u.phone === phone);
-      if (alreadyExists) {
-        showToast("❌ ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል! ድጋሚ መመዝገብ አይቻልም፤ «ግባ (Login)» ይጠቀሙ።");
+      if (db.usersRegistry.some(u => u.phone === phone)) {
+        showToast("❌ ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል! «ግባ» ይጠቀሙ።");
         switchAuthMode("login");
         document.getElementById("loginIdentifierInput").value = phone;
         return;
       }
 
       const userObj = {
-        name,
-        phone,
-        lang: currentLang,
-        tgChatId: tgUserChatId || (db.profile && db.profile.tgChatId) || "",
-        tgFullName: tgUserFullName || "",
-        tgUsername: tgUserUsername || ""
+        name, phone, lang: currentLang,
+        registeredAt: new Date().toLocaleString(),
+        tgChatId: tgUserChatId || "", tgFullName: tgUserFullName || "", tgUsername: tgUserUsername || ""
       };
 
-      if (tgUserChatId) {
-        registerBotChatId(tgUserChatId, {
-          fullName: tgUserFullName,
-          username: tgUserUsername,
-          phone: phone,
-          appName: name
-        });
-      }
-
-      db.usersRegistry.push(userObj);
+      db.usersRegistry.unshift(userObj);
       db.profile = userObj;
       saveDB();
       document.getElementById("signUpGate").classList.remove("open");
       updateHeaderSignUpBadge();
       renderProfile();
-      resolveTelegramIdsSilently().then(() => broadcastOnlineStateToChannel());
-      showToast(`✅ እንኳን ደህና መጡ ${name}!`);
+      await forwardNewUserRegistrationToAdmin(userObj);
+      showToast(`✅ እንኳን ደህና መጡ ${name}! ምዝገባዎ ለአድሚን ደርሷል።`);
     }
 
     function completeLoginGate() {
       const query = document.getElementById("loginIdentifierInput").value.trim().toLowerCase();
-      if (!query) {
-        showToast("እባክዎ የተመዘገቡበትን ስልክ ቁጥር ወይም ስም ያስገቡ!");
-        return;
-      }
-
-      let foundUser = db.usersRegistry.find(
-        u => u.phone === query || u.name.toLowerCase() === query
-      );
-
-      if (!foundUser) {
-        const fromOrder = db.orders.find(
-          o => o.phone === query || o.name.toLowerCase() === query
-        );
-        if (fromOrder) {
-          foundUser = {
-            name: fromOrder.name,
-            phone: fromOrder.phone,
-            lang: currentLang,
-            tgChatId: tgUserChatId || fromOrder.tgChatId || "",
-            tgFullName: tgUserFullName || fromOrder.tgFullName || "",
-            tgUsername: tgUserUsername || fromOrder.tgUsername || ""
-          };
-          db.usersRegistry.push(foundUser);
-        }
-      }
-
-      if (!foundUser) {
-        showToast("❌ ይህ ስልክ ቁጥር ወይም ስም አልተመዘገበም! መጀመሪያ «ተመዝገብ» የሚለውን ይጫኑ።");
-        return;
-      }
-
-      if (tgUserChatId) {
-        foundUser.tgChatId = tgUserChatId;
-        if (tgUserFullName) foundUser.tgFullName = tgUserFullName;
-        if (tgUserUsername) foundUser.tgUsername = tgUserUsername;
-        registerBotChatId(tgUserChatId, {
-          fullName: tgUserFullName,
-          username: tgUserUsername,
-          phone: foundUser.phone,
-          appName: foundUser.name
-        });
-      }
-      foundUser.lang = currentLang;
+      if (!query) return showToast("እባክዎ ስልክ ቁጥር ወይም ስም ያስገቡ!");
+      let foundUser = db.usersRegistry.find(u => u.phone === query || u.name.toLowerCase() === query);
+      if (!foundUser) return showToast("❌ ይህ ስልክ ቁጥር አልተመዘገበም!");
       db.profile = foundUser;
       saveDB();
-
       document.getElementById("signUpGate").classList.remove("open");
       updateHeaderSignUpBadge();
       renderProfile();
-      resolveTelegramIdsSilently().then(() => broadcastOnlineStateToChannel());
       showToast(`✅ እንኳን ተመለሱ ${foundUser.name}!`);
     }
 
     function logoutUser() {
-      db.profile = { name: "", phone: "", lang: currentLang, tgChatId: tgUserChatId || "", tgFullName: tgUserFullName || "", tgUsername: tgUserUsername || "" };
+      db.profile = { name: "", phone: "", lang: currentLang };
       saveDB();
       updateHeaderSignUpBadge();
-      document.getElementById("loginIdentifierInput").value = "";
-      document.getElementById("gateNameInput").value = "";
-      document.getElementById("gatePhoneInput").value = "";
-
       selectInitialLanguage(currentLang);
       switchAuthMode("login");
       document.getElementById("signUpGate").classList.add("open");
-      showToast("🚪 በተሳካ ሁኔታ ወጥተዋል (Logged out)");
+      showToast("🚪 ወጥተዋል");
     }
 
     function updateHeaderSignUpBadge() {
       const btn = document.getElementById("headerSignUpBtn");
-      if (db.profile && db.profile.name) {
-        const shortName = db.profile.name.split(" ")[0];
-        btn.textContent = `👤 ${shortName}`;
-      } else {
-        btn.textContent = currentLang === "en" ? "📝 Sign Up" : currentLang === "om" ? "📝 Galmaa'i" : "📝 ተመዝገብ";
-      }
+      btn.textContent = (db.profile && db.profile.name) ? `👤 ${db.profile.name.split(" ")[0]}` : "📝 ተመዝገብ";
     }
 
-    // ==========================================
-    // UNIVERSAL FAST 5-TAP TRIGGER + PASSWORD 1962
-    // ==========================================
-    let tapCount = 0;
-    let lastTapTime = 0;
+    let tapCount = 0; let lastTapTime = 0;
     document.getElementById("secretAdminTrigger").addEventListener("click", () => {
       const now = Date.now();
-      if (tapCount === 0 || (now - lastTapTime) > 700) {
-        tapCount = 1;
-      } else {
-        tapCount++;
-      }
+      tapCount = (tapCount === 0 || (now - lastTapTime) > 700) ? 1 : tapCount + 1;
       lastTapTime = now;
-
-      if (tapCount >= 5) {
-        tapCount = 0;
-        lastTapTime = 0;
-        openAdminLoginModal();
-      }
+      if (tapCount >= 5) { tapCount = 0; openAdminLoginModal(); }
     });
 
     function openAdminLoginModal() {
-      const inp = document.getElementById("adminEntryPinInput");
-      inp.value = "";
+      document.getElementById("adminEntryPinInput").value = "";
       document.getElementById("adminLoginModal").classList.add("open");
-      setTimeout(() => inp.focus(), 100);
     }
-
-    function closeAdminLoginModal() {
-      document.getElementById("adminLoginModal").classList.remove("open");
-    }
+    function closeAdminLoginModal() { document.getElementById("adminLoginModal").classList.remove("open"); }
 
     function verifyAdminEntryPin() {
-      const entered = document.getElementById("adminEntryPinInput").value.trim();
-      if (entered !== ADMIN_ENTRY_PASS) {
-        showToast("❌ የተሳሳተ የአድሚን ፓስወርድ!");
-        document.getElementById("adminEntryPinInput").value = "";
-        return;
+      if (document.getElementById("adminEntryPinInput").value.trim() !== ADMIN_ENTRY_PASS) {
+        return showToast("❌ የተሳሳተ የአድሚን ፓስወርድ!");
       }
-
       isAdminSessionUnlocked = true;
       closeAdminLoginModal();
-
-      if (tgUserChatId) {
-        db.telegram.adminDirectChatId = tgUserChatId;
-        registerBotChatId(tgUserChatId, { fullName: tgUserFullName, username: tgUserUsername });
-        saveDB();
-      }
-
-      document.getElementById("tgBotTokenInput").value = DEFAULT_BOT_TOKEN;
-      document.getElementById("tgChannelInput").value = DEFAULT_CHANNEL_RAW;
-      const stBox = document.getElementById("tgConnectionStatus");
-      stBox.style.color = "var(--green)";
-      stBox.textContent = `✅ ከቻናሉ (${DEFAULT_CHANNEL_USERNAME}) ጋር ተገናኝቷል!`;
-
+      if (tgUserChatId) { db.telegram.adminDirectChatId = tgUserChatId; saveDB(); }
       renderAdminOrders();
+      renderAdminUsers();
       renderAdminRaffles();
       renderAdminWinners();
       renderAdminBanks();
@@ -2571,11 +2209,10 @@
     }
 
     setInterval(() => {
-      const adminModal = document.getElementById("adminModal");
-      if (adminModal && adminModal.classList.contains("open") && isAdminSessionUnlocked) {
+      if (document.getElementById("adminModal").classList.contains("open") && isAdminSessionUnlocked) {
         syncAllUsersOrdersToAdmin(true);
       }
-    }, 5000);
+    }, 6000);
 
     function compressImageFile(file, maxWidth, quality, callback) {
       const reader = new FileReader();
@@ -2583,20 +2220,11 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
-          let w = img.width;
-          let h = img.height;
-          if (w > maxWidth) {
-            h = Math.round((h * maxWidth) / w);
-            w = maxWidth;
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           callback(canvas.toDataURL("image/jpeg", quality));
-        };
-        img.onerror = function() {
-          callback(event.target.result);
         };
         img.src = event.target.result;
       };
@@ -2610,8 +2238,7 @@
       compressImageFile(file, 720, 0.78, (dataUrl) => {
         uploadedCarPhotoData = dataUrl;
         const prev = document.getElementById("newCarPhotoPreview");
-        prev.src = uploadedCarPhotoData;
-        prev.classList.remove("hidden");
+        prev.src = uploadedCarPhotoData; prev.classList.remove("hidden");
       });
     }
 
@@ -2621,16 +2248,13 @@
       editedCarPhotoData = r.image;
       document.getElementById("editCarId").value = r.id;
       document.getElementById("editCarPhotoPreview").src = r.image;
-      document.getElementById("editCarFileName").textContent = r.title + ".jpg";
       document.getElementById("editCarTitle").value = r.title;
       document.getElementById("editCarModel").value = r.model;
       document.getElementById("editCarPrice").value = r.price;
       document.getElementById("editCarTotal").value = r.totalTickets;
       document.getElementById("editCarSold").value = r.manualSoldOffset || 0;
-      const pct = r.totalTickets > 0 ? Math.round(((r.manualSoldOffset || 0) / r.totalTickets) * 100) : 0;
-      document.getElementById("editCarPercent").value = pct;
-      const remDays = Math.max(0, Math.round((r.endTime - Date.now()) / 86400000));
-      document.getElementById("editCarDays").value = remDays;
+      document.getElementById("editCarPercent").value = r.totalTickets > 0 ? Math.round(((r.manualSoldOffset || 0) / r.totalTickets) * 100) : 0;
+      document.getElementById("editCarDays").value = Math.max(0, Math.round((r.endTime - Date.now()) / 86400000));
       document.getElementById("editCarDesc").value = r.desc || "";
       document.getElementById("editCarModal").classList.add("open");
     }
@@ -2647,14 +2271,11 @@
       document.getElementById("editCarPercent").value = Math.round((sold / total) * 100);
     }
 
-    function closeEditCarModal() {
-      document.getElementById("editCarModal").classList.remove("open");
-    }
+    function closeEditCarModal() { document.getElementById("editCarModal").classList.remove("open"); }
 
     function handleEditCarPhotoPick(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      document.getElementById("editCarFileName").textContent = file.name;
       compressImageFile(file, 720, 0.78, (dataUrl) => {
         editedCarPhotoData = dataUrl;
         document.getElementById("editCarPhotoPreview").src = editedCarPhotoData;
@@ -2665,51 +2286,27 @@
       const id = document.getElementById("editCarId").value;
       const idx = db.raffles.findIndex(x => x.id === id);
       if (idx === -1) return;
-
       const btn = document.getElementById("btnSaveEditedCar");
-      btn.disabled = true;
-      btn.textContent = "በማስቀመጥ ላይ...";
-
-      const r = db.raffles[idx];
-      const newTotal = Math.max(1, Number(document.getElementById("editCarTotal").value) || r.totalTickets);
-      const pctVal = Number(document.getElementById("editCarPercent").value);
-      let newSold = Number(document.getElementById("editCarSold").value);
-
-      if (!isNaN(pctVal) && pctVal >= 0 && pctVal <= 100) {
-        newSold = Math.round((newTotal * pctVal) / 100);
-      }
-
+      btn.disabled = true; btn.textContent = "በማስቀመጥ ላይ...";
       if (editedCarPhotoData && editedCarPhotoData.startsWith("data:")) {
         editedCarPhotoData = await uploadCarImageToTelegram(editedCarPhotoData);
       }
-
+      const r = db.raffles[idx];
       r.image = editedCarPhotoData || r.image;
       r.title = document.getElementById("editCarTitle").value.trim() || r.title;
       r.model = document.getElementById("editCarModel").value.trim() || r.model;
       r.price = Math.max(1, Number(document.getElementById("editCarPrice").value) || r.price);
-      r.totalTickets = newTotal;
-      r.manualSoldOffset = Math.min(newTotal, Math.max(0, newSold));
-
-      const newDays = Number(document.getElementById("editCarDays").value);
-      if (!isNaN(newDays) && newDays >= 0) {
-        r.endTime = Date.now() + (newDays * 86400 * 1000);
-      }
+      r.totalTickets = Math.max(1, Number(document.getElementById("editCarTotal").value) || r.totalTickets);
+      r.manualSoldOffset = Math.min(r.totalTickets, Math.max(0, Number(document.getElementById("editCarSold").value) || 0));
+      r.endTime = Date.now() + (Math.max(0, Number(document.getElementById("editCarDays").value) || 0) * 86400 * 1000);
       r.desc = document.getElementById("editCarDesc").value.trim();
-
-      db.raffles[idx] = r;
       saveDB();
-
-      btn.disabled = false;
-      btn.textContent = "💾 ለውጡን አስቀምጥ (ለሁሉም ይሰራጫል)";
-
+      btn.disabled = false; btn.textContent = "💾 ለውጡን አስቀምጥ (ለሁሉም ይሰራጫል)";
       closeEditCarModal();
       renderAdminRaffles();
       renderHome();
-      if (selectedRaffleId === r.id && isGridOpen) {
-        renderNumberGrid();
-      }
-      showToast(`✅ ማደሻው ተቀምጧል! (${newTotal} ቲኬቶች)`);
-      broadcastOnlineStateToChannel();
+      await broadcastOnlineStateToChannel();
+      showToast("✅ ለውጡ ለሁሉም ተጠቃሚ ተሰራጭቷል!");
     }
 
     function openFullImage(src) {
@@ -2717,76 +2314,30 @@
       document.getElementById("lightboxImg").src = src;
       document.getElementById("receiptLightbox").classList.add("open");
     }
-
-    function closeFullImage() {
-      document.getElementById("receiptLightbox").classList.remove("open");
-    }
+    function closeFullImage() { document.getElementById("receiptLightbox").classList.remove("open"); }
 
     function requestDelete(label, actionFn) {
       pendingDeleteAction = actionFn;
       document.getElementById("deleteTargetLabel").textContent = `«${label}» ለመደለት ባለ 4 ዲጂት ፓስወርድ ያስገቡ፦`;
-      const inp = document.getElementById("deletePinInput");
-      inp.value = "";
+      document.getElementById("deletePinInput").value = "";
       document.getElementById("deletePinModal").classList.add("open");
-      setTimeout(() => inp.focus(), 100);
     }
-
-    function closeDeletePinModal() {
-      pendingDeleteAction = null;
-      document.getElementById("deletePinModal").classList.remove("open");
-    }
-
+    function closeDeletePinModal() { pendingDeleteAction = null; document.getElementById("deletePinModal").classList.remove("open"); }
     function confirmDeleteWithPin() {
-      const val = document.getElementById("deletePinInput").value.trim();
-      if (val !== ADMIN_DELETE_PASS) {
-        showToast("❌ የመደለቻ ፓስወርዱ ስህተት ነው!");
-        return;
-      }
-      if (typeof pendingDeleteAction === "function") {
-        pendingDeleteAction();
-      }
+      if (document.getElementById("deletePinInput").value.trim() !== ADMIN_DELETE_PASS) return showToast("❌ ፓስወርዱ ስህተት ነው!");
+      if (typeof pendingDeleteAction === "function") pendingDeleteAction();
       closeDeletePinModal();
     }
 
     const i18n = {
-      am: {
-        all: "ሁሉም", popular: "ተወዳጅ", new: "አዲስ",
-        activeLotteries: "በመካሄድ ላይ ያሉ ዕጣዎች",
-        myTicketsTitle: "ቲኬቶች", trackSub: "የዕጣ ግዢዎችዎን ይከታተሉ",
-        search: "ፈልግ", navHome: "Home", navTickets: "ቲኬቶች", navProfile: "መግለጫ",
-        buyTicket: "ቲኬት ይቁረጡ", sold: "የተሸጡ", filled: "የተሞላ", price: "የትኬት ዋጋ", participants: "ተሳታፊዎች",
-        registeredAccount: "የተመዘገቡበት አካውንት",
-        personalInfoLocked: "የግል መረጃ (ተቆልፏል • Edit ማድረግ አይቻልም)",
-        fullNameLbl: "ስም", phoneLbl: "ስልክ ቁጥር"
-      },
-      en: {
-        all: "All", popular: "Popular", new: "New",
-        activeLotteries: "Active Lotteries",
-        myTicketsTitle: "Tickets", trackSub: "Track your lottery purchases",
-        search: "Search", navHome: "Home", navTickets: "Tickets", navProfile: "Profile",
-        buyTicket: "Buy Ticket", sold: "sold", filled: "filled", price: "Ticket Price", participants: "Participants",
-        registeredAccount: "Registered Account",
-        personalInfoLocked: "Personal Info (Locked • Cannot Edit)",
-        fullNameLbl: "Name", phoneLbl: "Phone Number"
-      },
-      om: {
-        all: "Hunda", popular: "Jaallatamaa", new: "Haaraa",
-        activeLotteries: "Carraawwan Adeemsa Irra Jiran",
-        myTicketsTitle: "Tikeetota", trackSub: "Bittaa tikeetii keessan hordofaa",
-        search: "Barbaadi", navHome: "Home", navTickets: "Tikeetota", navProfile: "Ibsa",
-        buyTicket: "Tikeetii Bitaa", sold: "gurgurame", filled: "guutame", price: "Gatii Tikeetii", participants: "Hirmaattota",
-        registeredAccount: "Akkaawuntii Galmaa'e",
-        personalInfoLocked: "Odeeffannoo Dhuunfaa (Cufameera • Jijjiiruun Hin Danda'amu)",
-        fullNameLbl: "Maqaa", phoneLbl: "Lakkoofsa Bilbilaa"
-      }
+      am: { all: "ሁሉም", popular: "ተወዳጅ", new: "አዲስ", activeLotteries: "በመካሄድ ላይ ያሉ ዕጣዎች", myTicketsTitle: "ቲኬቶች", trackSub: "የዕጣ ግዢዎችዎን ይከታተሉ", search: "ፈልግ", navHome: "Home", navTickets: "ቲኬቶች", navProfile: "መግለጫ", buyTicket: "ቲኬት ይቁረጡ", sold: "የተሸጡ", filled: "የተሞላ", price: "የትኬት ዋጋ", participants: "ተሳታፊዎች", registeredAccount: "የተመዘገቡበት አካውንት", personalInfoLocked: "የግል መረጃ (ተቆልፏል • Edit ማድረግ አይቻልም)", fullNameLbl: "ስም", phoneLbl: "ስልክ ቁጥር" },
+      en: { all: "All", popular: "Popular", new: "New", activeLotteries: "Active Lotteries", myTicketsTitle: "Tickets", trackSub: "Track your lottery purchases", search: "Search", navHome: "Home", navTickets: "Tickets", navProfile: "Profile", buyTicket: "Buy Ticket", sold: "sold", filled: "filled", price: "Ticket Price", participants: "Participants", registeredAccount: "Registered Account", personalInfoLocked: "Personal Info (Locked)", fullNameLbl: "Name", phoneLbl: "Phone Number" },
+      om: { all: "Hunda", popular: "Jaallatamaa", new: "Haaraa", activeLotteries: "Carraawwan Adeemsa Irra Jiran", myTicketsTitle: "Tikeetota", trackSub: "Bittaa tikeetii keessan hordofaa", search: "Barbaadi", navHome: "Home", navTickets: "Tikeetota", navProfile: "Ibsa", buyTicket: "Tikeetii Bitaa", sold: "gurgurame", filled: "guutame", price: "Gatii Tikeetii", participants: "Hirmaattota", registeredAccount: "Akkaawuntii Galmaa'e", personalInfoLocked: "Odeeffannoo Dhuunfaa (Cufameera)", fullNameLbl: "Maqaa", phoneLbl: "Lakkoofsa Bilbilaa" }
     };
 
     function changeLang(lang) {
       currentLang = lang;
-      if (db.profile) {
-        db.profile.lang = lang;
-        saveDB();
-      }
+      if (db.profile) { db.profile.lang = lang; saveDB(); }
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
         if (i18n[lang][key]) el.textContent = i18n[lang][key];
@@ -2795,10 +2346,7 @@
       renderHome();
     }
 
-    function toggleTheme() {
-      document.body.classList.toggle("light-theme");
-    }
-
+    function toggleTheme() { document.body.classList.toggle("light-theme"); }
     let currentFilter = "all";
     function filterRaffles(tag, btn) {
       currentFilter = tag;
@@ -2808,26 +2356,19 @@
     }
 
     function getRaffleStats(raffle) {
-      const approvedCount = db.orders
-        .filter(o => o.raffleId === raffle.id && o.status === "approved")
-        .reduce((sum, o) => sum + o.numbers.length, 0);
+      const approvedCount = db.orders.filter(o => o.raffleId === raffle.id && o.status === "approved").reduce((s, o) => s + o.numbers.length, 0);
       const totalSold = Math.min(raffle.totalTickets, (raffle.manualSoldOffset || 0) + approvedCount);
-      const pct = Math.min(100, Math.round((totalSold / raffle.totalTickets) * 100));
-      const rem = Math.max(0, raffle.totalTickets - totalSold);
-      return { totalSold, pct, rem };
+      return { totalSold, pct: Math.min(100, Math.round((totalSold / raffle.totalTickets) * 100)), rem: Math.max(0, raffle.totalTickets - totalSold) };
     }
 
     const ticketSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>`;
 
     function renderHome() {
-      db.raffles = safeRead("gf_raffles_v23", db.raffles);
       const t = i18n[currentLang];
       const featured = db.raffles.find(r => r.featured);
-      const featContainer = document.getElementById("featuredContainer");
-
-      if (featured) {
+      document.getElementById("featuredContainer").innerHTML = featured ? (() => {
         const st = getRaffleStats(featured);
-        featContainer.innerHTML = `
+        return `
           <div class="card featured-card">
             <div class="card-img-wrap">
               <img src="${featured.image}" class="card-img" />
@@ -2843,29 +2384,19 @@
                 <div class="time-box"><div class="time-val cd-m">29</div><div class="time-lbl">ደቂቃ</div></div>
                 <div class="time-box"><div class="time-val cd-s">50</div><div class="time-lbl">ሰከንድ</div></div>
               </div>
-              <div class="prog-header">
-                <span>${st.totalSold.toLocaleString()} ${t.sold}</span>
-                <span class="prog-pct">${st.pct}% ${t.filled}</span>
-              </div>
+              <div class="prog-header"><span>${st.totalSold.toLocaleString()} ${t.sold}</span><span class="prog-pct">${st.pct}% ${t.filled}</span></div>
               <div class="prog-track"><div class="prog-fill" style="width:${st.pct}%"></div></div>
               <div class="prog-rem">${st.rem.toLocaleString()} የቀሩ ትኬቶች</div>
               <div class="card-footer">
-                <div class="meta-item">
-                  <span class="meta-lbl">${t.participants}</span>
-                  <span class="meta-val white">👥 ${st.totalSold.toLocaleString()}</span>
-                </div>
+                <div class="meta-item"><span class="meta-lbl">${t.participants}</span><span class="meta-val white">👥 ${st.totalSold.toLocaleString()}</span></div>
                 <button type="button" class="btn-buy" onclick="openBuyFullScreen('${featured.id}')">${ticketSvg} ${t.buyTicket}</button>
               </div>
             </div>
-          </div>
-        `;
-      } else {
-        featContainer.innerHTML = "";
-      }
+          </div>`;
+      })() : "";
 
       const list = db.raffles.filter(r => !r.featured && (currentFilter === "all" || r.tag === currentFilter));
       document.getElementById("activeCountLabel").textContent = `${list.length} ያሉ`;
-
       document.getElementById("rafflesList").innerHTML = list.map(r => {
         const st = getRaffleStats(r);
         return `
@@ -2873,31 +2404,21 @@
             <div class="card-img-wrap">
               <img src="${r.image}" class="card-img" />
               <div class="badge-top-left badge-new">${r.tag === 'new' ? 'NEW' : 'POPULAR'}</div>
-              <div class="badge-timer" data-endtime="${r.endTime}">🕒 6d 11:36:55</div>
+              <div class="badge-timer" data-endtime="${r.endTime}">🕒</div>
             </div>
             <div class="card-body">
               <div class="card-title">${r.title}</div>
               <div class="card-model">${r.model}</div>
-              <div class="prog-header">
-                <span>${st.totalSold.toLocaleString()} ${t.sold}</span>
-                <span class="prog-pct">${st.pct}% ${t.filled}</span>
-              </div>
+              <div class="prog-header"><span>${st.totalSold.toLocaleString()} ${t.sold}</span><span class="prog-pct">${st.pct}% ${t.filled}</span></div>
               <div class="prog-track"><div class="prog-fill" style="width:${st.pct}%"></div></div>
               <div class="prog-rem">${st.rem.toLocaleString()} የቀሩ ትኬቶች</div>
               <div class="card-footer">
-                <div class="meta-item">
-                  <span class="meta-lbl">${t.price}</span>
-                  <span class="meta-val">${r.price.toLocaleString()} Birr</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-lbl">${t.participants}</span>
-                  <span class="meta-val white">👥 ${st.totalSold.toLocaleString()}</span>
-                </div>
+                <div class="meta-item"><span class="meta-lbl">${t.price}</span><span class="meta-val">${r.price.toLocaleString()} Birr</span></div>
+                <div class="meta-item"><span class="meta-lbl">${t.participants}</span><span class="meta-val white">👥 ${st.totalSold.toLocaleString()}</span></div>
                 <button type="button" class="btn-buy" onclick="openBuyFullScreen('${r.id}')">${ticketSvg} ${t.buyTicket} ›</button>
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -2909,30 +2430,17 @@
         const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
         const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
         if (el.classList.contains("countdown-grid")) {
-          el.querySelector(".cd-d").textContent = d;
-          el.querySelector(".cd-h").textContent = h;
-          el.querySelector(".cd-m").textContent = m;
-          el.querySelector(".cd-s").textContent = s;
-        } else {
-          el.textContent = `🕒 ${Number(d)}d ${h}:${m}:${s}`;
-        }
+          el.querySelector(".cd-d").textContent = d; el.querySelector(".cd-h").textContent = h;
+          el.querySelector(".cd-m").textContent = m; el.querySelector(".cd-s").textContent = s;
+        } else { el.textContent = `🕒 ${Number(d)}d ${h}:${m}:${s}`; }
       });
     }, 1000);
 
-    // ==========================================
-    // BUY FLOW (1 TO 10 TICKETS MAX)
-    // ==========================================
     function openBuyFullScreen(raffleId) {
-      db.raffles = safeRead("gf_raffles_v23", db.raffles);
       const r = db.raffles.find(x => x.id === raffleId);
       if (!r) return;
-      selectedRaffleId = raffleId;
-      targetTicketQty = 1;
-      selectedNumbers = [];
-      isGridOpen = false;
-      uploadedReceiptData = "";
-      rawReceiptFile = null;
-
+      selectedRaffleId = raffleId; targetTicketQty = 1; selectedNumbers = []; isGridOpen = false;
+      uploadedReceiptData = ""; rawReceiptFile = null;
       document.getElementById("modalRaffleName").textContent = r.title;
       document.getElementById("modalCarImg").src = r.image;
       document.getElementById("modalCarTitle").textContent = r.title;
@@ -2942,113 +2450,60 @@
       document.getElementById("receiptPreview").classList.add("hidden");
       document.getElementById("fileLabel").textContent = "No file chosen";
       document.getElementById("innerGridSection").classList.remove("open");
-
-      showFsStep(1);
-      syncSelectionUI();
-      const fs = document.getElementById("buyFullScreen");
-      fs.classList.add("open");
-      fs.scrollTop = 0;
+      showFsStep(1); syncSelectionUI();
+      document.getElementById("buyFullScreen").classList.add("open");
     }
 
     function showFsStep(step) {
       currentFsStep = step;
       for (let s = 1; s <= 4; s++) {
-        const el = document.getElementById("buyStep" + s);
-        if (el) {
-          if (s === step) el.classList.remove("hidden");
-          else el.classList.add("hidden");
-        }
+        document.getElementById("buyStep" + s).classList.toggle("hidden", s !== step);
       }
-      const fs = document.getElementById("buyFullScreen");
-      if (fs) fs.scrollTop = 0;
+      document.getElementById("buyFullScreen").scrollTop = 0;
     }
 
-    function handleFsBack() {
-      if (currentFsStep === 2) return showFsStep(1);
-      if (currentFsStep === 3) return showFsStep(2);
-      closeBuyFullScreen();
-    }
-
-    function closeBuyFullScreen() {
-      document.getElementById("buyFullScreen").classList.remove("open");
-      renderHome();
-    }
-
-    function enterInnerNumberPicker() {
-      isGridOpen = true;
-      renderNumberGrid();
-      const gridBox = document.getElementById("innerGridSection");
-      gridBox.classList.add("open");
-      setTimeout(() => {
-        gridBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 50);
-    }
+    function handleFsBack() { if (currentFsStep > 1 && currentFsStep < 4) return showFsStep(currentFsStep - 1); closeBuyFullScreen(); }
+    function closeBuyFullScreen() { document.getElementById("buyFullScreen").classList.remove("open"); renderHome(); }
+    function enterInnerNumberPicker() { isGridOpen = true; renderNumberGrid(); document.getElementById("innerGridSection").classList.add("open"); }
 
     function changeQty(delta) {
-      if (targetTicketQty + delta > 10) {
-        showToast("በአንድ ጊዜ መቁረጥ የሚቻለው ከ1 እስከ 10 ትኬት ብቻ ነው!");
-        return;
-      }
+      if (targetTicketQty + delta > 10) return showToast("በአንድ ጊዜ ከ1-10 ትኬት ብቻ!");
       targetTicketQty = Math.max(1, Math.min(10, targetTicketQty + delta));
-      if (selectedNumbers.length > targetTicketQty) {
-        selectedNumbers = selectedNumbers.slice(0, targetTicketQty);
-      }
-      syncSelectionUI();
-      if (isGridOpen) renderNumberGrid();
+      if (selectedNumbers.length > targetTicketQty) selectedNumbers = selectedNumbers.slice(0, targetTicketQty);
+      syncSelectionUI(); if (isGridOpen) renderNumberGrid();
     }
 
     function toggleNumber(num) {
       if (!isGridOpen) return;
-      if (selectedNumbers.includes(num)) {
-        selectedNumbers = selectedNumbers.filter(n => n !== num);
-      } else {
-        if (selectedNumbers.length >= targetTicketQty) {
-          showToast(
-            targetTicketQty === 1
-              ? "1 ትኬት ብቻ ስለመረጡ 1 ቁጥር ብቻ ይምረጡ (ተጨማሪ ከፈለጉ + ይንኩ)"
-              : `${targetTicketQty} ትኬቶች ስለመረጡ ${targetTicketQty} ቁጥሮች ብቻ መምረጥ ይችላሉ!`
-          );
-          return;
-        }
+      if (selectedNumbers.includes(num)) selectedNumbers = selectedNumbers.filter(n => n !== num);
+      else {
+        if (selectedNumbers.length >= targetTicketQty) return showToast(`${targetTicketQty} ቁጥር ብቻ ይምረጡ!`);
         selectedNumbers.push(num);
       }
-      syncSelectionUI();
-      renderNumberGrid();
+      syncSelectionUI(); renderNumberGrid();
     }
 
     function syncSelectionUI() {
       const r = db.raffles.find(x => x.id === selectedRaffleId);
       const picked = selectedNumbers.length;
-      const remaining = targetTicketQty - picked;
       const padLen = String(r.totalTickets).length >= 4 ? 4 : 3;
-
       document.getElementById("qtyDisplay").textContent = targetTicketQty;
       document.getElementById("totalPriceLabel").textContent = `${(r.price * targetTicketQty).toLocaleString()} Birr`;
       document.getElementById("pickedStatusBadge").textContent = `${picked}/${targetTicketQty} ተመርጧል`;
       document.getElementById("selectedCountLabel").textContent = picked;
       document.getElementById("targetQtyLabel").textContent = targetTicketQty;
-
-      const hintEl = document.getElementById("remainingPickHint");
       const btn = document.getElementById("btnProceedStep2");
-
       if (picked === targetTicketQty) {
-        hintEl.textContent = "✅ ሙሉ በሙሉ ተመርጧል";
-        hintEl.style.color = "var(--green)";
-        btn.disabled = false;
-        btn.className = "btn-full btn-green";
+        btn.disabled = false; btn.className = "btn-full btn-green";
         btn.textContent = `ጨርስ (${selectedNumbers.map(n => '#' + String(n).padStart(padLen, '0')).join(', ')})`;
       } else {
-        hintEl.textContent = `ገና ${remaining} ቁጥር ይምረጡ`;
-        hintEl.style.color = "var(--gold)";
-        btn.disabled = true;
-        btn.className = "btn-full btn-disabled";
-        btn.textContent = `ጨርስ (${picked}/${targetTicketQty} ተመርጧል • ${remaining} ይቀራል)`;
+        btn.disabled = true; btn.className = "btn-full btn-disabled";
+        btn.textContent = `${targetTicketQty - picked} ቁጥር ይቀራል`;
       }
     }
 
     function getTakenNumbers(raffle) {
-      const pending = new Set();
-      const sold = getAutoScatteredSoldSet(raffle);
+      const pending = new Set(), sold = getAutoScatteredSoldSet(raffle);
       db.orders.filter(o => o.raffleId === raffle.id).forEach(o => {
         if (o.status === "pending") o.numbers.forEach(n => pending.add(n));
         if (o.status === "approved") o.numbers.forEach(n => sold.add(n));
@@ -3062,50 +2517,30 @@
       const totalCount = Math.max(1, Number(r.totalTickets) || 300);
       const padLen = String(totalCount).length >= 4 ? 4 : 3;
       const chunks = [];
-
       for (let i = 1; i <= totalCount; i++) {
         const label = String(i).padStart(padLen, "0");
-        if (sold.has(i)) {
-          chunks.push(`<button type="button" class="num-btn sold" disabled>${label}</button>`);
-        } else if (pending.has(i)) {
-          chunks.push(`<button type="button" class="num-btn pending" disabled>${label}</button>`);
-        } else if (selectedNumbers.includes(i)) {
-          chunks.push(`<button type="button" class="num-btn selected" onclick="toggleNumber(${i})">${label}</button>`);
-        } else {
-          chunks.push(`<button type="button" class="num-btn" onclick="toggleNumber(${i})">${label}</button>`);
-        }
+        if (sold.has(i)) chunks.push(`<button type="button" class="num-btn sold" disabled>${label}</button>`);
+        else if (pending.has(i)) chunks.push(`<button type="button" class="num-btn pending" disabled>${label}</button>`);
+        else if (selectedNumbers.includes(i)) chunks.push(`<button type="button" class="num-btn selected" onclick="toggleNumber(${i})">${label}</button>`);
+        else chunks.push(`<button type="button" class="num-btn" onclick="toggleNumber(${i})">${label}</button>`);
       }
       document.getElementById("ticketNumbersGrid").innerHTML = chunks.join("");
     }
 
     function goToStep2() {
-      if (selectedNumbers.length !== targetTicketQty) {
-        showToast(`እባክዎ መጀመሪያ ${targetTicketQty} ቁጥሮችን ይምረጡ!`);
-        return;
-      }
       const r = db.raffles.find(x => x.id === selectedRaffleId);
-      const padLen = String(r.totalTickets).length >= 4 ? 4 : 3;
       document.getElementById("summaryTitle").textContent = `${r.title} (${targetTicketQty} ትኬቶች)`;
       document.getElementById("summaryAmount").textContent = `${(r.price * targetTicketQty).toLocaleString()} Birr`;
-      document.getElementById("summaryNumbers").textContent = selectedNumbers.map(n => `#${String(n).padStart(padLen, "0")}`).join("  ");
-
+      document.getElementById("summaryNumbers").textContent = selectedNumbers.map(n => `#${String(n).padStart(3, "0")}`).join("  ");
       document.getElementById("buyerName").value = (db.profile && db.profile.name) || "";
       document.getElementById("buyerPhone").value = (db.profile && db.profile.phone) || "";
-
       showFsStep(2);
     }
 
     function goToStep3() {
-      const name = document.getElementById("buyerName").value.trim();
       const phone = document.getElementById("buyerPhone").value.trim();
-
-      if (!name || !/^0[79]\d{8}$/.test(phone)) {
-        showToast("እባክዎ መጀመሪያ በትክክል ይመዝገቡ!");
-        return;
-      }
-
-      const banksList = (db.banks && db.banks.length > 0) ? db.banks : defaultBanks;
-      document.getElementById("bankAccountsContainer").innerHTML = banksList.map(b => `
+      if (!phone) return showToast("እባክዎ መጀመሪያ ይመዝገቡ!");
+      document.getElementById("bankAccountsContainer").innerHTML = (db.banks.length ? db.banks : defaultBanks).map(b => `
         <div class="bank-card">
           <div>
             <div style="font-size:13px; font-weight:800;">${b.name}</div>
@@ -3113,12 +2548,8 @@
             <div style="font-size:15px; font-weight:800; color:var(--gold); margin-top:2px;">${b.account}</div>
           </div>
           <button type="button" class="copy-btn" onclick="copyText('${b.account}')">📋 Copy</button>
-        </div>
-      `).join("");
-
-      const senderEl = document.getElementById("senderPhoneInput");
-      if (senderEl) senderEl.value = phone;
-
+        </div>`).join("");
+      document.getElementById("senderPhoneInput").value = phone;
       showFsStep(3);
     }
 
@@ -3130,123 +2561,66 @@
       compressImageFile(file, 640, 0.72, (dataUrl) => {
         uploadedReceiptData = dataUrl;
         const img = document.getElementById("receiptPreview");
-        img.src = uploadedReceiptData;
-        img.classList.remove("hidden");
+        img.src = uploadedReceiptData; img.classList.remove("hidden");
       });
     }
 
     async function submitOrder() {
       const senderPhone = document.getElementById("senderPhoneInput").value.trim();
-
-      if (!uploadedReceiptData && !rawReceiptFile) {
-        showToast("እባክዎ መጀመሪያ የክፍያ ፎቶ ይምረጡ!");
-        return;
-      }
-      if (!/^0[79]\d{8}$/.test(senderPhone)) {
-        showToast("እባክዎ ብር ያስገቡበትን 10 አሃዝ ስልክ ቁጥር ያስገቡ (09...)!");
-        return;
-      }
-
+      if (!uploadedReceiptData && !rawReceiptFile) return showToast("እባክዎ የክፍያ ፎቶ ይምረጡ!");
+      if (!/^0[79]\d{8}$/.test(senderPhone)) return showToast("ትክክለኛ ስልክ ቁጥር ያስገቡ!");
       const btn = document.getElementById("btnSubmitOrder");
-      btn.disabled = true;
-      btn.textContent = "በመላክ ላይ...";
+      btn.disabled = true; btn.textContent = "በመላክ ላይ...";
 
       const r = db.raffles.find(x => x.id === selectedRaffleId);
-      const padLen = String(r.totalTickets).length >= 4 ? 4 : 3;
       const orderId = Math.floor(10000 + Math.random() * 90000);
-      const numsFormatted = selectedNumbers.map(n => '#' + String(n).padStart(padLen, '0')).join(', ');
-
       const newOrder = {
-        id: orderId,
-        raffleId: r.id,
-        raffleTitle: r.title,
+        id: orderId, raffleId: r.id, raffleTitle: r.title,
         name: document.getElementById("buyerName").value.trim(),
         phone: document.getElementById("buyerPhone").value.trim(),
-        senderPhone,
-        tgChatId: (db.profile && db.profile.tgChatId) || tgUserChatId || "",
-        tgFullName: (db.profile && db.profile.tgFullName) || tgUserFullName || "",
-        tgUsername: (db.profile && db.profile.tgUsername) || tgUserUsername || "",
-        receiptFileId: "",
-        receiptUrl: "",
-        numbers: [...selectedNumbers],
-        amount: r.price * selectedNumbers.length,
-        receipt: uploadedReceiptData,
-        status: "pending",
-        locked: false,
+        senderPhone, tgChatId: (db.profile && db.profile.tgChatId) || tgUserChatId || "",
+        numbers: [...selectedNumbers], amount: r.price * selectedNumbers.length,
+        receipt: uploadedReceiptData, status: "pending", locked: false,
         createdAt: new Date().toLocaleString()
       };
-
-      db.orders.unshift(newOrder);
-      saveDB();
-
+      db.orders.unshift(newOrder); saveDB();
       await forwardReceiptToChannelAndAdmin(newOrder, uploadedReceiptData, rawReceiptFile);
-
-      btn.disabled = false;
-      btn.textContent = "ቀጥልና አረጋግጥ ✓";
-
+      btn.disabled = false; btn.textContent = "ቀጥልና አረጋግጥ ✓";
       document.getElementById("orderCodeDisplay").textContent = `#${orderId}`;
-      document.getElementById("confirmedNumsText").textContent = numsFormatted;
+      document.getElementById("confirmedNumsText").textContent = selectedNumbers.map(n => '#' + String(n).padStart(3, '0')).join(', ');
       showFsStep(4);
     }
 
-    // ==========================================
-    // TICKETS TRACKER & LOCKED PROFILE
-    // ==========================================
     function switchTab(tab, btn) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById(`tab-${tab}`).classList.add("active");
       if (btn) btn.classList.add("active");
-
-      if (tab === "tickets") {
-        pullOnlineStateFromChannel().then(() => {
-          if (db.profile.phone) document.getElementById("ticketSearchPhone").value = db.profile.phone;
-          searchUserTickets();
-        });
-      }
-      if (tab === "profile") {
-        renderProfile();
-      }
+      if (tab === "tickets") { pullOnlineStateFromChannel().then(() => { if (db.profile.phone) document.getElementById("ticketSearchPhone").value = db.profile.phone; searchUserTickets(); }); }
+      if (tab === "profile") renderProfile();
     }
 
     function searchUserTickets() {
       const phone = document.getElementById("ticketSearchPhone").value.trim();
       const filtered = phone ? db.orders.filter(o => o.phone.includes(phone) || (o.senderPhone && o.senderPhone.includes(phone))) : db.orders;
-
       document.getElementById("statActive").textContent = filtered.filter(o => o.status === "approved").length;
       document.getElementById("statPending").textContent = filtered.filter(o => o.status === "pending").length;
       document.getElementById("statTotal").textContent = filtered.length;
-
-      const listEl = document.getElementById("userTicketsList");
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">እስካሁን ምንም ትኬት አልተገኘም።</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(o => {
-        const numsText = o.numbers.map(n => '#' + String(n).padStart(3, '0')).join(', ');
-        let badge = `<span class="status-badge status-pending">⏳ በመጠባበቅ ላይ</span>`;
-        if (o.status === "approved") badge = `<span class="status-badge status-active">✅ ጸድቋል</span>`;
-        if (o.status === "rejected") badge = `<span class="status-badge status-rejected">❌ ውድቅ ተደርጓል</span>`;
-
-        return `
-          <div class="ticket-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:14px;">${o.raffleTitle}</strong>
-              ${badge}
-            </div>
-            <div style="font-size:12px; color:var(--text-muted);">ትዕዛዝ: #${o.id} • ${o.name} (${o.phone})</div>
-            <div style="font-size:13px; font-weight:800; color:var(--gold); margin-top:6px;">
-              ቁጥሮች: ${numsText} • ${o.amount.toLocaleString()} Birr
-            </div>
+      document.getElementById("userTicketsList").innerHTML = filtered.length ? filtered.map(o => `
+        <div class="ticket-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${o.raffleTitle}</strong>
+            <span class="status-badge ${o.status === 'approved' ? 'status-active' : o.status === 'rejected' ? 'status-rejected' : 'status-pending'}">
+              ${o.status === 'approved' ? '✅ ጸድቋል' : o.status === 'rejected' ? '❌ ውድቅ' : '⏳ በመጠባበቅ ላይ'}
+            </span>
           </div>
-        `;
-      }).join("");
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">#${o.id} • ${o.name} (${o.phone})</div>
+          <div style="font-size:13px; font-weight:800; color:var(--gold); margin-top:4px;">ቁጥሮች: ${o.numbers.map(n => '#' + String(n).padStart(3, '0')).join(', ')} • ${o.amount.toLocaleString()} Birr</div>
+        </div>`).join("") : `<div style="text-align:center; padding:30px; color:var(--text-muted);">ምንም ትኬት አልተገኘም</div>`;
     }
 
     function renderProfile() {
-      const nm = db.profile.name || "ተጠቃሚ";
-      const ph = db.profile.phone || "አልተመዘገበም";
+      const nm = db.profile.name || "ተጠቃሚ", ph = db.profile.phone || "አልተመዘገበም";
       document.getElementById("profNameDisplay").textContent = nm;
       document.getElementById("profPhoneDisplay").textContent = ph;
       document.getElementById("lockedNameBox").textContent = nm;
@@ -3256,188 +2630,109 @@
     async function openNotifications() {
       await pullOnlineStateFromChannel();
       document.getElementById("notifDot").style.display = "none";
-      const annHtml = (db.announcements || []).map(a => `
+      document.getElementById("announcementsList").innerHTML = (db.announcements || []).map(a => `
         <div class="ticket-item" style="border-color:var(--green); background:rgba(16,185,129,0.08);">
-          <div style="font-size:13px; font-weight:700; color:var(--text-main); line-height:1.5;">📢 ${a.text}</div>
+          <div style="font-size:13px; font-weight:700;">📢 ${a.text}</div>
           <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">🕒 ${a.date}</div>
-        </div>
-      `).join("");
-
-      document.getElementById("announcementsList").innerHTML = annHtml;
-
-      const winnersHtml = db.winners.map(w => `
+        </div>`).join("");
+      document.getElementById("notificationsList").innerHTML = db.winners.map(w => `
         <div class="ticket-item" style="border-color:var(--border-gold);">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="color:var(--gold); font-size:14px;">👤 ${w.name}</strong>
-            <span>🏆</span>
-          </div>
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">📞 ${w.phone}</div>
-          <div style="font-size:12px;">Lottery: <strong style="color:var(--green);">${w.lottery}</strong></div>
-          <div style="font-size:12px;">Winning Ticket: <strong style="color:var(--gold);">${w.ticket}</strong></div>
-          <div style="font-size:12px; margin-bottom:4px;">🎁 Prize: <strong>${w.prize}</strong></div>
-          <div style="font-size:10px; color:var(--text-muted);">🕒 ${w.date}</div>
-        </div>
-      `).join("");
-
-      document.getElementById("notificationsList").innerHTML = (annHtml || winnersHtml) ? winnersHtml : `<p style="text-align:center; color:var(--text-muted); font-size:13px;">ምንም ማስታወቂያ የለም</p>`;
+          <strong style="color:var(--gold);">👤 ${w.name} 🏆</strong>
+          <div style="font-size:12px; color:var(--text-muted);">📞 ${w.phone} | ${w.lottery}</div>
+          <div style="font-size:12px;">Ticket: <strong style="color:var(--gold);">${w.ticket}</strong> • Prize: <strong>${w.prize}</strong></div>
+        </div>`).join("");
       document.getElementById("notifModal").classList.add("open");
     }
 
-    // ==========================================
-    // ADMIN CONTROLS (UNLOCKED WITH 1962)
-    // ==========================================
     function switchAdminTab(tab, btn) {
       document.querySelectorAll("#adminDashboard .pill").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
-      ["orders", "raffles", "winners", "banks", "telegram"].forEach(t => {
+      ["orders", "users", "raffles", "winners", "banks", "telegram"].forEach(t => {
         document.getElementById(`adm-${t}`).classList.add("hidden");
       });
       document.getElementById(`adm-${tab}`).classList.remove("hidden");
+      if (tab === "users") renderAdminUsers();
+    }
+
+    function renderAdminUsers() {
+      const list = db.usersRegistry || [];
+      document.getElementById("adminUsersCount").textContent = list.length;
+      document.getElementById("adminUsersList").innerHTML = list.length ? list.map((u, i) => `
+        <div class="ticket-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:var(--gold);">${i + 1}. ${u.name}</strong>
+            <span style="font-size:11px; color:var(--green); font-weight:700;">${u.phone}</span>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">🕒 ${u.registeredAt || 'ተመዝግቧል'}</div>
+        </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); font-size:12px; padding:20px;">እስካሁን የተመዘገበ ተጠቃሚ የለም።</p>`;
     }
 
     function renderAdminOrders() {
       const container = document.getElementById("adminOrdersList");
-      if (!container) return;
-      if (db.orders.length === 0) {
+      if (!db.orders.length) {
         container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); text-align:center; padding:20px;">ምንም የገባ ትዕዛዝ የለም።</p>`;
         return;
       }
       container.innerHTML = db.orders.map(o => {
         const isConfirming = pendingDecisionConfirm && pendingDecisionConfirm.orderId === o.id;
         let controlsHtml = "";
-
         if (o.locked || o.status === "approved") {
-          controlsHtml = `
-            <div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--green-dim); border:1px solid var(--green); color:var(--green); font-size:12px; font-weight:800; text-align:center;">
-              🔒 ጸድቋል (APPROVED & LOCKED) • በተጠቃሚው ቴሌግራም ተልኳል
-            </div>
-          `;
+          controlsHtml = `<div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--green-dim); color:var(--green); font-size:12px; font-weight:800; text-align:center;">🔒 ጸድቋል</div>`;
         } else if (o.status === "rejected") {
-          controlsHtml = `
-            <div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--red-dim); border:1px solid var(--red); color:#fca5a5; font-size:12px; font-weight:800; text-align:center;">
-              ❌ ጥያቄው ውድቅ ተደርጓል • በተጠቃሚው ቴሌግራም ተልኳል
-            </div>
-          `;
+          controlsHtml = `<div style="margin-top:8px; padding:10px; border-radius:10px; background:var(--red-dim); color:#fca5a5; font-size:12px; font-weight:800; text-align:center;">❌ ውድቅ ተደርጓል</div>`;
         } else if (isConfirming) {
-          const actionText = pendingDecisionConfirm.decision === "approved"
-            ? "Accept ለማድረግ እርግጠኛ ነዎት?"
-            : "Reject ለማድረግ እርግጠኛ ነዎት?";
           controlsHtml = `
             <div class="confirm-box">
-              <span style="font-size:12px; font-weight:800; color:var(--gold);">${actionText}</span>
+              <span style="font-size:12px; font-weight:800; color:var(--gold);">እርግጠኛ ነዎት?</span>
               <div style="display:flex; gap:6px;">
                 <button type="button" class="confirm-yes-btn" onclick="executeOrderDecision(${o.id}, '${pendingDecisionConfirm.decision}')">✓</button>
                 <button type="button" class="confirm-no-btn" onclick="cancelOrderDecision()">✕</button>
               </div>
-            </div>
-          `;
+            </div>`;
         } else {
           controlsHtml = `
             <div style="display:flex; gap:8px; margin-top:8px;">
-              <button type="button" class="btn-full btn-green" style="padding:10px;" onclick="askOrderDecision(${o.id}, 'approved')">✓ Accept (አጽድቅ)</button>
-              <button type="button" class="btn-full btn-red" style="padding:10px;" onclick="askOrderDecision(${o.id}, 'rejected')">✕ Reject (ውድቅ)</button>
-            </div>
-          `;
+              <button type="button" class="btn-full btn-green" style="padding:10px;" onclick="askOrderDecision(${o.id}, 'approved')">✓ Accept</button>
+              <button type="button" class="btn-full btn-red" style="padding:10px;" onclick="askOrderDecision(${o.id}, 'rejected')">✕ Reject</button>
+            </div>`;
         }
-
         const imgSrc = o.receipt || o.receiptUrl || "";
-
         return `
           <div class="ticket-item">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>#${o.id} - ${o.name}</strong>
-              <button type="button" class="del-btn" onclick="deleteOrder(${o.id})">🗑️ አጥፋ</button>
+              <button type="button" class="del-btn" onclick="deleteOrder(${o.id})">🗑️</button>
             </div>
             <div style="font-size:12px; color:var(--gold); font-weight:800;">${o.amount.toLocaleString()} Birr • ${o.raffleTitle}</div>
             <div style="font-size:12px; color:var(--text-muted);">ስልክ: ${o.phone} | የላከበት: ${o.senderPhone || o.phone}</div>
-            <div style="font-size:12px; color:var(--green); font-weight:700; margin:4px 0;">
-              ቁጥሮች: ${o.numbers.map(n => '#' + String(n).padStart(3, '0')).join(', ')}
-            </div>
-            ${imgSrc ? `
-              <div style="position:relative; margin:8px 0; cursor:pointer;" onclick="openFullImage('${imgSrc}')">
-                <img src="${imgSrc}" style="width:100%; max-height:170px; object-fit:contain; border-radius:10px; background:#000; border:1px solid var(--border-gold);" />
-                <div style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.8); color:var(--gold); font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px;">🔍 ሙሉ ለማየት ይንኩ</div>
-              </div>
-            ` : `<div style="font-size:11px; color:var(--gold); margin:6px 0;">⏳ ስክሪንሹቱ እየተጫነ ነው... Sync ይጫኑ</div>`}
+            <div style="font-size:12px; color:var(--green); font-weight:700;">ቁጥሮች: ${o.numbers.map(n => '#' + String(n).padStart(3, '0')).join(', ')}</div>
+            ${imgSrc ? `<img src="${imgSrc}" style="width:100%; max-height:170px; object-fit:contain; border-radius:10px; margin:8px 0; background:#000; cursor:pointer;" onclick="openFullImage('${imgSrc}')" />` : ""}
             ${controlsHtml}
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    function askOrderDecision(orderId, decision) {
-      pendingDecisionConfirm = { orderId, decision };
-      renderAdminOrders();
-    }
-
-    function cancelOrderDecision() {
-      pendingDecisionConfirm = null;
-      renderAdminOrders();
-    }
+    function askOrderDecision(orderId, decision) { pendingDecisionConfirm = { orderId, decision }; renderAdminOrders(); }
+    function cancelOrderDecision() { pendingDecisionConfirm = null; renderAdminOrders(); }
 
     async function executeOrderDecision(orderId, decision) {
       pendingDecisionConfirm = null;
       const order = db.orders.find(o => o.id === orderId);
-      if (!order || order.locked) return;
-
-      order.status = decision;
-      order.locked = true;
-      saveDB();
-
-      const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
-      const countText = order.numbers.length;
-
-      let userMsg = "";
-      if (decision === "approved") {
-        userMsg =
-          `🎉 <b>እንኳን ደስ አለዎት ${order.name}!</b>\n` +
-          `የቲኬት ቆረጣዎ በተሳካ ሁኔታ ተረጋግጦ ጸድቋል (Accepted)።\n\n` +
-          `🚗 ዕጣ: <b>${order.raffleTitle}</b>\n` +
-          `🎟️ የጸደቁ ቁጥሮች (${countText}): <b>${numsStr}</b>\n` +
-          `💰 የተከፈለ ብር: <b>${order.amount.toLocaleString()} Birr</b>\n` +
-          `🆔 ትዕዛዝ: #${order.id}\n\n` +
-          `መልካም ዕድል እንመኝልዎታለን!`;
-      } else {
-        userMsg =
-          `❌ <b>ይቅርታ ${order.name}፣ የቲኬት ጥያቄዎ ውድቅ ተደርጓል (Rejected)።</b>\n\n` +
-          `🆔 ትዕዛዝ: #${order.id}\n` +
-          `🚗 ዕጣ: <b>${order.raffleTitle}</b>\n` +
-          `🎟️ ቁጥሮች (${countText}): <b>${numsStr}</b>\n\n` +
-          `ትክክለኛ የክፍያ ደረሰኝ በማያያዝ Gech app ላይ እንደገና ይሞክሩ ወይም እርዳታ ይጠይቁ።`;
-      }
-
-      const targetUserPrivateBotChat = await findUserPrivateBotChatId(order);
-
-      let res = { ok: false };
-      if (targetUserPrivateBotChat) {
-        res = await sendDirectTelegramBotMessage(targetUserPrivateBotChat, userMsg);
-      }
-
-      renderAdminOrders();
-      renderHome();
-      await broadcastOnlineStateToChannel();
-
-      if (res && res.ok) {
-        showToast(decision === "approved"
-          ? `✅ ጸድቋል! ወደ ${order.name} ቴሌግራም ተልኳል።`
-          : `❌ ውድቅ ተደርጓል! ወደ ${order.name} ቴሌግራም ተልኳል።`
-        );
-      } else {
-        showToast(decision === "approved"
-          ? `✅ ጸድቆ ተቆልፏል!`
-          : `❌ ውድቅ ተደርጓል!`
-        );
-      }
+      if (!order) return;
+      order.status = decision; order.locked = true; saveDB();
+      const targetUser = await findUserPrivateBotChatId(order);
+      const msg = decision === "approved"
+        ? `🎉 <b>እንኳን ደስ አለዎት ${order.name}!</b> ትዕዛዝ #${order.id} ጸድቋል።`
+        : `❌ <b>ይቅርታ ${order.name}</b>፣ ትዕዛዝ #${order.id} ውድቅ ተደርጓል።`;
+      if (targetUser) await sendDirectTelegramBotMessage(targetUser, msg);
+      renderAdminOrders(); renderHome(); await broadcastOnlineStateToChannel();
+      showToast(decision === "approved" ? "✅ ጸድቋል!" : "❌ ውድቅ ተደርጓል!");
     }
 
     function deleteOrder(orderId) {
       requestDelete(`ትዕዛዝ #${orderId}`, () => {
         db.orders = db.orders.filter(o => o.id !== orderId);
-        saveDB();
-        renderAdminOrders();
-        renderHome();
-        broadcastOnlineStateToChannel();
-        showToast(`🗑️ ትዕዛዝ #${orderId} ተሰርዟል!`);
+        saveDB(); renderAdminOrders(); renderHome(); broadcastOnlineStateToChannel();
       });
     }
 
@@ -3447,239 +2742,108 @@
       const price = Number(document.getElementById("newCarPrice").value) || 4000;
       const totalTickets = Math.max(1, Number(document.getElementById("newCarTotal").value) || 300);
       const pctInput = Number(document.getElementById("newCarPercent").value);
-      const soldOffset = !isNaN(pctInput) && pctInput > 0
-        ? Math.min(totalTickets, Math.round((totalTickets * pctInput) / 100))
-        : Math.ceil(totalTickets * 0.52);
+      const soldOffset = !isNaN(pctInput) && pctInput > 0 ? Math.min(totalTickets, Math.round((totalTickets * pctInput) / 100)) : Math.ceil(totalTickets * 0.52);
       const days = Number(document.getElementById("newCarDays").value) || 7;
       const desc = document.getElementById("newCarDesc").value.trim();
 
-      if (!uploadedCarPhotoData) {
-        return showToast("እባክዎ መጀመሪያ የመኪናውን ፎቶ ይምረጡ!");
-      }
-      if (!title) {
-        return showToast("የመኪናውን ስም ያስገቡ!");
-      }
+      if (!uploadedCarPhotoData) return showToast("የመኪናውን ፎቶ ይምረጡ!");
+      if (!title) return showToast("የመኪናውን ስም ያስገቡ!");
 
       const btn = document.getElementById("btnAddRaffle");
-      btn.disabled = true;
-      btn.textContent = "ፎቶ በመጫን እና በመልቀቅ ላይ...";
-
+      btn.disabled = true; btn.textContent = "ለሁሉም ተጠቃሚ በመልቀቅ ላይ...";
       const hostedCarImgUrl = await uploadCarImageToTelegram(uploadedCarPhotoData);
+      const newRaffle = { id: "r_" + Date.now(), featured: false, tag: "new", title, model: model || "NEW MODEL", desc, image: hostedCarImgUrl, price, totalTickets, manualSoldOffset: soldOffset, endTime: Date.now() + (days * 86400 * 1000) };
 
-      const newRaffle = {
-        id: "r_" + Date.now(),
-        featured: false,
-        tag: "new",
-        title,
-        model: model || "NEW MODEL",
-        desc,
-        image: hostedCarImgUrl,
-        price,
-        totalTickets,
-        manualSoldOffset: soldOffset,
-        endTime: Date.now() + (days * 86400 * 1000)
-      };
-
-      db.raffles.unshift(newRaffle);
-      saveDB();
-
+      db.raffles.unshift(newRaffle); saveDB();
       await broadcastOnlineStateToChannel();
-
-      const newCarAnnouncement =
-        `🚗 <b>አዲስ የመኪና ዕጣ ተለቋል!</b>\n` +
-        `🏆 መኪና: <b>${newRaffle.title}</b> (${newRaffle.model})\n` +
-        `🎟️ የትኬት ዋጋ: <b>${newRaffle.price.toLocaleString()} Birr</b>\n` +
-        `🔢 ጠቅላላ ትኬት: <b>${newRaffle.totalTickets}</b>\n` +
-        `Gech app ከፍተው የዕድል ቁጥርዎን አሁኑኑ ይቁረጡ!`;
-      await broadcastAnnouncementToAllUsersBotStart(newCarAnnouncement);
-
-      btn.disabled = false;
-      btn.textContent = "+ መኪና መዝግብና ለሁሉም ልቀቅ";
-
-      uploadedCarPhotoData = "";
-      document.getElementById("newCarPhotoFile").value = "";
-      document.getElementById("newCarPhotoPreview").classList.add("hidden");
-      document.getElementById("carPhotoLabel").textContent = "No file chosen";
-      document.getElementById("newCarTitle").value = "";
-      document.getElementById("newCarModel").value = "";
-      document.getElementById("newCarPrice").value = "";
-      document.getElementById("newCarTotal").value = "";
-      document.getElementById("newCarPercent").value = "";
-      document.getElementById("newCarDays").value = "";
-      document.getElementById("newCarDesc").value = "";
-
-      renderAdminRaffles();
-      renderHome();
-      showToast("✅ አዲስ መኪና ተመዝግቦ ለሁሉም ተጠቃሚ ተለቋል!");
+      await broadcastAnnouncementToAllUsersBotStart(`🚗 <b>አዲስ መኪና ተለቋል!</b>\n${newRaffle.title} (${newRaffle.price.toLocaleString()} Birr)`);
+      btn.disabled = false; btn.textContent = "+ መኪና መዝግብና ለሁሉም ልቀቅ";
+      uploadedCarPhotoData = ""; document.getElementById("newCarTitle").value = "";
+      renderAdminRaffles(); renderHome();
+      showToast("✅ አዲስ መኪና ለሁሉም ተጠቃሚ ተለቋል!");
     }
 
     function renderAdminRaffles() {
-      document.getElementById("adminRafflesList").innerHTML = db.raffles.map(r => {
-        const pct = r.totalTickets > 0 ? Math.round(((r.manualSoldOffset || 0) / r.totalTickets) * 100) : 0;
-        return `
-          <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-              <img src="${r.image}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
-              <div style="overflow:hidden;">
-                <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.title}</strong>
-                <div style="font-size:11px; color:var(--text-muted);">${r.price} Birr • ${pct}% (${r.manualSoldOffset}/${r.totalTickets})</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              <button type="button" class="edit-btn" onclick="openEditCarModal('${r.id}')" title="Settings">⚙️ አስተካክል</button>
-              <button type="button" class="del-btn" onclick="deleteRaffle('${r.id}', '${r.title.replace(/'/g, '')}')">🗑️</button>
-            </div>
+      document.getElementById("adminRafflesList").innerHTML = db.raffles.map(r => `
+        <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${r.title} (${r.price} Birr)</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="edit-btn" onclick="openEditCarModal('${r.id}')">⚙️</button>
+            <button type="button" class="del-btn" onclick="deleteRaffle('${r.id}', '${r.title.replace(/'/g, '')}')">🗑️</button>
           </div>
-        `;
-      }).join("");
+        </div>`).join("");
     }
 
     function deleteRaffle(id, title) {
-      requestDelete(title || "መኪና", () => {
-        db.raffles = db.raffles.filter(r => r.id !== id);
-        saveDB();
-        renderAdminRaffles();
-        renderHome();
-        broadcastOnlineStateToChannel();
-        showToast("🗑️ መኪናው ተሰርዟል!");
-      });
+      requestDelete(title, () => { db.raffles = db.raffles.filter(r => r.id !== id); saveDB(); renderAdminRaffles(); renderHome(); broadcastOnlineStateToChannel(); });
     }
 
     async function publishGeneralAnnouncement() {
       const text = document.getElementById("adminBroadcastText").value.trim();
-      if (!text) return showToast("እባክዎ የሚለቀቀውን ማስታወቂያ ይጻፉ!");
-      db.announcements.unshift({ text, date: new Date().toLocaleString() });
-      saveDB();
+      if (!text) return showToast("ማስታወቂያ ይጻፉ!");
+      db.announcements.unshift({ text, date: new Date().toLocaleString() }); saveDB();
       document.getElementById("adminBroadcastText").value = "";
-      document.getElementById("notifDot").style.display = "block";
       await broadcastOnlineStateToChannel();
-      await broadcastAnnouncementToAllUsersBotStart(`📢 <b>ማስታወቂያ ከጌታቸው ፍቃዱ ዕጣ</b>\n\n${text}`);
-      showToast("🔔 ማስታወቂያው ለሁሉም ተጠቃሚ ተልኳል!");
+      await broadcastAnnouncementToAllUsersBotStart(`📢 ${text}`);
+      showToast("🔔 ማስታወቂያው ለሁሉም ተልኳል!");
     }
 
     async function publishWinner() {
       const name = document.getElementById("winName").value.trim();
-      const phone = document.getElementById("winPhone").value.trim();
-      const lottery = document.getElementById("winLottery").value.trim();
       const ticket = document.getElementById("winTicket").value.trim();
-      const prize = document.getElementById("winPrize").value.trim();
-      if (!name || !ticket) return showToast("ስም እና የአሸናፊ ቲኬት ቁጥር ያስገቡ!");
-
-      db.winners.unshift({ id: "w_" + Date.now(), name, phone, lottery, ticket, prize, date: new Date().toLocaleString() });
-      saveDB();
-      renderAdminWinners();
-      await broadcastOnlineStateToChannel();
-
-      const winnerAnnouncement =
-        `🏆 <b>አዲስ የዕጣ አሸናፊ ተለይቷል!</b>\n` +
-        `👤 አሸናፊ: <b>${name}</b>\n` +
-        `🚗 ዕጣ: <b>${lottery}</b>\n` +
-        `🎟️ አሸናፊ ቲኬት: <b>${ticket}</b>\n` +
-        `🎁 ሽልማት: <b>${prize}</b>\n` +
-        `እንኳን ደስ አለዎት!`;
-      await broadcastAnnouncementToAllUsersBotStart(winnerAnnouncement);
-
-      document.getElementById("notifDot").style.display = "block";
-      showToast("🏆 አሸናፊው ለሁሉም ተጠቃሚ ተለቋል!");
+      if (!name || !ticket) return showToast("ስምና ቲኬት ያስገቡ!");
+      db.winners.unshift({ id: "w_" + Date.now(), name, phone: document.getElementById("winPhone").value.trim(), lottery: document.getElementById("winLottery").value.trim(), ticket, prize: document.getElementById("winPrize").value.trim(), date: new Date().toLocaleString() });
+      saveDB(); renderAdminWinners(); await broadcastOnlineStateToChannel();
+      showToast("🏆 አሸናፊው ተለቋል!");
     }
 
     function renderAdminWinners() {
       document.getElementById("adminWinnersList").innerHTML = db.winners.map((w, idx) => `
         <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="color:var(--gold);">${w.name} (${w.ticket})</strong>
-            <div style="font-size:11px; color:var(--text-muted);">${w.lottery} • ${w.prize}</div>
-          </div>
-          <button type="button" class="del-btn" onclick="deleteWinner(${idx}, '${w.name.replace(/'/g, '')}')">🗑️ አጥፋ</button>
-        </div>
-      `).join("");
+          <strong style="color:var(--gold);">${w.name} (${w.ticket})</strong>
+          <button type="button" class="del-btn" onclick="deleteWinner(${idx}, '${w.name.replace(/'/g, '')}')">🗑️</button>
+        </div>`).join("");
     }
 
     function deleteWinner(idx, name) {
-      requestDelete(`አሸናፊ ${name}`, () => {
-        db.winners.splice(idx, 1);
-        saveDB();
-        renderAdminWinners();
-        broadcastOnlineStateToChannel();
-        showToast("🗑️ የአሸናፊ ታሪክ ተሰርዟል!");
-      });
+      requestDelete(name, () => { db.winners.splice(idx, 1); saveDB(); renderAdminWinners(); broadcastOnlineStateToChannel(); });
     }
 
     function addNewBank() {
-      const name = document.getElementById("newBankName").value.trim();
-      const holder = document.getElementById("newBankHolder").value.trim();
-      const account = document.getElementById("newBankAcc").value.trim();
-      if (!name || !account) return showToast("የባንኩን ስምና አካውንት ቁጥር ያስገቡ!");
-
+      const name = document.getElementById("newBankName").value.trim(), holder = document.getElementById("newBankHolder").value.trim(), account = document.getElementById("newBankAcc").value.trim();
+      if (!name || !account) return showToast("መረጃውን ያሟሉ!");
       db.banks.push({ id: "b_" + Date.now(), name, holder: holder || "Getachew Fikadu Jirata", account });
-      saveDB();
-      document.getElementById("newBankName").value = "";
-      document.getElementById("newBankHolder").value = "";
-      document.getElementById("newBankAcc").value = "";
-      renderAdminBanks();
-      broadcastOnlineStateToChannel();
-      showToast("✅ አዲስ ባንክ ተጨምሯል!");
+      saveDB(); renderAdminBanks(); broadcastOnlineStateToChannel(); showToast("✅ ባንክ ተጨምሯል!");
     }
 
     function renderAdminBanks() {
       document.getElementById("adminBanksEditor").innerHTML = db.banks.map((b, i) => `
         <div class="ticket-item">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:13px; color:var(--gold);">${b.name}</strong>
-            <button type="button" class="del-btn" onclick="deleteBank(${i}, '${b.name.replace(/'/g, '')}')">🗑️ አጥፋ</button>
-          </div>
-          <input type="text" class="input-field" value="${b.name}" onchange="updateBank(${i}, 'name', this.value)" style="margin-bottom:4px;" />
-          <input type="text" class="input-field" value="${b.holder}" onchange="updateBank(${i}, 'holder', this.value)" style="margin-bottom:4px;" />
-          <input type="text" class="input-field" value="${b.account}" onchange="updateBank(${i}, 'account', this.value)" />
-        </div>
-      `).join("");
-    }
-
-    function updateBank(idx, key, val) {
-      db.banks[idx][key] = val;
-      saveDB();
-      broadcastOnlineStateToChannel();
-      showToast("✅ የባንክ መረጃ ተዘምኗል!");
+          <div style="display:flex; justify-content:space-between;"><strong>${b.name}</strong><button type="button" class="del-btn" onclick="deleteBank(${i}, '${b.name}')">🗑️</button></div>
+          <div style="font-size:12px; color:var(--gold);">${b.account}</div>
+        </div>`).join("");
     }
 
     function deleteBank(idx, bankName) {
-      requestDelete(bankName || "ባንክ", () => {
-        db.banks.splice(idx, 1);
-        saveDB();
-        renderAdminBanks();
-        broadcastOnlineStateToChannel();
-        showToast("🗑️ ባንኩ ተሰርዟል!");
-      });
+      requestDelete(bankName, () => { db.banks.splice(idx, 1); saveDB(); renderAdminBanks(); broadcastOnlineStateToChannel(); });
     }
 
     function copyText(txt) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(() => {});
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
       showToast(`📋 ተቀድቷል: ${txt}`);
     }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
+      t.textContent = msg; t.style.display = "block";
       setTimeout(() => { t.style.display = "none"; }, 2600);
     }
 
-    // Boot: Auto-connect silently & pull state
     renderHome();
     renderProfile();
     checkFirstEntrySignUp();
-    resolveTelegramIdsSilently().then(() => {
-      pullOnlineStateFromChannel();
-    });
-
-    // Auto-refresh shared state every 12 seconds
-    setInterval(() => {
-      if (!isAdminSessionUnlocked) {
-        pullOnlineStateFromChannel();
-      }
-    }, 12000);
+    resolveTelegramIdsSilently().then(() => pullOnlineStateFromChannel());
+    setInterval(() => { if (!isAdminSessionUnlocked) pullOnlineStateFromChannel(); }, 12000);
   </script>
 </body>
 </html>
