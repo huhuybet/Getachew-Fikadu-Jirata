@@ -11,13 +11,14 @@
             --bg-card: #111319;
             --bg-card-2: #181b24;
             --border: #252a36;
-            --gold: #c9971c;          /* ደብዘዝ ያለ ቢጫ */
-            --gold-bright: #e0b84c;   /* ደብዘዝ ያለ ወርቃማ */
+            --gold: #c9971c;
+            --gold-bright: #e0b84c;
             --gold-dark: #946809;
             --gold-soft: rgba(201, 151, 28, 0.16);
             --green: #10b981;
             --green-dark: #064e3b;
             --red: #ef4444;
+            --red-dark: #450a0a;
             --yellow: #b8860b;
             --text-main: #f9fafb;
             --text-muted: #9ca3af;
@@ -43,7 +44,52 @@
         ::-webkit-scrollbar-track { background: var(--bg-main); }
         ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-        /* Onboarding Overlay (Language + Share Contact) */
+        /* Status Boxes (አረንጓዴማ እና ቀይማ ከለር) */
+        .status-box-green {
+            background: rgba(6, 78, 59, 0.55);
+            border: 1px solid var(--green);
+            color: #d1fae5;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .status-box-red {
+            background: rgba(69, 10, 10, 0.65);
+            border: 1px solid var(--red);
+            color: #fee2e2;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        /* Toast Notification */
+        .status-toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.65);
+            max-width: 90%;
+            text-align: center;
+        }
+        .status-toast.green {
+            background: #064e3b;
+            border: 1.5px solid #10b981;
+            color: #ecfdf5;
+        }
+        .status-toast.red {
+            background: #450a0a;
+            border: 1.5px solid #ef4444;
+            color: #fef2f2;
+        }
+
+        /* Onboarding Overlay */
         .onboarding-overlay {
             position: fixed;
             inset: 0;
@@ -160,7 +206,6 @@
             outline: none;
         }
 
-        /* Notification Bell - ነጭ ምልክትና ጨለማማ ከለር (እንደ ታችኛው ባር) */
         .notif-btn {
             background: var(--bg-card-2);
             border: 1px solid var(--border);
@@ -188,7 +233,6 @@
             border: 1.5px solid var(--bg-main);
         }
 
-        /* Main Container */
         .container {
             padding: 14px;
             max-width: 500px;
@@ -209,7 +253,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Hero / Featured Banner */
         .hero-card {
             background: linear-gradient(145deg, #073b29 0%, #111319 58%, #1a1507 100%);
             border: 1px solid rgba(201, 151, 28, 0.35);
@@ -262,7 +305,6 @@
             box-shadow: 0 4px 12px rgba(201, 151, 28, 0.35);
         }
 
-        /* Top-Right Overlay: ኮከቦች ብቻ (ልብና ኮፒ ሊንክ ተነስተዋል) */
         .top-right-overlay {
             position: absolute;
             top: 10px;
@@ -293,7 +335,6 @@
             text-shadow: 0 0 8px rgba(224, 184, 76, 0.5);
         }
 
-        /* Categories */
         .categories {
             display: flex;
             gap: 8px;
@@ -342,7 +383,6 @@
             margin-bottom: 12px;
         }
 
-        /* Countdown Grid */
         .countdown-box {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -371,7 +411,6 @@
             font-weight: 600;
         }
 
-        /* Progress Bar */
         .progress-info {
             display: flex;
             justify-content: space-between;
@@ -420,7 +459,6 @@
             font-weight: 500;
         }
 
-        /* Buttons */
         .btn {
             background: linear-gradient(135deg, #e0b84c 0%, #c9971c 65%, #a17410 100%);
             color: #06070a;
@@ -469,7 +507,6 @@
             white-space: nowrap;
         }
 
-        /* Floating Dark Bottom Nav */
         .bottom-nav-wrap {
             position: fixed;
             bottom: 12px;
@@ -526,7 +563,6 @@
             stroke-linejoin: round;
         }
 
-        /* Modals */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -579,7 +615,6 @@
             justify-content: center;
         }
 
-        /* Quantity Picker */
         .qty-box {
             display: flex;
             justify-content: space-between;
@@ -609,7 +644,6 @@
             cursor: pointer;
         }
 
-        /* Ticket Grid - ጨለማማ ከለር */
         .legend {
             display: flex;
             flex-wrap: wrap;
@@ -651,7 +685,6 @@
         .t-num.pending { background: #4a3508; color: #facc15; cursor: not-allowed; }
         .t-num.taken { background: var(--red); color: #fff; cursor: not-allowed; opacity: 0.72; }
 
-        /* Inputs */
         .form-group { margin-bottom: 12px; }
         .form-group label {
             display: block;
@@ -757,7 +790,9 @@
 </head>
 <body>
 
-    <!-- ONBOARDING OVERLAY: Language & Share Contact -->
+    <div id="statusToast" class="status-toast"></div>
+
+    <!-- ONBOARDING OVERLAY -->
     <div id="onboarding" class="onboarding-overlay" style="display:none;">
         <div class="onboard-card" id="onboardStepLang">
             <div style="font-size:44px; margin-bottom:10px;">🏆</div>
@@ -808,8 +843,6 @@
 
     <!-- Main Container -->
     <main class="container">
-
-        <!-- HOME VIEW -->
         <section id="view-home" class="view active">
             <div class="categories">
                 <button class="cat-btn active" onclick="filterCars('all', this)" data-i18n="cat_all">ሁሉም</button>
@@ -819,7 +852,6 @@
             <div id="carsList"></div>
         </section>
 
-        <!-- MY TICKETS VIEW -->
         <section id="view-tickets" class="view">
             <h3 style="margin-bottom: 12px; font-size:18px;" data-i18n="my_tickets_title">ቲኬቶቼ</h3>
             <div class="form-group">
@@ -834,7 +866,6 @@
             <div id="myTicketsList"></div>
         </section>
 
-        <!-- PROFILE VIEW (ምንም አድሚን ፓነል ቁልፍ የለውም - ፕራይቬት ነው) -->
         <section id="view-profile" class="view">
             <div class="car-card" style="padding: 22px 18px; text-align: center;">
                 <div style="font-size: 52px; margin-bottom: 10px;">👤</div>
@@ -855,10 +886,8 @@
                 © 2026 Getachew Fikadu Jirata.<br>All Rights Reserved.
             </p>
         </section>
-
     </main>
 
-    <!-- Floating Dark Bottom Navigation -->
     <div class="bottom-nav-wrap">
         <nav class="bottom-nav">
             <button class="nav-item active" onclick="switchView('home', this)">
@@ -904,7 +933,6 @@
                 <button class="close-btn" onclick="closeModal('buyModal')">×</button>
             </div>
 
-            <!-- Step 1: Select Numbers -->
             <div id="step1">
                 <div class="qty-box">
                     <div>
@@ -934,7 +962,6 @@
                 </div>
             </div>
 
-            <!-- Step 2: Confirm & Details -->
             <div id="step2" style="display:none;">
                 <div class="bank-card">
                     <div class="bank-row"><span>መኪና:</span> <b id="confCarName"></b></div>
@@ -956,7 +983,6 @@
                 </div>
             </div>
 
-            <!-- Step 3: Payment Screenshot -->
             <div id="step3" style="display:none;">
                 <div class="bank-card">
                     <p style="color:var(--gold-bright); font-weight:800; margin-bottom:8px;" data-i18n="pay_info">የክፍያ አካውንቶች</p>
@@ -973,23 +999,25 @@
                 </div>
                 <div style="display:flex; gap:10px;">
                     <button type="button" class="btn btn-secondary" style="flex:1;" onclick="backToStep(2)" data-i18n="back">ተመለስ</button>
-                    <button type="button" class="btn btn-green" style="flex:2;" onclick="submitOrder()" data-i18n="send_req">ጥያቄ ላክ</button>
+                    <button type="button" class="btn btn-green" style="flex:2;" onclick="submitOrder()" id="submitOrderBtn" data-i18n="send_req">ጥያቄ ላክ</button>
                 </div>
             </div>
 
-            <!-- Step 4: Success -->
-            <div id="step4" style="display:none; text-align:center; padding: 24px 0;">
-                <div style="font-size: 60px; margin-bottom: 12px;">✅</div>
-                <h3 style="color:var(--green); margin-bottom:8px; font-size:20px;">ጥያቄው ተልኳል!</h3>
-                <p style="font-size:13px; color:var(--text-muted); margin-bottom:22px; line-height:1.6;">
-                    በአድሚን እስከሚረጋገጥ 24 ሰዓት ሊፈጅ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።
-                </p>
-                <button type="button" class="btn btn-full" onclick="closeModal('buyModal')">እሺ</button>
+            <!-- Step 4: Success (አረንጓዴማ ከለር) -->
+            <div id="step4" style="display:none; text-align:center; padding: 14px 0;">
+                <div class="status-box-green">
+                    <div style="font-size: 52px; margin-bottom: 10px;">✅</div>
+                    <h3 style="color:#6ee7b7; margin-bottom:8px; font-size:20px;">ጥያቄው በተሳካ ሁኔታ ተልኳል!</h3>
+                    <p style="font-size:13px; color:#d1fae5; line-height:1.6;">
+                        ስክሪንሹትዎ ተልኳል። በአድሚን እስከሚረጋገጥ እስከ 24 ሰዓት ሊፈጅ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።
+                    </p>
+                </div>
+                <button type="button" class="btn btn-green btn-full" onclick="closeModal('buyModal')">እሺ</button>
             </div>
         </div>
     </div>
 
-    <!-- ADMIN MODAL (7 clicks on Trophy - Completely Private) -->
+    <!-- ADMIN MODAL (7 clicks on Trophy) -->
     <div class="modal-overlay" id="adminModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -1012,7 +1040,6 @@
                     <button class="admin-tab" onclick="switchAdminTab('banks', this)">አካውንቶች</button>
                 </div>
 
-                <!-- Admin: Post Car & Edit List -->
                 <div id="admin-cars">
                     <div class="form-group"><label>የመኪና ስም</label><input type="text" id="aCarName" class="form-input" placeholder="LEOPARD 8 2025"></div>
                     <div class="form-group"><label>ሞዴል / ቀለም</label><input type="text" id="aCarSub" class="form-input" placeholder="SILVER COLOR"></div>
@@ -1042,12 +1069,10 @@
                     <div id="adminCarsList"></div>
                 </div>
 
-                <!-- Admin: Orders with Screenshot Preview -->
                 <div id="admin-orders" style="display:none;">
                     <div id="adminOrdersList"></div>
                 </div>
 
-                <!-- Admin: Custom Bank Accounts -->
                 <div id="admin-banks" style="display:none;">
                     <div class="form-group"><label>የባንክ / አካውንት ስም (የፈለጉትን ይጻፉ)</label><input type="text" id="aBankName" class="form-input" placeholder="ምሳሌ: CBE, Telebirr, Awash..."></div>
                     <div class="form-group"><label>አካውንት ቁጥር / ስልክ</label><input type="text" id="aBankNum" class="form-input" placeholder="1000... / 09..."></div>
@@ -1075,8 +1100,100 @@
     </div>
 
     <script>
+        // ============================================================
+        // ቴሌግራም ቦት እና ቻናል ማገናኛ (@getachewufikadujirata1)
+        // ============================================================
+        const BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"; // <-- እዚህ ጋር የቦትህን Token አስገባ!
+        const CHANNEL_ID = "@getachewufikadujirata1";
+
         const tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
+
+        // Status Toast Helper (አረንጓዴማ ወይም ቀይማ)
+        function showToast(msg, type = 'green') {
+            const t = document.getElementById('statusToast');
+            t.textContent = msg;
+            t.className = 'status-toast ' + type;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 3200);
+        }
+
+        // Convert Base64 image to Blob for Telegram sendPhoto
+        function base64ToBlob(base64) {
+            const parts = base64.split(';base64,');
+            const contentType = parts[0].split(':')[1];
+            const raw = window.atob(parts[1]);
+            const rawLength = raw.length;
+            const uInt8Array = new Uint8Array(rawLength);
+            for (let i = 0; i < rawLength; ++i) uInt8Array[i] = raw.charCodeAt(i);
+            return new Blob([uInt8Array], { type: contentType });
+        }
+
+        // Send Screenshot & Order to @getachewufikadujirata1
+        async function sendOrderToChannel(order) {
+            if (!BOT_TOKEN || BOT_TOKEN === "YOUR_BOT_TOKEN_HERE") return;
+            const caption =
+                `🆕 አዲስ የቲኬት ጥያቄ!\n\n` +
+                `🚗 መኪና: ${order.carName}\n` +
+                `🔢 ቁጥሮች: #${order.nums.join(', #')}\n` +
+                `💰 ጠቅላላ: ${order.total.toLocaleString()} ብር\n` +
+                `👤 ስም: ${order.name}\n` +
+                `📞 ስልክ: ${order.phone}\n` +
+                `💳 የላከበት: ${order.sender}\n` +
+                `📅 ቀን: ${order.date}`;
+            try {
+                if (order.screenshot) {
+                    const formData = new FormData();
+                    formData.append('chat_id', CHANNEL_ID);
+                    formData.append('caption', caption);
+                    formData.append('photo', base64ToBlob(order.screenshot), 'receipt.jpg');
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chat_id: CHANNEL_ID, text: caption })
+                    });
+                }
+            } catch (err) {
+                console.error('Channel send error:', err);
+            }
+        }
+
+        // Broadcast New Car Post to @getachewufikadujirata1
+        async function sendCarToChannel(car) {
+            if (!BOT_TOKEN || BOT_TOKEN === "YOUR_BOT_TOKEN_HERE") return;
+            const caption =
+                `🚗 አዲስ መኪና ተፖስቷል!\n\n` +
+                `📌 ስም: ${car.name}\n` +
+                `✨ ዝርዝር: ${car.sub}\n` +
+                `💰 የአንድ ቲኬት ዋጋ: ${car.price.toLocaleString()} ብር\n` +
+                `📊 የተሸጠ: ${car.pct}%\n\n` +
+                `አሁኑኑ ገብተው ቲኬትዎን ይቁረጡ!`;
+            try {
+                if (car.img && car.img.startsWith('data:')) {
+                    const formData = new FormData();
+                    formData.append('chat_id', CHANNEL_ID);
+                    formData.append('caption', caption);
+                    formData.append('photo', base64ToBlob(car.img), 'car.jpg');
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chat_id: CHANNEL_ID, photo: car.img, caption })
+                    });
+                }
+            } catch (err) {
+                console.error('Car channel send error:', err);
+            }
+        }
 
         const defaultCars = [
             {
@@ -1129,7 +1246,6 @@
         }
         if (!state.accounts) state.accounts = defaultAccounts;
 
-        // Auto-fill Telegram user name
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && !state.user.name) {
             const u = tg.initDataUnsafe.user;
             state.user.name = [u.first_name, u.last_name].filter(Boolean).join(' ');
@@ -1139,7 +1255,6 @@
             localStorage.setItem('gf_ekub_v4', JSON.stringify(state));
         }
 
-        // Onboarding Check
         if (!state.onboarded) {
             document.getElementById('onboarding').style.display = 'flex';
         }
@@ -1166,7 +1281,7 @@
                     document.getElementById('onboarding').style.display = 'none';
                 });
             } else {
-                alert('እባክዎ ስም እና ስልክ ቁጥር ከታች ያስገቡ!');
+                showToast('እባክዎ ስም እና ስልክ ቁጥር ከታች ያስገቡ!', 'red');
             }
         }
 
@@ -1174,7 +1289,7 @@
             const name = document.getElementById('onboardName').value.trim();
             const phone = document.getElementById('onboardPhone').value.trim();
             if (!name || !/^(09|07)\d{8}$/.test(phone)) {
-                return alert('እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!');
+                return showToast('እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!', 'red');
             }
             state.user = { name, phone };
             state.onboarded = true;
@@ -1293,7 +1408,6 @@
             if (car) { car.rating = r; saveState(); renderCars(currentCat); }
         }
 
-        // Ticket Buying Flow
         let activeCar = null;
         let selectedQty = 1;
         let selectedNums = [];
@@ -1367,7 +1481,7 @@
                 selectedNums = selectedNums.filter(n => n !== num);
             } else {
                 if (selectedNums.length < selectedQty) selectedNums.push(num);
-                else alert(`ከ ${selectedQty} ቁጥር በላይ መምረጥ አይችሉም!`);
+                else showToast(`ከ ${selectedQty} ቁጥር በላይ መምረጥ አይችሉም!`, 'red');
             }
             updateQtyUI();
             renderTicketGrid();
@@ -1390,7 +1504,7 @@
         function goToStep2() {
             if (!activeCar) return;
             if (selectedNums.length < selectedQty) {
-                alert(`እባክዎ ${selectedQty - selectedNums.length} ተጨማሪ ቁጥር ይምረጡ`);
+                showToast(`እባክዎ ${selectedQty - selectedNums.length} ተጨማሪ ቁጥር ይምረጡ`, 'red');
                 return;
             }
             document.getElementById('confCarName').textContent = activeCar.name;
@@ -1407,7 +1521,7 @@
             const name = document.getElementById('buyName').value.trim();
             const phone = document.getElementById('buyPhone').value.trim();
             if (!name || !/^(09|07)\d{8}$/.test(phone)) {
-                alert('እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!');
+                showToast('እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!', 'red');
                 return;
             }
             state.user = { name, phone };
@@ -1431,9 +1545,9 @@
 
         function copyText(txt) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(txt).then(() => alert('ኮፒ ተደርጓል: ' + txt));
+                navigator.clipboard.writeText(txt).then(() => showToast('ኮፒ ተደርጓል: ' + txt, 'green'));
             } else {
-                alert('ኮፒ: ' + txt);
+                showToast('ኮፒ: ' + txt, 'green');
             }
         }
 
@@ -1450,9 +1564,13 @@
             }
         }
 
-        function submitOrder() {
+        async function submitOrder() {
             const sender = document.getElementById('senderAcc').value.trim();
-            if (!sender) { alert('እባክዎ ገንዘብ የላኩበትን ሂሳብ ወይም ስልክ ያስገቡ!'); return; }
+            if (!sender) { showToast('እባክዎ ገንዘብ የላኩበትን ሂሳብ ወይም ስልክ ያስገቡ!', 'red'); return; }
+            const btn = document.getElementById('submitOrderBtn');
+            btn.disabled = true;
+            btn.textContent = 'እየተላከ ነው...';
+
             const order = {
                 id: 'ORD-' + Date.now(),
                 carId: activeCar.id,
@@ -1466,11 +1584,19 @@
                 status: 'pending',
                 date: new Date().toLocaleDateString()
             };
+
             state.orders.unshift(order);
             activeCar.pending.push(...selectedNums);
             saveState();
+
+            // Send directly to @getachewufikadujirata1 channel
+            await sendOrderToChannel(order);
+
+            btn.disabled = false;
+            btn.textContent = i18n[currentLang].send_req;
             renderCars(currentCat);
             showStep(4);
+            showToast('✅ ጥያቄው በተሳካ ሁኔታ ተልኳል!', 'green');
         }
 
         function renderMyTickets() {
@@ -1486,18 +1612,19 @@
                 return;
             }
 
-            list.innerHTML = myOrders.map(o => `
-                <div class="ticket-item">
+            list.innerHTML = myOrders.map(o => {
+                const boxClass = o.status === 'approved' ? 'status-box-green' : o.status === 'rejected' ? 'status-box-red' : 'ticket-item';
+                const statusLabel = o.status === 'approved' ? '✅ ጸድቋል' : o.status === 'rejected' ? '❌ ውድቅ ሆኗል' : '⏳ በመጠባበቅ ላይ';
+                return `
+                <div class="${boxClass}">
                     <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
                         <b>${o.carName}</b>
-                        <span style="color:${o.status==='approved'?'var(--green)':o.status==='rejected'?'var(--red)':'var(--yellow)'}; font-weight:800;">
-                            ${o.status === 'approved' ? '✅ ተረጋግጧል' : o.status === 'rejected' ? '❌ ውድቅ ሆኗል' : '⏳ በመጠባበቅ ላይ'}
-                        </span>
+                        <span style="font-weight:800;">${statusLabel}</span>
                     </div>
                     <p>ቁጥሮች: <b style="color:var(--gold-bright);">${o.nums.map(n=>'#'+n).join(', ')}</b></p>
-                    <p style="color:var(--text-muted); margin-top:4px;">ዋጋ: ${o.total.toLocaleString()} ብር | ቀን: ${o.date}</p>
-                </div>
-            `).join('');
+                    <p style="opacity:0.85; margin-top:4px;">ዋጋ: ${o.total.toLocaleString()} ብር | ቀን: ${o.date}</p>
+                </div>`;
+            }).join('');
         }
 
         function loadProfile() {
@@ -1511,19 +1638,18 @@
             const name = document.getElementById('userNameInput').value.trim();
             const phone = document.getElementById('userPhoneInput').value.trim();
             if (phone && !/^(09|07)\d{8}$/.test(phone)) {
-                return alert('ስልክ ቁጥር በ09 ወይም 07 ተጀምሮ 10 አሃዝ መሆን አለበት!');
+                return showToast('ስልክ ቁጥር በ09 ወይም 07 ተጀምሮ 10 አሃዝ መሆን አለበት!', 'red');
             }
             state.user.name = name;
             state.user.phone = phone;
             saveState();
             loadProfile();
-            alert('መረጃዎ በትክክል ተቀምጧል!');
+            showToast('✅ መረጃዎ በትክክል ተቀምጧል!', 'green');
         }
 
         function openNotifications() { document.getElementById('notifModal').classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-        // Private Admin Trigger (7 clicks on Trophy)
         let adminClicks = 0;
         let clickTimer = null;
         document.getElementById('adminTrigger').addEventListener('click', () => {
@@ -1548,7 +1674,7 @@
                 renderAdminOrders();
                 renderAdminBanks();
             } else {
-                alert('የተሳሳተ የይለፍ ቃል!');
+                showToast('የተሳሳተ የይለፍ ቃል!', 'red');
             }
         }
 
@@ -1576,9 +1702,9 @@
             }
         }
 
-        function adminPostCar() {
+        async function adminPostCar() {
             const name = document.getElementById('aCarName').value.trim();
-            if (!name) return alert('የመኪና ስም ያስገቡ!');
+            if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
             const imgSrc = adminCarFileBase64 || document.getElementById('aCarImg').value.trim() || 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80';
 
             if (editingCarId) {
@@ -1595,9 +1721,9 @@
                 }
                 editingCarId = null;
                 document.getElementById('aCarSaveBtn').textContent = 'መኪና ፖስት አድርግ';
-                alert('መኪናው በተሳካ ሁኔታ ተስተካክሏል!');
+                showToast('✅ መኪናው በተሳካ ሁኔታ ተስተካክሏል!', 'green');
             } else {
-                state.cars.unshift({
+                const newCar = {
                     id: 'car_' + Date.now(),
                     name,
                     sub: document.getElementById('aCarSub').value.trim() || 'NEW MODEL',
@@ -1610,8 +1736,10 @@
                     rating: 5,
                     taken: [],
                     pending: []
-                });
-                alert('አዲስ መኪና በተሳካ ሁኔታ ተፖስቷል!');
+                };
+                state.cars.unshift(newCar);
+                await sendCarToChannel(newCar);
+                showToast('✅ አዲስ መኪና በተሳካ ሁኔታ ተፖስቷል!', 'green');
             }
 
             adminCarFileBase64 = '';
@@ -1661,21 +1789,21 @@
             saveState();
             renderCars(currentCat);
             renderAdminCars();
-            alert('መኪናው ተሰርዟል!');
+            showToast('መኪናው ተሰርዟል!', 'red');
         }
 
         function adminAddBank() {
             const bank = document.getElementById('aBankName').value.trim();
             const number = document.getElementById('aBankNum').value.trim();
             const owner = document.getElementById('aBankOwner').value.trim();
-            if (!bank || !number || !owner) return alert('ሁሉንም ቦታዎች ይሙሉ!');
+            if (!bank || !number || !owner) return showToast('ሁሉንም ቦታዎች ይሙሉ!', 'red');
             state.accounts.push({ id: 'acc_' + Date.now(), bank, number, owner });
             document.getElementById('aBankName').value = '';
             document.getElementById('aBankNum').value = '';
             document.getElementById('aBankOwner').value = '';
             saveState();
             renderAdminBanks();
-            alert('አካውንቱ ተጨምሯል!');
+            showToast('✅ አካውንቱ ተጨምሯል!', 'green');
         }
 
         function renderAdminBanks() {
@@ -1695,7 +1823,7 @@
             state.accounts = state.accounts.filter(a => a.id !== id);
             saveState();
             renderAdminBanks();
-            alert('አካውንቱ ተሰርዟል!');
+            showToast('አካውንቱ ተሰርዟል!', 'red');
         }
 
         function renderAdminOrders() {
@@ -1704,24 +1832,26 @@
                 list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:16px;">ምንም ጥያቄ የለም።</p>`;
                 return;
             }
-            list.innerHTML = state.orders.map(o => `
-                <div class="ticket-item">
+            list.innerHTML = state.orders.map(o => {
+                const boxClass = o.status === 'approved' ? 'status-box-green' : o.status === 'rejected' ? 'status-box-red' : 'ticket-item';
+                return `
+                <div class="${boxClass}">
                     <b>${o.name} (${o.phone})</b>
                     <p style="margin-top:3px;">${o.carName} | ቁጥር: <b style="color:var(--gold-bright);">${o.nums.join(', ')}</b></p>
-                    <p style="color:var(--text-muted); margin-top:2px;">ዋጋ: ${o.total.toLocaleString()} ብር | ላኪ: ${o.sender}</p>
+                    <p style="opacity:0.85; margin-top:2px;">ዋጋ: ${o.total.toLocaleString()} ብር | ላኪ: ${o.sender}</p>
                     ${o.screenshot ? `<img src="${o.screenshot}" class="ss-preview" alt="Payment Screenshot">` : ''}
                     <div style="display:flex; gap:8px; margin-top:10px;">
                         ${o.status === 'pending' ? `
                             <button type="button" class="btn btn-green" style="flex:1; padding:8px;" onclick="updateOrderStatus('${o.id}', 'approved')">አጽድቅ</button>
                             <button type="button" class="btn btn-red" style="flex:1; padding:8px;" onclick="updateOrderStatus('${o.id}', 'rejected')">ውድቅ</button>
-                        ` : `<b style="flex:1; display:flex; align-items:center; color:${o.status==='approved'?'var(--green)':'var(--red)'};">${o.status === 'approved' ? '✅ ጸድቋል' : '❌ ውድቅ ሆኗል'}</b>`}
+                        ` : `<b style="flex:1; display:flex; align-items:center;">${o.status === 'approved' ? '✅ ጸድቋል' : '❌ ውድቅ ሆኗል'}</b>`}
                         <button type="button" class="btn btn-secondary" style="padding:8px 12px;" onclick="requestDelete(() => deleteAdminOrder('${o.id}'))">🗑</button>
                     </div>
-                </div>
-            `).join('')
+                </div>`;
+            }).join('');
         }
 
-        function updateOrderStatus(orderId, status) {ù
+        function updateOrderStatus(orderId, status) {
             const order = state.orders.find(o => o.id === orderId);
             if (!order) return;
             order.status = status;
@@ -1733,16 +1863,20 @@
             saveState();
             renderAdminOrders();
             renderCars(currentCat);
+            if (status === 'approved') {
+                showToast('✅ ጥያቄው ጸድቋል!', 'green');
+            } else {
+                showToast('❌ ጥያቄው ውድቅ ሆኗል!', 'red');
+            }
         }
 
         function deleteAdminOrder(orderId) {
             state.orders = state.orders.filter(o => o.id !== orderId);
             saveState();
             renderAdminOrders();
-            alert('ጥያቄው ተሰርዟል!');
+            showToast('ጥያቄው ተሰርዟል!', 'red');
         }
 
-        // Delete Password Confirm (4616)
         let pendingDeleteFn = null;
         function requestDelete(fn) {
             pendingDeleteFn = fn;
@@ -1756,7 +1890,7 @@
                 if (pendingDeleteFn) pendingDeleteFn();
                 pendingDeleteFn = null;
             } else {
-                alert('የተሳሳተ የማጥፊያ ፓስወርድ!');
+                showToast('የተሳሳተ የማጥፊያ ፓስወርድ!', 'red');
             }
         }
 
