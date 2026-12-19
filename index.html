@@ -1103,7 +1103,7 @@
         const STATE_ROW_ID = "gf_main_0946161962";
         const TABLE_NAME = "app_state";
 
-        const BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"; // <-- እዚህ ጋር የቦትህን Token አስገባ!
+        const BOT_TOKEN = "9231402820:AAFR6pj_5eONqZEpMNQkBVd4RnQI7xiiB6k";
         const CHANNEL_ID = "@getachewufikadujirata1";
 
         const tg = window.Telegram ? window.Telegram.WebApp : null;
@@ -1180,7 +1180,6 @@
         }
 
         async function sendOrderToChannel(order) {
-            if (!BOT_TOKEN || BOT_TOKEN === "YOUR_BOT_TOKEN_HERE") return;
             const caption =
                 `🆕 አዲስ የቲኬት ጥያቄ!\n\n` +
                 `🚗 መኪና: ${order.carName}\n` +
@@ -1208,7 +1207,6 @@
         }
 
         async function sendCarToChannel(car) {
-            if (!BOT_TOKEN || BOT_TOKEN === "YOUR_BOT_TOKEN_HERE") return;
             const caption =
                 `🚗 አዲስ መኪና ተፖስቷል!\n\n` +
                 `📌 ስም: ${car.name}\n` +
