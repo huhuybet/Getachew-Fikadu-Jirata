@@ -1409,6 +1409,7 @@
     const ADMIN_DELETE_PASS = "4616";
     const DEFAULT_BOT_TOKEN = "9231402820:AAFR6pj_5eONqZEpMNQkBVd4RnQI7xiiB6k";
 
+    let isSavingToSupabase = false;
     let pendingDeleteAction = null;
     let pendingDecisionConfirm = null;
     let currentLang = "am";
@@ -1552,11 +1553,18 @@
     }
 
     async function saveToSupabase() {
+      if (isSavingToSupabase) return;
+      isSavingToSupabase = true;
       try {
+        const cleanRaffles = db.raffles.map(r => ({
+          ...r,
+          image: (r.image && r.image.length > 500000) ? "" : r.image
+        }));
+
         const payload = {
           id: STATE_ROW_ID,
           data: {
-            raffles: db.raffles,
+            raffles: cleanRaffles,
             orders: db.orders.map(o => ({
               ...o,
               receipt: (o.receipt && o.receipt.startsWith("data:")) ? "" : (o.receipt || o.receiptUrl || "")
@@ -1571,22 +1579,32 @@
           updated_at: new Date().toISOString()
         };
 
-        await fetch(`${SUPABASE_URL}app_state?on_conflict=id`, {
+        const resp = await fetch(`${SUPABASE_URL}app_state?on_conflict=id`, {
           method: "POST",
           headers: {
             "apikey": SUPABASE_KEY,
             "Authorization": `Bearer ${SUPABASE_KEY}`,
             "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates"
+            "Prefer": "resolution=merge-duplicates,return=minimal"
           },
           body: JSON.stringify(payload)
         });
+
+        if (!resp.ok) {
+          const errText = await resp.text();
+          showToast("⚠️ Supabase Save ስህተት: " + resp.status);
+          console.error("Supabase save failed:", resp.status, errText);
+        }
       } catch (e) {
-        console.log("Supabase save error:", e);
+        showToast("⚠️ ኢንተርኔት / Supabase ግንኙነት የለም");
+        console.error("Supabase save error:", e);
+      } finally {
+        isSavingToSupabase = false;
       }
     }
 
     async function loadFromSupabase() {
+      if (isSavingToSupabase) return;
       try {
         const resp = await fetch(`${SUPABASE_URL}app_state?id=eq.${encodeURIComponent(STATE_ROW_ID)}&select=data`, {
           headers: {
@@ -1594,6 +1612,7 @@
             "Authorization": `Bearer ${SUPABASE_KEY}`
           }
         });
+        if (!resp.ok) return;
         const rows = await resp.json();
         if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
           const remote = rows[0].data;
@@ -1616,7 +1635,7 @@
           }
         }
       } catch (e) {
-        console.log("Supabase load error:", e);
+        console.error("Supabase load error:", e);
       }
     }
 
