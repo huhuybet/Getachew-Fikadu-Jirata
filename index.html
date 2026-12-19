@@ -1339,9 +1339,20 @@
 
         <div id="adm-winners" class="hidden">
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
-            <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">🔔 ለሁሉም ተጠቃሚዎች ማስታወቂያ ልቀቅ (ደወል ላይ ይታያል)</h4>
+            <h4 style="font-size:13px; margin-bottom:8px; color:var(--gold);">🔔 ለሁሉም ተጠቃሚዎች ማስታወቂያ ልቀቅ (ከፎቶ ጋር)</h4>
+
+            <div class="clean-file-box">
+              <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:6px;">የማስታወቂያ ፎቶ ይምረጡ (ካለ)</label>
+              <label for="annPhotoFile" class="choose-file-row">
+                <span class="choose-file-btn">Choose File</span>
+                <span class="choose-file-name" id="annPhotoLabel">No file chosen</span>
+              </label>
+              <input type="file" id="annPhotoFile" accept="image/*" style="display:none;" onchange="handleAnnPhotoPick(this)" />
+              <img id="annPhotoPreview" class="hidden" style="width:100%; max-height:130px; object-fit:cover; margin-top:8px; border-radius:8px;" />
+            </div>
+
             <textarea id="adminBroadcastText" class="input-field" placeholder="ምሳሌ፦ እንኳን ደስ አላችሁ! የዚህ ሳምንት ዕጣ ዛሬ ማታ ይወጣል..." style="margin-bottom:8px;"></textarea>
-            <button type="button" class="btn-full btn-green" onclick="publishGeneralAnnouncement()">🔔 ማስታወቂያ ልቀቅ</button>
+            <button type="button" class="btn-full btn-green" onclick="publishGeneralAnnouncement()">🔔 ማስታወቂያ ከፎቶ ጋር ልቀቅ</button>
           </div>
 
           <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:12px;">
@@ -1371,7 +1382,7 @@
           <div style="background:var(--bg-input); padding:14px; border-radius:12px;">
             <h4 style="font-size:14px; margin-bottom:6px; color:var(--gold);">🤖 የቴሌግራም ቦት ማገናኛ</h4>
             <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
-              ቻናሉ ተትቷል፤ ሁሉም ስክሪን ሹቶች በቀጥታ ወደ አድሚን ፓነሉ ብቻ ይገባሉ። አዲስ መኪና ሲለጠፍ እስከነ ፎቶው ወደ ተጠቃሚዎች ቦት ይላካል፦
+              ቻናሉ ተትቷል፤ ሁሉም ስክሪን ሹቶች በቀጥታ ወደ አድሚን ፓነሉ ብቻ ይገባሉ። አዲስ መኪና እና ማስታወቂያ ሲለጠፍ እስከነ ፎቶው ወደ ተጠቃሚዎች ቦት ይላካል፦
             </p>
             <label style="font-size:11px; color:var(--gold); font-weight:700; display:block; margin-bottom:4px;">Telegram Bot Token</label>
             <input type="text" id="tgBotTokenInput" class="input-field" value="9231402820:AAFR6pj_5eONqZEpMNQkBVd4RnQI7xiiB6k" style="margin-bottom:10px;" />
@@ -1401,6 +1412,7 @@
     let uploadedReceiptData = "";
     let rawReceiptFile = null;
     let uploadedCarPhotoData = "";
+    let uploadedAnnPhotoData = "";
     let editedCarPhotoData = "";
     let currentFsStep = 1;
     let isAdminSessionUnlocked = false;
@@ -1718,7 +1730,7 @@
             const blob = dataURLToBlob(photoUrlOrData);
             const fd = new FormData();
             fd.append("chat_id", cid);
-            fd.append("photo", blob, "new_car.jpg");
+            fd.append("photo", blob, "announcement.jpg");
             fd.append("caption", captionHtml);
             fd.append("parse_mode", "HTML");
             await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
@@ -1746,7 +1758,6 @@
       }
     }
 
-    // የመኪና ማስተካከያው ለሁሉም አካውንቶች በፍጥነት እንዲደርስ
     async function broadcastOnlineStateToChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       const syncTarget = db.telegram.adminDirectChatId || tgUserChatId;
@@ -1801,7 +1812,6 @@
       return "";
     }
 
-    // ሌሎች ተጠቃሚዎች አፑን ሲከፍቱ ወዲያውኑ አዲሱን መኪና እንዲያዩ
     async function pullOnlineStateFromChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
@@ -1974,7 +1984,7 @@
       return { ok: false, fileId: "", url: "" };
     }
 
-    // ስክሪን ሹት ሲላክ አጭርና ግልጽ ጽሑፍ ብቻ እንዲልክ + ወደ አድሚን ፓነል እንዲገባ
+    // የሌሎች ተጠቃሚዎች ስክሪን ሹት ሁልጊዜ ወደ አድሚን ፓነል (Sync) እንዲገባ
     async function forwardReceiptToAdminOnly(order, dataUrl, fileObj) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return false;
@@ -1985,7 +1995,6 @@
       const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
       const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
 
-      // አጭር እና ግልጽ ማብራሪያ ብቻ (ብር፣ ቁጥሮች፣ ቀንና ሰዓት)
       const shortCaption =
         `💰 ብር: ${order.amount.toLocaleString()} Birr\n` +
         `🎟️ ቁጥሮች: ${numsStr}\n` +
@@ -2312,7 +2321,6 @@
       }
     }
 
-    // አድሚን ቦታው በ 0946161962 ለገባ ብቻ እንዲከፈት ተቆልፏል
     let tapCount = 0;
     let lastTapTime = 0;
     document.getElementById("secretAdminTrigger").addEventListener("click", () => {
@@ -2414,6 +2422,18 @@
         uploadedCarPhotoData = dataUrl;
         const prev = document.getElementById("newCarPhotoPreview");
         prev.src = uploadedCarPhotoData;
+        prev.classList.remove("hidden");
+      });
+    }
+
+    function handleAnnPhotoPick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      document.getElementById("annPhotoLabel").textContent = file.name;
+      compressImageFile(file, 720, 0.78, (dataUrl) => {
+        uploadedAnnPhotoData = dataUrl;
+        const prev = document.getElementById("annPhotoPreview");
+        prev.src = uploadedAnnPhotoData;
         prev.classList.remove("hidden");
       });
     }
@@ -3057,6 +3077,7 @@
       document.getElementById("notifDot").style.display = "none";
       const annHtml = (db.announcements || []).map(a => `
         <div class="ticket-item" style="border-color:var(--green); background:rgba(16,185,129,0.08);">
+          ${a.photo ? `<img src="${a.photo}" style="width:100%; max-height:180px; object-fit:cover; border-radius:10px; margin-bottom:8px;" />` : ""}
           <div style="font-size:13px; font-weight:700; color:var(--text-main); line-height:1.5;">📢 ${a.text}</div>
           <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">🕒 ${a.date}</div>
         </div>
@@ -3330,14 +3351,31 @@
 
     async function publishGeneralAnnouncement() {
       const text = document.getElementById("adminBroadcastText").value.trim();
-      if (!text) return showToast("እባክዎ የሚለቀቀውን ማስታወቂያ ይጻፉ!");
-      db.announcements.unshift({ text, date: new Date().toLocaleString() });
+      if (!text && !uploadedAnnPhotoData) return showToast("እባክዎ ማስታወቂያ ወይም ፎቶ ያስገቡ!");
+
+      let photoToSend = "";
+      if (uploadedAnnPhotoData) {
+        photoToSend = await uploadCarImageToTelegram(uploadedAnnPhotoData);
+      }
+
+      db.announcements.unshift({ text, photo: photoToSend || "", date: new Date().toLocaleString() });
       saveDB();
+
+      const msgText = `📢 <b>ማስታወቂያ ከጌታቸው ፍቃዱ ዕጣ</b>\n\n${text}`;
+      if (photoToSend) {
+        await broadcastPhotoAnnouncementToAllUsers(photoToSend, msgText);
+      } else {
+        await broadcastAnnouncementToAllUsersBotStart(msgText);
+      }
+
+      uploadedAnnPhotoData = "";
+      document.getElementById("annPhotoFile").value = "";
+      document.getElementById("annPhotoPreview").classList.add("hidden");
+      document.getElementById("annPhotoLabel").textContent = "No file chosen";
       document.getElementById("adminBroadcastText").value = "";
       document.getElementById("notifDot").style.display = "block";
       await broadcastOnlineStateToChannel();
-      await broadcastAnnouncementToAllUsersBotStart(`📢 <b>ማስታወቂያ ከጌታቸው ፍቃዱ ዕጣ</b>\n\n${text}`);
-      showToast("🔔 ማስታወቂያው ለሁሉም ተጠቃሚ ተልኳል!");
+      showToast("🔔 ማስታወቂያው ከፎቶ ጋር ለሁሉም ተጠቃሚ ተልኳል!");
     }
 
     async function publishWinner() {
@@ -3449,7 +3487,6 @@
       setTimeout(() => { t.style.display = "none"; }, 2600);
     }
 
-    // Boot
     renderHome();
     renderProfile();
     checkFirstEntrySignUp();
@@ -3457,7 +3494,6 @@
       pullOnlineStateFromChannel();
     });
 
-    // በየ 5 ሰከንዱ ሁሉንም ተጠቃሚዎች ከአድሚኑ ማስተካከያ ጋር ያመሳስላል
     setInterval(() => {
       if (!isAdminSessionUnlocked) {
         pullOnlineStateFromChannel();
