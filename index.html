@@ -1390,8 +1390,6 @@
     const ADMIN_ENTRY_PASS = "1962";
     const ADMIN_DELETE_PASS = "4616";
     const DEFAULT_BOT_TOKEN = "9231402820:AAFR6pj_5eONqZEpMNQkBVd4RnQI7xiiB6k";
-    const DEFAULT_CHANNEL_RAW = "https://t.me/getachewufikadujirata1";
-    const DEFAULT_CHANNEL_USERNAME = "@getachewufikadujirata1";
 
     let pendingDeleteAction = null;
     let pendingDecisionConfirm = null;
@@ -1502,8 +1500,6 @@
       profile: safeRead("gf_profile_" + SYSTEM_ID, { name: "", phone: "", lang: "", tgChatId: "", tgFullName: "", tgUsername: "" }),
       telegram: {
         token: DEFAULT_BOT_TOKEN,
-        channelRaw: DEFAULT_CHANNEL_RAW,
-        resolvedChatId: DEFAULT_CHANNEL_USERNAME,
         adminDirectChatId: safeRead("gf_admin_cid_" + SYSTEM_ID, "")
       }
     };
@@ -1517,17 +1513,6 @@
       if (digits.startsWith("251") && digits.length === 12) return "0" + digits.slice(3);
       if (digits.length === 9 && (digits.startsWith("9") || digits.startsWith("7"))) return "0" + digits;
       return digits;
-    }
-
-    function normalizeChannelIdentifier(raw) {
-      let val = (raw || DEFAULT_CHANNEL_RAW).trim();
-      if (val.includes("t.me/")) {
-        val = val.split("t.me/")[1].split("?")[0].replace(/\//g, "").trim();
-      }
-      if (!val.startsWith("@") && !val.startsWith("-100") && !/^-?\d+$/.test(val)) {
-        val = "@" + val;
-      }
-      return val;
     }
 
     function registerBotChatId(cid, info = {}) {
@@ -1704,7 +1689,6 @@
       }
     }
 
-    // አዲስ መኪና ሲለጠፍ ፎቶውና ጽሑፉ አብረው ወደ ተጠቃሚዎች ቴሌግራም ቦት (Start ያሉበት) ይላካሉ
     async function broadcastPhotoAnnouncementToAllUsers(photoUrlOrData, captionHtml) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
@@ -1762,7 +1746,7 @@
       }
     }
 
-    // የሁሉም ሰው አፕ አንድ አይነት መኪናዎችን እንዲያሳይ (0946161962)
+    // የመኪና ማስተካከያው ለሁሉም አካውንቶች በፍጥነት እንዲደርስ
     async function broadcastOnlineStateToChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       const syncTarget = db.telegram.adminDirectChatId || tgUserChatId;
@@ -1783,7 +1767,7 @@
             title: r.title,
             model: r.model,
             desc: r.desc,
-            image: r.image && r.image.startsWith("http") ? r.image : "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=800&q=80",
+            image: r.image,
             price: r.price,
             totalTickets: r.totalTickets,
             manualSoldOffset: r.manualSoldOffset,
@@ -1794,25 +1778,7 @@
           announcements: db.announcements || [],
           usersRegistry: db.usersRegistry || [],
           knownBotChatIds: db.knownBotChatIds || [],
-          botDirectory: db.botDirectory || {},
-          ordersMeta: db.orders.slice(0, 150).map(o => ({
-            id: o.id,
-            raffleId: o.raffleId,
-            raffleTitle: o.raffleTitle,
-            name: o.name,
-            phone: o.phone,
-            senderPhone: o.senderPhone,
-            tgChatId: o.tgChatId || "",
-            tgFullName: o.tgFullName || "",
-            tgUsername: o.tgUsername || "",
-            receiptFileId: o.receiptFileId || "",
-            receiptUrl: (o.receipt && o.receipt.startsWith("http")) ? o.receipt : (o.receiptUrl || ""),
-            numbers: o.numbers,
-            amount: o.amount,
-            status: o.status,
-            locked: Boolean(o.locked),
-            createdAt: o.createdAt
-          }))
+          botDirectory: db.botDirectory || {}
         };
         const blob = new Blob([JSON.stringify(lightState)], { type: "application/json" });
         const fd = new FormData();
@@ -1835,6 +1801,7 @@
       return "";
     }
 
+    // ሌሎች ተጠቃሚዎች አፑን ሲከፍቱ ወዲያውኑ አዲሱን መኪና እንዲያዩ
     async function pullOnlineStateFromChannel() {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
@@ -1862,36 +1829,8 @@
                 if (Array.isArray(remote.banks)) db.banks = remote.banks;
                 if (Array.isArray(remote.winners)) db.winners = remote.winners;
                 if (Array.isArray(remote.announcements)) db.announcements = remote.announcements;
-                if (Array.isArray(remote.knownBotChatIds)) remote.knownBotChatIds.forEach(id => registerBotChatId(id));
-                if (remote.botDirectory && typeof remote.botDirectory === "object") {
-                  db.botDirectory = { ...remote.botDirectory, ...db.botDirectory };
-                }
-                if (Array.isArray(remote.usersRegistry)) {
-                  remote.usersRegistry.forEach(ru => {
-                    const ex = db.usersRegistry.find(lu => lu.phone === ru.phone);
-                    if (!ex) db.usersRegistry.push(ru);
-                  });
-                }
                 if (remote.telegram && remote.telegram.adminDirectChatId) {
                   db.telegram.adminDirectChatId = remote.telegram.adminDirectChatId;
-                }
-                if (Array.isArray(remote.ordersMeta)) {
-                  for (const rm of remote.ordersMeta) {
-                    let resolvedReceipt = rm.receiptUrl || "";
-                    if (!resolvedReceipt && rm.receiptFileId) {
-                      resolvedReceipt = await resolveTelegramFileUrl(token, rm.receiptFileId);
-                    }
-                    const localOrd = db.orders.find(lo => lo.id === rm.id);
-                    if (!localOrd) {
-                      db.orders.push({ ...rm, receipt: resolvedReceipt || "" });
-                    } else {
-                      if (!localOrd.receipt && resolvedReceipt) localOrd.receipt = resolvedReceipt;
-                      if (rm.locked || rm.status !== "pending") {
-                        localOrd.status = rm.status;
-                        localOrd.locked = rm.locked;
-                      }
-                    }
-                  }
                 }
                 saveDB();
                 renderHome();
@@ -2035,26 +1974,25 @@
       return { ok: false, fileId: "", url: "" };
     }
 
-    // ስክሪን ሹቶች ወደ ቴሌግራም ቻናል ሳይሆን ቀጥታ ወደ አድሚን ቦቱ (Admin Panel) ብቻ ይገባሉ
+    // ስክሪን ሹት ሲላክ አጭርና ግልጽ ጽሑፍ ብቻ እንዲልክ + ወደ አድሚን ፓነል እንዲገባ
     async function forwardReceiptToAdminOnly(order, dataUrl, fileObj) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return false;
 
-      const adminChatTarget = db.telegram.adminDirectChatId || tgUserChatId;
-      if (!adminChatTarget) return false;
+      const targetChatId = db.telegram.adminDirectChatId || tgUserChatId;
+      if (!targetChatId) return false;
 
       const numsStr = order.numbers.map(n => "#" + String(n).padStart(3, "0")).join(", ");
       const blob = dataUrl ? dataURLToBlob(dataUrl) : fileObj;
 
-      const shortPhotoCap =
-        `🧾 የክፍያ ስክሪንሹት #${order.id}\n` +
-        `🚗 ${order.raffleTitle}\n` +
-        `👤 ${order.name} (${order.phone})\n` +
-        `📲 የላከበት: ${order.senderPhone}\n` +
-        `💰 ${order.amount.toLocaleString()} Birr | 🎟️ ${numsStr}\n` +
+      // አጭር እና ግልጽ ማብራሪያ ብቻ (ብር፣ ቁጥሮች፣ ቀንና ሰዓት)
+      const shortCaption =
+        `💰 ብር: ${order.amount.toLocaleString()} Birr\n` +
+        `🎟️ ቁጥሮች: ${numsStr}\n` +
+        `🕒 ሰዓት: ${order.createdAt}\n` +
         `#GF_RECEIPT_PHOTO:${order.id}`;
 
-      const uploadRes = await uploadReceiptPhotoAndGetFileInfo(token, adminChatTarget, blob, shortPhotoCap, order.id);
+      const uploadRes = await uploadReceiptPhotoAndGetFileInfo(token, targetChatId, blob, shortCaption, order.id);
 
       if (uploadRes.ok) {
         order.receiptFileId = uploadRes.fileId;
@@ -2072,9 +2010,7 @@
         name: order.name,
         phone: order.phone,
         senderPhone: order.senderPhone,
-        tgChatId: order.tgChatId || "",
-        tgFullName: order.tgFullName || "",
-        tgUsername: order.tgUsername || "",
+        tgChatId: order.tgChatId || tgUserChatId || "",
         receiptFileId: order.receiptFileId || "",
         receiptUrl: order.receiptUrl || "",
         numbers: order.numbers,
@@ -2082,15 +2018,7 @@
         createdAt: order.createdAt
       });
 
-      const fullDataMessage =
-        `🧾 የስክሪንሹት ዝርዝር #${order.id}\n` +
-        `🚗 ዕጣ: ${order.raffleTitle}\n` +
-        `👤 ስም: ${order.name} (${order.phone})\n` +
-        `🎟️ ቁጥሮች: ${numsStr} | 💰 ${order.amount.toLocaleString()} Birr\n` +
-        `#GF_ORDER_DATA:${syncPayload}`;
-
-      await sendPlainTextToTelegram(token, adminChatTarget, fullDataMessage);
-      await broadcastOnlineStateToChannel();
+      await sendPlainTextToTelegram(token, targetChatId, `#GF_ORDER_DATA:${syncPayload}`);
       return uploadRes.ok;
     }
 
@@ -2389,7 +2317,7 @@
     let lastTapTime = 0;
     document.getElementById("secretAdminTrigger").addEventListener("click", () => {
       if (!db.profile || db.profile.phone !== ADMIN_PHONE) {
-        return; // ከ 0946161962 ውጭ ለሆነ ሰው ጭራሹን አይሰራም
+        return;
       }
       const now = Date.now();
       if (tapCount === 0 || (now - lastTapTime) > 700) {
@@ -3529,11 +3457,12 @@
       pullOnlineStateFromChannel();
     });
 
+    // በየ 5 ሰከንዱ ሁሉንም ተጠቃሚዎች ከአድሚኑ ማስተካከያ ጋር ያመሳስላል
     setInterval(() => {
       if (!isAdminSessionUnlocked) {
         pullOnlineStateFromChannel();
       }
-    }, 12000);
+    }, 5000);
   </script>
 </body>
 </html>
