@@ -1397,12 +1397,13 @@
 
   <script>
     // =========================================================================
-    // SUPABASE CONFIGURATION (የእርስዎ አዲስ Supabase URL እና Publishable Key)
+    // SUPABASE CONFIGURATION & SYNC (በሌላ ስልክ ሲከፈት መረጃው እንዲታይ)
     // =========================================================================
     const SUPABASE_URL = "https://jpvlkhwchwmxmuxjudwr.supabase.co/rest/v1/";
     const SUPABASE_KEY = "Sb_publishable_vIMw4NXnunzVn3bS2wNwcg_yNo8jaj7";
-
     const SYSTEM_ID = "0946161962";
+    const STATE_ROW_ID = "gf_main_" + SYSTEM_ID;
+
     const ADMIN_PHONE = "0946161962";
     const ADMIN_ENTRY_PASS = "1962";
     const ADMIN_DELETE_PASS = "4616";
@@ -1550,7 +1551,76 @@
       };
     }
 
-    function saveDB() {
+    async function saveToSupabase() {
+      try {
+        const payload = {
+          id: STATE_ROW_ID,
+          data: {
+            raffles: db.raffles,
+            orders: db.orders.map(o => ({
+              ...o,
+              receipt: (o.receipt && o.receipt.startsWith("data:")) ? "" : (o.receipt || o.receiptUrl || "")
+            })),
+            banks: db.banks,
+            winners: db.winners,
+            announcements: db.announcements,
+            usersRegistry: db.usersRegistry,
+            knownBotChatIds: db.knownBotChatIds,
+            botDirectory: db.botDirectory
+          },
+          updated_at: new Date().toISOString()
+        };
+
+        await fetch(`${SUPABASE_URL}app_state?on_conflict=id`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates"
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.log("Supabase save error:", e);
+      }
+    }
+
+    async function loadFromSupabase() {
+      try {
+        const resp = await fetch(`${SUPABASE_URL}app_state?id=eq.${encodeURIComponent(STATE_ROW_ID)}&select=data`, {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        const rows = await resp.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          const remote = rows[0].data;
+          if (Array.isArray(remote.raffles) && remote.raffles.length > 0) db.raffles = remote.raffles;
+          if (Array.isArray(remote.orders)) db.orders = remote.orders;
+          if (Array.isArray(remote.banks) && remote.banks.length > 0) db.banks = remote.banks;
+          if (Array.isArray(remote.winners)) db.winners = remote.winners;
+          if (Array.isArray(remote.announcements)) db.announcements = remote.announcements;
+          if (Array.isArray(remote.usersRegistry)) db.usersRegistry = remote.usersRegistry;
+          if (Array.isArray(remote.knownBotChatIds)) db.knownBotChatIds = remote.knownBotChatIds;
+          if (remote.botDirectory) db.botDirectory = remote.botDirectory;
+
+          saveDB(true);
+          renderHome();
+          if (isAdminSessionUnlocked) {
+            renderAdminOrders();
+            renderAdminRaffles();
+            renderAdminWinners();
+            renderAdminBanks();
+          }
+        }
+      } catch (e) {
+        console.log("Supabase load error:", e);
+      }
+    }
+
+    function saveDB(skipRemote = false) {
       try {
         localStorage.setItem("gf_raffles_" + SYSTEM_ID, JSON.stringify(db.raffles));
         localStorage.setItem("gf_orders_" + SYSTEM_ID, JSON.stringify(db.orders));
@@ -1565,6 +1635,9 @@
           localStorage.setItem("gf_admin_cid_" + SYSTEM_ID, JSON.stringify(db.telegram.adminDirectChatId));
         }
       } catch (e) {}
+      if (!skipRemote) {
+        saveToSupabase();
+      }
     }
 
     async function uploadCarImageToTelegram(dataUrl) {
@@ -1632,7 +1705,7 @@
           }
         }
       } catch (e) {}
-      saveDB();
+      saveDB(true);
     }
 
     async function findUserPrivateBotChatId(order) {
@@ -1765,45 +1838,7 @@
     }
 
     async function broadcastOnlineStateToChannel() {
-      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      const syncTarget = db.telegram.adminDirectChatId || tgUserChatId;
-      if (!token || !syncTarget) return;
-
-      try {
-        const lightState = {
-          systemId: SYSTEM_ID,
-          ts: Date.now(),
-          telegram: {
-            token: token,
-            adminDirectChatId: db.telegram.adminDirectChatId || tgUserChatId || ""
-          },
-          raffles: db.raffles.map(r => ({
-            id: r.id,
-            featured: r.featured,
-            tag: r.tag,
-            title: r.title,
-            model: r.model,
-            desc: r.desc,
-            image: r.image,
-            price: r.price,
-            totalTickets: r.totalTickets,
-            manualSoldOffset: r.manualSoldOffset,
-            endTime: r.endTime
-          })),
-          banks: db.banks,
-          winners: db.winners,
-          announcements: db.announcements || [],
-          usersRegistry: db.usersRegistry || [],
-          knownBotChatIds: db.knownBotChatIds || [],
-          botDirectory: db.botDirectory || {}
-        };
-        const blob = new Blob([JSON.stringify(lightState)], { type: "application/json" });
-        const fd = new FormData();
-        fd.append("chat_id", syncTarget);
-        fd.append("document", blob, `gf_state_${SYSTEM_ID}.json`);
-        fd.append("caption", `#GF_STATE_SYNC_${SYSTEM_ID}`);
-        await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", body: fd });
-      } catch (e) {}
+      await saveToSupabase();
     }
 
     async function resolveTelegramFileUrl(token, fileId) {
@@ -1819,50 +1854,15 @@
     }
 
     async function pullOnlineStateFromChannel() {
-      const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
-      if (!token) return;
-
-      try {
-        const allowed = encodeURIComponent(JSON.stringify(["message", "channel_post"]));
-        const resp = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=100&allowed_updates=${allowed}`);
-        const json = await resp.json();
-        if (json && json.ok && Array.isArray(json.result)) {
-          let latestStateMsg = null;
-          for (const upd of json.result) {
-            const msg = upd.message || upd.channel_post;
-            if (!msg) continue;
-            if (msg.document && msg.caption && msg.caption.includes(`#GF_STATE_SYNC_${SYSTEM_ID}`)) {
-              latestStateMsg = msg;
-            }
-          }
-          if (latestStateMsg && latestStateMsg.document) {
-            const fileUrl = await resolveTelegramFileUrl(token, latestStateMsg.document.file_id);
-            if (fileUrl) {
-              const rawResp = await fetch(fileUrl);
-              const remote = await rawResp.json();
-              if (remote && Array.isArray(remote.raffles) && remote.raffles.length > 0) {
-                db.raffles = remote.raffles;
-                if (Array.isArray(remote.banks)) db.banks = remote.banks;
-                if (Array.isArray(remote.winners)) db.winners = remote.winners;
-                if (Array.isArray(remote.announcements)) db.announcements = remote.announcements;
-                if (remote.telegram && remote.telegram.adminDirectChatId) {
-                  db.telegram.adminDirectChatId = remote.telegram.adminDirectChatId;
-                }
-                saveDB();
-                renderHome();
-              }
-            }
-          }
-        }
-      } catch (e) {}
+      await loadFromSupabase();
     }
 
     async function syncAllUsersOrdersToAdmin(silent = false) {
+      if (!silent) showToast("🔄 የሁሉም ተጠቃሚዎች መረጃ በመምጣት ላይ...");
+      await loadFromSupabase();
+
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return;
-      if (!silent) showToast("🔄 የሁሉም ተጠቃሚዎች ስክሪንሾቶች በመምጣት ላይ...");
-
-      await pullOnlineStateFromChannel();
 
       try {
         const allowed = encodeURIComponent(JSON.stringify(["message", "channel_post"]));
@@ -1990,7 +1990,6 @@
       return { ok: false, fileId: "", url: "" };
     }
 
-    // የሌሎች ተጠቃሚዎች ስክሪን ሹት ሁልጊዜ ወደ አድሚን ፓነል (Sync) እንዲገባ
     async function forwardReceiptToAdminOnly(order, dataUrl, fileObj) {
       const token = (db.telegram && db.telegram.token) ? db.telegram.token.trim() : DEFAULT_BOT_TOKEN;
       if (!token) return false;
@@ -2148,7 +2147,7 @@
           db.profile.tgChatId = tgUserChatId;
           if (tgUserFullName) db.profile.tgFullName = tgUserFullName;
           if (tgUserUsername) db.profile.tgUsername = tgUserUsername;
-          saveDB();
+          saveDB(true);
         }
       }
       if (db.profile && db.profile.lang) {
@@ -2305,7 +2304,7 @@
 
     function logoutUser() {
       db.profile = { name: "", phone: "", lang: currentLang, tgChatId: tgUserChatId || "", tgFullName: tgUserFullName || "", tgUsername: tgUserUsername || "" };
-      saveDB();
+      saveDB(true);
       updateHeaderSignUpBadge();
       document.getElementById("loginIdentifierInput").value = "";
       document.getElementById("gateNameInput").value = "";
@@ -2615,7 +2614,7 @@
       currentLang = lang;
       if (db.profile) {
         db.profile.lang = lang;
-        saveDB();
+        saveDB(true);
       }
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
@@ -3024,7 +3023,7 @@
       if (btn) btn.classList.add("active");
 
       if (tab === "tickets") {
-        pullOnlineStateFromChannel().then(() => {
+        loadFromSupabase().then(() => {
           if (db.profile.phone) document.getElementById("ticketSearchPhone").value = db.profile.phone;
           searchUserTickets();
         });
@@ -3079,7 +3078,7 @@
     }
 
     async function openNotifications() {
-      await pullOnlineStateFromChannel();
+      await loadFromSupabase();
       document.getElementById("notifDot").style.display = "none";
       const annHtml = (db.announcements || []).map(a => `
         <div class="ticket-item" style="border-color:var(--green); background:rgba(16,185,129,0.08);">
@@ -3497,13 +3496,11 @@
     renderProfile();
     checkFirstEntrySignUp();
     resolveTelegramIdsSilently().then(() => {
-      pullOnlineStateFromChannel();
+      loadFromSupabase();
     });
 
     setInterval(() => {
-      if (!isAdminSessionUnlocked) {
-        pullOnlineStateFromChannel();
-      }
+      loadFromSupabase();
     }, 5000);
   </script>
 </body>
