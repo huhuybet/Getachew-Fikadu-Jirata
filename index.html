@@ -988,8 +988,8 @@
                     <input type="text" id="senderAcc" class="form-input" placeholder="09XXXXXXXX / 1000...">
                 </div>
                 <div class="form-group">
-                    <label data-i18n="upload_ss">የክፍያ ማረጋገጫ ስክሪንሹት</label>
-                    <input type="file" id="ssInput" accept="image/*" class="form-input" onchange="previewScreenshot(this)">
+                    <label data-i18n="upload_ss">የክፍያ ማረጋገጫ ስክሪንሹት (ግዴታ ነው)</label>
+                    <input type="file" id="ssInput" accept="image/*" class="form-input" onchange="previewScreenshot(this)" required>
                     <img id="ssPreview" class="ss-preview" style="display:none;" alt="Screenshot preview">
                 </div>
                 <div style="display:flex; gap:10px;">
@@ -1011,17 +1011,17 @@
         </div>
     </div>
 
-    <!-- ADMIN MODAL -->
+    <!-- PRIVATE MANAGEMENT MODAL (Strictly 0946161962 Only) -->
     <div class="modal-overlay" id="adminModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>🔐 Admin Panel</h3>
+                <h3>🔐</h3>
                 <button class="close-btn" onclick="closeModal('adminModal')">×</button>
             </div>
 
             <div id="adminLoginView">
                 <div class="form-group">
-                    <label>የአድሚን የይለፍ ቃል</label>
+                    <label>የይለፍ ቃል</label>
                     <input type="password" id="adminPassInput" class="form-input" placeholder="••••" autocomplete="off">
                 </div>
                 <button type="button" class="btn btn-full" onclick="verifyAdmin()">ግባ</button>
@@ -1127,7 +1127,7 @@
         }
 
         // ============================================================
-        // Supabase Cloud Sync (ሁሉንም ተጠቃሚዎች ያገናኛል)
+        // Supabase Cloud Sync (ሁሉንም ተጠቃሚዎች በቅጽበት ያገናኛል)
         // ============================================================
         async function loadRemoteState() {
             try {
@@ -1141,12 +1141,17 @@
                 const rows = await res.json();
                 if (rows && rows.length > 0 && rows[0].data) {
                     const remote = rows[0].data;
-                    if (remote.cars) state.cars = remote.cars;
-                    if (remote.orders) state.orders = remote.orders;
-                    if (remote.accounts) state.accounts = remote.accounts;
+                    if (Array.isArray(remote.cars)) state.cars = remote.cars;
+                    if (Array.isArray(remote.orders)) state.orders = remote.orders;
+                    if (Array.isArray(remote.accounts)) state.accounts = remote.accounts;
                     localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
                     renderCars(currentCat);
                     if (document.getElementById('view-tickets').classList.contains('active')) renderMyTickets();
+                    if (document.getElementById('adminDashboard').style.display === 'block') {
+                        renderAdminCars();
+                        renderAdminOrders();
+                        renderAdminBanks();
+                    }
                 }
             } catch (e) {
                 console.warn('Supabase load error:', e);
@@ -1190,19 +1195,11 @@
                 `💳 የላከበት: ${order.sender}\n` +
                 `📅 ቀን: ${order.date}`;
             try {
-                if (order.screenshot) {
-                    const formData = new FormData();
-                    formData.append('chat_id', CHANNEL_ID);
-                    formData.append('caption', caption);
-                    formData.append('photo', base64ToBlob(order.screenshot), 'receipt.jpg');
-                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: formData });
-                } else {
-                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ chat_id: CHANNEL_ID, text: caption })
-                    });
-                }
+                const formData = new FormData();
+                formData.append('chat_id', CHANNEL_ID);
+                formData.append('caption', caption);
+                formData.append('photo', base64ToBlob(order.screenshot), 'receipt.jpg');
+                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: formData });
             } catch (err) { console.error(err); }
         }
 
@@ -1229,6 +1226,21 @@
                     });
                 }
             } catch (err) { console.error(err); }
+        }
+
+        // Send Accept / Reject notification directly to User's Telegram chat
+        async function notifyUserTelegram(order, status) {
+            if (!order.tgUserId) return;
+            const msg = status === 'approved'
+                ? `✅ እንኳን ደስ አለዎት!\n\nየቲኬት ጥያቄዎ ጸድቋል!\n🚗 መኪና: ${order.carName}\n🔢 የተያዙ ቁጥሮች: #${order.nums.join(', #')}\n💰 ዋጋ: ${order.total.toLocaleString()} ብር\n\nመልካም እድል!`
+                : `❌ ጥያቄዎ ውድቅ ሆኗል!\n\n🚗 መኪና: ${order.carName}\n🔢 ቁጥሮች: #${order.nums.join(', #')}\nእባክዎ የክፍያ ስክሪንሹቱን እና ገንዘብ የላኩበትን አካውንት በትክክል አረጋግጠው በድጋሚ ይሞክሩ።`;
+            try {
+                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: order.tgUserId, text: msg })
+                });
+            } catch (err) { console.error('User notify error:', err); }
         }
 
         const defaultCars = [
@@ -1282,9 +1294,9 @@
         }
         if (!state.accounts) state.accounts = defaultAccounts;
 
-        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && !state.user.name) {
-            const u = tg.initDataUnsafe.user;
-            state.user.name = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        const currentTgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+        if (currentTgUser && !state.user.name) {
+            state.user.name = [currentTgUser.first_name, currentTgUser.last_name].filter(Boolean).join(' ');
         }
 
         function saveState(syncCloud = true) {
@@ -1343,7 +1355,7 @@
                 leg_free: 'ያልተያዘ', leg_sel: 'የተመረጠ', leg_taken: 'የተያዘ',
                 finish_continue: 'ጨርስና ቀጥል', back: 'ተመለስ', continue: 'ቀጥል',
                 pay_info: 'የክፍያ አካውንቶች', sender_acc: 'ገንዘብ የላኩበት ሂሳብ/ስልክ',
-                upload_ss: 'የክፍያ ማረጋገጫ ስክሪንሹት', send_req: 'ጥያቄ ላክ', buy_btn: 'ቲኬት ይግዙ'
+                upload_ss: 'የክፍያ ማረጋገጫ ስክሪንሹት (ግዴታ ነው)', send_req: 'ጥያቄ ላክ', buy_btn: 'ቲኬት ይግዙ'
             },
             om: {
                 cat_all: 'Hunda', cat_popular: 'Jaalatamaa', cat_new: 'Haaraa',
@@ -1353,7 +1365,7 @@
                 leg_free: 'Hin qabamne', leg_sel: 'Filatame', leg_taken: 'Qabameera',
                 finish_continue: 'Xumuriitii Itti Fufi', back: 'Deebi\'i', continue: 'Itti Fufi',
                 pay_info: 'Herrega Kaffaltii', sender_acc: 'Herrega irraa ergame',
-                upload_ss: 'Iskiriinshuutii Kaffaltii', send_req: 'Gaaffii Ergi', buy_btn: 'Tikkeettii Biti'
+                upload_ss: 'Iskiriinshuutii Kaffaltii (Dirqama)', send_req: 'Gaaffii Ergi', buy_btn: 'Tikkeettii Biti'
             },
             en: {
                 cat_all: 'All', cat_popular: 'Popular', cat_new: 'New',
@@ -1363,7 +1375,7 @@
                 leg_free: 'Available', leg_sel: 'Selected', leg_taken: 'Taken',
                 finish_continue: 'Finish & Continue', back: 'Back', continue: 'Continue',
                 pay_info: 'Payment Accounts', sender_acc: 'Sender Account/Phone',
-                upload_ss: 'Payment Screenshot', send_req: 'Submit Request', buy_btn: 'Buy Ticket'
+                upload_ss: 'Payment Screenshot (Required)', send_req: 'Submit Request', buy_btn: 'Buy Ticket'
             }
         };
 
@@ -1603,7 +1615,16 @@
 
         async function submitOrder() {
             const sender = document.getElementById('senderAcc').value.trim();
-            if (!sender) { showToast('እባክዎ ገንዘብ የላኩበትን ሂሳብ ወይም ስልክ ያስገቡ!', 'red'); return; }
+            if (!sender) {
+                showToast('እባክዎ ገንዘብ የላኩበትን ሂሳብ ወይም ስልክ ያስገቡ!', 'red');
+                return;
+            }
+            // ስክሪንሹት ግዴታ ነው
+            if (!currentScreenshotBase64) {
+                showToast('እባክዎ መጀመሪያ የክፍያ ስክሪንሹት ፎቶ ይምረጡ!', 'red');
+                return;
+            }
+
             const btn = document.getElementById('submitOrderBtn');
             btn.disabled = true;
             btn.textContent = 'እየተላከ ነው...';
@@ -1619,7 +1640,8 @@
                 sender: sender,
                 screenshot: currentScreenshotBase64,
                 status: 'pending',
-                date: new Date().toLocaleDateString()
+                date: new Date().toLocaleDateString(),
+                tgUserId: currentTgUser ? currentTgUser.id : null
             };
 
             state.orders.unshift(order);
@@ -1686,9 +1708,13 @@
         function openNotifications() { document.getElementById('notifModal').classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
+        // ============================================================
+        // Strictly Private Admin Trigger (0946161962 ONLY)
+        // ============================================================
         let adminClicks = 0;
         let clickTimer = null;
         document.getElementById('adminTrigger').addEventListener('click', () => {
+            if (state.user.phone !== SYSTEM_ID) return; // ሌላ ስልክ ከሆነ ምንም አያሳይም!
             adminClicks++;
             clearTimeout(clickTimer);
             clickTimer = setTimeout(() => adminClicks = 0, 2200);
@@ -1702,6 +1728,7 @@
         });
 
         function verifyAdmin() {
+            if (state.user.phone !== SYSTEM_ID) return;
             const p = document.getElementById('adminPassInput').value;
             if (p === '1962' || p === '4616') {
                 document.getElementById('adminLoginView').style.display = 'none';
@@ -1820,12 +1847,13 @@
             document.getElementById('aCarSaveBtn').textContent = 'ማስተካከያውን አስቀምጥ';
         }
 
-        function deleteAdminCar(id) {
+        async function deleteAdminCar(id) {
             state.cars = state.cars.filter(c => c.id !== id);
-            saveState(true);
+            await saveRemoteState();
+            localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
             renderCars(currentCat);
             renderAdminCars();
-            showToast('መኪናው ተሰርዟል!', 'red');
+            showToast('መኪናው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
         function adminAddBank() {
@@ -1855,9 +1883,10 @@
             `).join('');
         }
 
-        function deleteAdminBank(id) {
+        async function deleteAdminBank(id) {
             state.accounts = state.accounts.filter(a => a.id !== id);
-            saveState(true);
+            await saveRemoteState();
+            localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
             renderAdminBanks();
             showToast('አካውንቱ ተሰርዟል!', 'red');
         }
@@ -1887,7 +1916,7 @@
             }).join('');
         }
 
-        function updateOrderStatus(orderId, status) {
+        async function updateOrderStatus(orderId, status) {
             const order = state.orders.find(o => o.id === orderId);
             if (!order) return;
             order.status = status;
@@ -1897,17 +1926,19 @@
                 if (status === 'approved') car.taken.push(...order.nums);
             }
             saveState(true);
+            await notifyUserTelegram(order, status);
             renderAdminOrders();
             renderCars(currentCat);
-            if (status === 'approved') showToast('✅ ጥያቄው ጸድቋል!', 'green');
-            else showToast('❌ ጥያቄው ውድቅ ሆኗል!', 'red');
+            if (status === 'approved') showToast('✅ ጥያቄው ጸድቋል እና ለተጠቃሚው ተልኳል!', 'green');
+            else showToast('❌ ጥያቄው ውድቅ ሆኗል እና ለተጠቃሚው ተልኳል!', 'red');
         }
 
-        function deleteAdminOrder(orderId) {
+        async function deleteAdminOrder(orderId) {
             state.orders = state.orders.filter(o => o.id !== orderId);
-            saveState(true);
+            await saveRemoteState();
+            localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
             renderAdminOrders();
-            showToast('ጥያቄው ተሰርዟል!', 'red');
+            showToast('ጥያቄው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
         let pendingDeleteFn = null;
@@ -1927,9 +1958,10 @@
             }
         }
 
-        // Initialize & Sync from Supabase
+        // Initialize & Auto-Sync every 5 seconds so Posts/Deletes/Updates show everywhere
         changeLanguage(currentLang);
         loadRemoteState();
+        setInterval(loadRemoteState, 5000);
     </script>
 </body>
 </html>
