@@ -474,6 +474,7 @@
         }
 
         .btn:active { transform: scale(0.97); opacity: 0.9; }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; }
         .btn-full { width: 100%; padding: 14px; font-size: 15px; }
         .btn-secondary {
             background: var(--bg-card-2);
@@ -1141,7 +1142,6 @@
         if (tg) tg.expand();
 
         let isSyncing = false;
-        let lastLocalUpdate = 0;
 
         function autoCalcParticipants() {
             const total = Math.max(0, Number(document.getElementById('aCarTotalTickets').value) || 0);
@@ -1218,11 +1218,6 @@
                 const rows = await res.json();
                 if (rows && rows.length > 0 && rows[0].data) {
                     const remote = rows[0].data;
-                    const remoteTs = Number(remote.updatedAt) || 0;
-                    // Ignore stale remote snapshot if a newer local change just happened
-                    if (lastLocalUpdate > 0 && remoteTs < lastLocalUpdate) return;
-                    lastLocalUpdate = remoteTs;
-
                     state.cars = Array.isArray(remote.cars) ? remote.cars : [];
                     state.orders = Array.isArray(remote.orders) ? remote.orders : [];
                     state.accounts = Array.isArray(remote.accounts) ? remote.accounts : defaultAccounts;
@@ -1246,8 +1241,6 @@
 
         async function saveRemoteState() {
             isSyncing = true;
-            const now = Date.now();
-            lastLocalUpdate = now;
             const payload = {
                 id: STATE_ROW_ID,
                 data: {
@@ -1256,7 +1249,7 @@
                     accounts: state.accounts,
                     notifications: state.notifications,
                     tgUsers: state.tgUsers || [],
-                    updatedAt: now
+                    updatedAt: Date.now()
                 }
             };
             try {
@@ -1297,6 +1290,7 @@
             } catch (err) { console.error(err); }
         }
 
+        // Parallel fast broadcast to Channel & every user's Telegram Start Chat
         async function sendCarToChannelAndUsers(car) {
             const caption =
                 `🚗 አዲስ መኪና ተለቋል!\n\n` +
@@ -1308,8 +1302,8 @@
                 `🎁 4 ትኬት የቆረጠ 1 ትኬት ነፃ ያገኛል!\n` +
                 `አሁኑኑ ገብተው ቲኬትዎን ይቁረጡ!`;
 
-            const targets = new Set([CHANNEL_ID, ...(state.tgUsers || [])]);
-            for (const chatId of targets) {
+            const targets = Array.from(new Set([CHANNEL_ID, ...(state.tgUsers || [])]));
+            await Promise.allSettled(targets.map(async (chatId) => {
                 try {
                     if (car.img && car.img.startsWith('data:')) {
                         const formData = new FormData();
@@ -1325,7 +1319,7 @@
                         });
                     }
                 } catch (err) { console.error('Car broadcast error:', err); }
-            }
+            }));
         }
 
         async function broadcastNotifToTelegram(notif) {
@@ -1334,8 +1328,8 @@
                 (notif.carName ? `🚗 መኪና: ${notif.carName}\n` : '') +
                 `\n${notif.body}`;
 
-            const targets = new Set([CHANNEL_ID, ...(state.tgUsers || [])]);
-            for (const chatId of targets) {
+            const targets = Array.from(new Set([CHANNEL_ID, ...(state.tgUsers || [])]));
+            await Promise.allSettled(targets.map(async (chatId) => {
                 try {
                     if (notif.img && notif.img.startsWith('data:')) {
                         const formData = new FormData();
@@ -1351,7 +1345,7 @@
                         });
                     }
                 } catch (err) { console.error('Broadcast error:', err); }
-            }
+            }));
         }
 
         async function notifyUserTelegram(order, status) {
@@ -2070,9 +2064,24 @@
             showToast('ማስታወቂያው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
+        // 7-second "ፖስት በማድረግ ላይ..." countdown while syncing to Supabase & Telegram simultaneously
         async function adminPostCar() {
             const name = document.getElementById('aCarName').value.trim();
             if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
+
+            const btn = document.getElementById('aCarSaveBtn');
+            btn.disabled = true;
+            let secsLeft = 7;
+            btn.textContent = `ፖስት በማድረግ ላይ... (${secsLeft}s)`;
+            const cdInterval = setInterval(() => {
+                secsLeft--;
+                if (secsLeft > 0) {
+                    btn.textContent = `ፖስት በማድረግ ላይ... (${secsLeft}s)`;
+                } else {
+                    btn.textContent = `ፖስት በማድረግ ላይ...`;
+                }
+            }, 1000);
+
             const imgSrc = adminCarFileBase64 || document.getElementById('aCarImg').value.trim() || 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80';
             const totalTickets = Number(document.getElementById('aCarTotalTickets').value) || 100;
             const pct = Number(document.getElementById('aCarPct').value) || 0;
@@ -2080,7 +2089,8 @@
             const generated = generatePercentTickets(totalTickets, pct);
 
             let carToBroadcast = null;
-            if (editingCarId) {
+            const isEdit = !!editingCarId;
+            if (isEdit) {
                 const c = state.cars.find(x => x.id === editingCarId);
                 if (c) {
                     c.name = name;
@@ -2096,8 +2106,6 @@
                     c.pending = generated.pending;
                 }
                 editingCarId = null;
-                document.getElementById('aCarSaveBtn').textContent = 'መኪና ፖስት አድርግ';
-                showToast(`✅ ተስተካክሏል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             } else {
                 const newCar = {
                     id: 'car_' + Date.now(),
@@ -2116,17 +2124,8 @@
                 };
                 state.cars.unshift(newCar);
                 carToBroadcast = newCar;
-                showToast(`✅ ተፖስቷል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             }
 
-            adminCarFileBase64 = '';
-            document.getElementById('aCarPreview').style.display = 'none';
-            document.getElementById('aCarFile').value = '';
-            document.getElementById('aCarName').value = '';
-            document.getElementById('aCarSub').value = '';
-            document.getElementById('aCarImg').value = '';
-
-            // Force Home tab to 'all' so the newly posted car is immediately visible
             currentCat = 'all';
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
             const firstCatBtn = document.querySelector('.cat-btn');
@@ -2135,10 +2134,32 @@
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderCars('all');
             renderAdminCars();
-            await saveRemoteState();
 
+            // Run Supabase sync, Telegram broadcast, AND the 7-second timer in parallel
+            const tasks = [
+                saveRemoteState(),
+                new Promise(resolve => setTimeout(resolve, 7000))
+            ];
             if (carToBroadcast) {
-                sendCarToChannelAndUsers(carToBroadcast);
+                tasks.push(sendCarToChannelAndUsers(carToBroadcast));
+            }
+            await Promise.allSettled(tasks);
+
+            clearInterval(cdInterval);
+            btn.disabled = false;
+            btn.textContent = 'መኪና ፖስት አድርግ';
+
+            adminCarFileBase64 = '';
+            document.getElementById('aCarPreview').style.display = 'none';
+            document.getElementById('aCarFile').value = '';
+            document.getElementById('aCarName').value = '';
+            document.getElementById('aCarSub').value = '';
+            document.getElementById('aCarImg').value = '';
+
+            if (isEdit) {
+                showToast(`✅ ተስተካክሏል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
+            } else {
+                showToast(`✅ ለሁሉም ሰው ተሰራጭቷል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             }
         }
 
@@ -2289,7 +2310,7 @@
         changeLanguage(currentLang);
         renderNotifications();
         loadRemoteState();
-        setInterval(loadRemoteState, 3000);
+        setInterval(loadRemoteState, 2000);
     </script>
 </body>
 </html>
