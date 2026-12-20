@@ -983,7 +983,6 @@
                     <p style="color:var(--gold-bright); font-weight:800; margin-bottom:8px;" data-i18n="pay_info">የክፍያ አካውንቶች</p>
                     <div id="paymentAccountsContainer"></div>
                 </div>
-                <!-- የተላለፈበት ቁጥር ብቻ (Numbers Only) -->
                 <div class="form-group">
                     <label data-i18n="sender_acc">ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)</label>
                     <input type="tel" id="senderAcc" class="form-input" inputmode="numeric" placeholder="09XXXXXXXX / 1000..."
@@ -1036,7 +1035,6 @@
                     <button class="admin-tab" onclick="switchAdminTab('banks', this)">አካውንቶች</button>
                 </div>
 
-                <!-- አንዱ ከአንዱ በታች (Vertical layout) + የቲኬት ብዛት -->
                 <div id="admin-cars">
                     <div class="form-group"><label>የመኪና ስም</label><input type="text" id="aCarName" class="form-input" placeholder="LEOPARD 8 2025"></div>
                     <div class="form-group"><label>ሞዴል / ቀለም</label><input type="text" id="aCarSub" class="form-input" placeholder="SILVER COLOR"></div>
@@ -1049,7 +1047,7 @@
                     <div class="form-group"><label>የቲኬት ዋጋ (ብር)</label><input type="number" id="aCarPrice" class="form-input" value="8000"></div>
                     <div class="form-group"><label>የቲኬት ብዛት (ጠቅላላ እጣ)</label><input type="number" id="aCarTotalTickets" class="form-input" value="100"></div>
                     <div class="form-group"><label>ቀሪ ቀናት</label><input type="number" id="aCarDays" class="form-input" value="5"></div>
-                    <div class="form-group"><label>የተሸጠ %</label><input type="number" id="aCarPct" class="form-input" value="15"></div>
+                    <div class="form-group"><label>የተሸጠ %</label><input type="number" id="aCarPct" class="form-input" value="20"></div>
                     <div class="form-group"><label>ተሳታፊዎች</label><input type="number" id="aCarUsers" class="form-input" value="120"></div>
                     <div class="form-group">
                         <label>ምድብ</label>
@@ -1123,6 +1121,41 @@
             const uInt8Array = new Uint8Array(raw.length);
             for (let i = 0; i < raw.length; ++i) uInt8Array[i] = raw.charCodeAt(i);
             return new Blob([uInt8Array], { type: contentType });
+        }
+
+        // Generate scattered (ዝብርቅርቅ) Taken (red) based on % and a few Pending (yellow)
+        function generatePercentTickets(totalTickets, pct, existingTaken = [], existingPending = []) {
+            const total = Math.max(1, Number(totalTickets) || 100);
+            const targetTaken = Math.min(total, Math.max(0, Math.round((total * (Number(pct) || 0)) / 100)));
+
+            const takenSet = new Set(existingTaken.filter(n => n >= 1 && n <= total));
+            const pendingSet = new Set(existingPending.filter(n => n >= 1 && n <= total && !takenSet.has(n)));
+
+            // Available pool shuffled randomly (Fisher-Yates)
+            const pool = [];
+            for (let i = 1; i <= total; i++) {
+                if (!takenSet.has(i) && !pendingSet.has(i)) pool.push(i);
+            }
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            // Fill red (taken) up to target percentage
+            while (takenSet.size < targetTaken && pool.length > 0) {
+                takenSet.add(pool.pop());
+            }
+
+            // Add 1 to 3 scattered yellow (pending) if none exist or very few
+            const targetPending = Math.min(pool.length, Math.max(pendingSet.size, Math.min(3, Math.floor(Math.random() * 3) + 1)));
+            while (pendingSet.size < targetPending && pool.length > 0) {
+                pendingSet.add(pool.pop());
+            }
+
+            return {
+                taken: Array.from(takenSet).sort((a, b) => a - b),
+                pending: Array.from(pendingSet).sort((a, b) => a - b)
+            };
         }
 
         async function loadRemoteState() {
@@ -1225,7 +1258,6 @@
             } catch (err) { console.error(err); }
         }
 
-        // Send Accept / Reject notification directly to User's Telegram Start Chat
         async function notifyUserTelegram(order, status) {
             if (!order.tgUserId) return;
             const msg = status === 'approved'
@@ -1657,10 +1689,13 @@
             showToast('✅ ጥያቄው በተሳካ ሁኔታ ተልኳል!', 'green');
         }
 
+        // «ቲኬቶቼ» ውስጥ ውድቅ (rejected) የሆኑት እንዳይታዩ ተደርጓል
         function renderMyTickets() {
             const phone = document.getElementById('searchPhone').value.trim() || state.user.phone;
             const list = document.getElementById('myTicketsList');
-            const myOrders = phone ? state.orders.filter(o => o.phone.includes(phone)) : state.orders;
+            const myOrders = (phone ? state.orders.filter(o => o.phone.includes(phone)) : state.orders)
+                .filter(o => o.status !== 'rejected');
+
             document.getElementById('statActive').textContent = myOrders.filter(o => o.status === 'approved').length;
             document.getElementById('statPending').textContent = myOrders.filter(o => o.status === 'pending').length;
             document.getElementById('statTotal').textContent = myOrders.length;
@@ -1671,8 +1706,8 @@
             }
 
             list.innerHTML = myOrders.map(o => {
-                const boxClass = o.status === 'approved' ? 'status-box-green' : o.status === 'rejected' ? 'status-box-red' : 'ticket-item';
-                const statusLabel = o.status === 'approved' ? '✅ ጸድቋል' : o.status === 'rejected' ? '❌ ውድቅ ሆኗል' : '⏳ በመጠባበቅ ላይ';
+                const boxClass = o.status === 'approved' ? 'status-box-green' : 'ticket-item';
+                const statusLabel = o.status === 'approved' ? '✅ ጸድቋል' : '⏳ በመጠባበቅ ላይ';
                 return `
                 <div class="${boxClass}">
                     <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
@@ -1767,6 +1802,7 @@
             if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
             const imgSrc = adminCarFileBase64 || document.getElementById('aCarImg').value.trim() || 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80';
             const totalTickets = Number(document.getElementById('aCarTotalTickets').value) || 100;
+            const pct = Number(document.getElementById('aCarPct').value) || 0;
 
             if (editingCarId) {
                 const c = state.cars.find(x => x.id === editingCarId);
@@ -1777,14 +1813,18 @@
                     c.price = Number(document.getElementById('aCarPrice').value) || c.price;
                     c.totalTickets = totalTickets;
                     c.daysLeft = Number(document.getElementById('aCarDays').value) || c.daysLeft;
-                    c.pct = Number(document.getElementById('aCarPct').value) || c.pct;
+                    c.pct = pct;
                     c.participants = Number(document.getElementById('aCarUsers').value) || c.participants;
                     c.cat = document.getElementById('aCarCat').value;
+                    const generated = generatePercentTickets(totalTickets, pct, c.taken, c.pending);
+                    c.taken = generated.taken;
+                    c.pending = generated.pending;
                 }
                 editingCarId = null;
                 document.getElementById('aCarSaveBtn').textContent = 'መኪና ፖስት አድርግ';
                 showToast('✅ መኪናው በተሳካ ሁኔታ ተስተካክሏል!', 'green');
             } else {
+                const generated = generatePercentTickets(totalTickets, pct, [], []);
                 const newCar = {
                     id: 'car_' + Date.now(),
                     name,
@@ -1793,12 +1833,12 @@
                     price: Number(document.getElementById('aCarPrice').value) || 8000,
                     totalTickets: totalTickets,
                     daysLeft: Number(document.getElementById('aCarDays').value) || 5,
-                    pct: Number(document.getElementById('aCarPct').value) || 0,
+                    pct: pct,
                     participants: Number(document.getElementById('aCarUsers').value) || 0,
                     cat: document.getElementById('aCarCat').value,
                     rating: 5,
-                    taken: [],
-                    pending: []
+                    taken: generated.taken,
+                    pending: generated.pending
                 };
                 state.cars.unshift(newCar);
                 await sendCarToChannel(newCar);
