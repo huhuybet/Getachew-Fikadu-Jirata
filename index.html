@@ -1141,6 +1141,7 @@
         if (tg) tg.expand();
 
         let isSyncing = false;
+        let lastLocalUpdate = 0;
 
         function autoCalcParticipants() {
             const total = Math.max(0, Number(document.getElementById('aCarTotalTickets').value) || 0);
@@ -1203,7 +1204,6 @@
             if (changed) saveState(true);
         }
 
-        // Always trusts the latest Supabase remote state so deletes/posts sync to ALL users
         async function loadRemoteState() {
             if (isSyncing) return;
             try {
@@ -1218,6 +1218,11 @@
                 const rows = await res.json();
                 if (rows && rows.length > 0 && rows[0].data) {
                     const remote = rows[0].data;
+                    const remoteTs = Number(remote.updatedAt) || 0;
+                    // Ignore stale remote snapshot if a newer local change just happened
+                    if (lastLocalUpdate > 0 && remoteTs < lastLocalUpdate) return;
+                    lastLocalUpdate = remoteTs;
+
                     state.cars = Array.isArray(remote.cars) ? remote.cars : [];
                     state.orders = Array.isArray(remote.orders) ? remote.orders : [];
                     state.accounts = Array.isArray(remote.accounts) ? remote.accounts : defaultAccounts;
@@ -1241,6 +1246,8 @@
 
         async function saveRemoteState() {
             isSyncing = true;
+            const now = Date.now();
+            lastLocalUpdate = now;
             const payload = {
                 id: STATE_ROW_ID,
                 data: {
@@ -1249,7 +1256,7 @@
                     accounts: state.accounts,
                     notifications: state.notifications,
                     tgUsers: state.tgUsers || [],
-                    updatedAt: Date.now()
+                    updatedAt: now
                 }
             };
             try {
@@ -2119,8 +2126,14 @@
             document.getElementById('aCarSub').value = '';
             document.getElementById('aCarImg').value = '';
 
+            // Force Home tab to 'all' so the newly posted car is immediately visible
+            currentCat = 'all';
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            const firstCatBtn = document.querySelector('.cat-btn');
+            if (firstCatBtn) firstCatBtn.classList.add('active');
+
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
-            renderCars(currentCat);
+            renderCars('all');
             renderAdminCars();
             await saveRemoteState();
 
