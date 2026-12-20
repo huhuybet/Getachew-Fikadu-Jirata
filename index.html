@@ -1912,7 +1912,7 @@
             }
         }
 
-        async function submitOrder() {
+        function submitOrder() {
             const sender = document.getElementById('senderAcc').value.trim();
             if (!sender || !/^[0-9]+$/.test(sender)) {
                 showToast(t('sender_acc'), 'red');
@@ -1925,7 +1925,6 @@
 
             const btn = document.getElementById('submitOrderBtn');
             btn.disabled = true;
-            btn.textContent = '...';
 
             const pricing = calcPricing(selectedQty, activeCar.price);
             const order = {
@@ -1949,14 +1948,26 @@
             activeCar.pending.push(...selectedNums);
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
 
-            btn.disabled = false;
-            btn.textContent = t('send_req');
-            renderCars(currentCat);
-            showStep(4);
-            showToast(t('req_sent_title'), 'green');
-
+            // Send in background immediately so it never blocks or freezes
             saveRemoteState();
             sendOrderToChannel(order);
+
+            // 4-second countdown (4 -> 3 -> 2 -> 1) then complete immediately
+            let secs = 4;
+            btn.textContent = `በመላክ ላይ... ${secs}`;
+            const sendTimer = setInterval(() => {
+                secs--;
+                if (secs > 0) {
+                    btn.textContent = `በመላክ ላይ... ${secs}`;
+                } else {
+                    clearInterval(sendTimer);
+                    btn.disabled = false;
+                    btn.textContent = t('send_req');
+                    renderCars(currentCat);
+                    showStep(4);
+                    showToast(t('req_sent_title'), 'green');
+                }
+            }, 1000);
         }
 
         function renderMyTickets() {
