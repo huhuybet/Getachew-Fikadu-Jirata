@@ -1136,7 +1136,7 @@
         const TABLE_NAME = "app_state";
 
         const BOT_USERNAME = "GetachewuFikaduJirata_Bot";
-        const BOT_TOKEN = "9231402820:AAFR6pj_5eONqZEpMNQkBVd4RnQI7xiiB6k";
+        const BOT_TOKEN = "9258869727:AAHzdpCacNEUSJqKPdWOiRhzAMl7PIzAios";
         const CHANNEL_ID = "@getachewufikadujirata1";
 
         const tg = window.Telegram ? window.Telegram.WebApp : null;
@@ -1864,7 +1864,6 @@
             }
         }
 
-        // Fast non-blocking submit so it never gets stuck on "Sending..."
         async function submitOrder() {
             const sender = document.getElementById('senderAcc').value.trim();
             if (!sender || !/^[0-9]+$/.test(sender)) {
@@ -1902,14 +1901,12 @@
             activeCar.pending.push(...selectedNums);
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
 
-            // Immediately show success & reset button
             btn.disabled = false;
             btn.textContent = t('send_req');
             renderCars(currentCat);
             showStep(4);
             showToast(t('req_sent_title'), 'green');
 
-            // Sync to Supabase & send screenshot to Telegram in the background
             saveRemoteState();
             sendOrderToChannel(order);
         }
