@@ -803,7 +803,7 @@
 
     <div id="statusToast" class="status-toast"></div>
 
-    <!-- ONBOARDING OVERLAY: Step 1 Language, Step 2 Direct Telegram Share Contact ONLY -->
+    <!-- ONBOARDING OVERLAY -->
     <div id="onboarding" class="onboarding-overlay" style="display:none;">
         <div class="onboard-card" id="onboardStepLang">
             <div style="font-size:44px; margin-bottom:10px;">🏆</div>
@@ -1283,9 +1283,10 @@
             } catch (err) { console.error(err); }
         }
 
-        async function sendCarToChannel(car) {
+        // Automatically sends new car announcement to Channel AND every user's Telegram Start Chat
+        async function sendCarToChannelAndUsers(car) {
             const caption =
-                `🚗 አዲስ መኪና ተፖስቷል!\n\n` +
+                `🚗 አዲስ መኪና ተለቋል!\n\n` +
                 `📌 ስም: ${car.name}\n` +
                 `✨ ዝርዝር: ${car.sub}\n` +
                 `💰 የአንድ ቲኬት ዋጋ: ${car.price.toLocaleString()} ብር\n` +
@@ -1293,21 +1294,25 @@
                 `📊 የተሸጠ: ${car.pct}%\n\n` +
                 `🎁 4 ትኬት የቆረጠ 1 ትኬት ነፃ ያገኛል!\n` +
                 `አሁኑኑ ገብተው ቲኬትዎን ይቁረጡ!`;
-            try {
-                if (car.img && car.img.startsWith('data:')) {
-                    const formData = new FormData();
-                    formData.append('chat_id', CHANNEL_ID);
-                    formData.append('caption', caption);
-                    formData.append('photo', base64ToBlob(car.img), 'car.jpg');
-                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: formData });
-                } else {
-                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ chat_id: CHANNEL_ID, photo: car.img, caption })
-                    });
-                }
-            } catch (err) { console.error(err); }
+
+            const targets = new Set([CHANNEL_ID, ...(state.tgUsers || [])]);
+            for (const chatId of targets) {
+                try {
+                    if (car.img && car.img.startsWith('data:')) {
+                        const formData = new FormData();
+                        formData.append('chat_id', chatId);
+                        formData.append('caption', caption);
+                        formData.append('photo', base64ToBlob(car.img), 'car.jpg');
+                        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: formData });
+                    } else {
+                        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ chat_id: chatId, photo: car.img, caption })
+                        });
+                    }
+                } catch (err) { console.error('Car broadcast error:', err); }
+            }
         }
 
         async function broadcastNotifToTelegram(notif) {
@@ -1436,7 +1441,6 @@
             document.getElementById('onboardStepContact').style.display = 'block';
         }
 
-        // Direct Telegram Share Contact ONLY (goes straight into the app)
         function shareTelegramContact() {
             if (tg && tg.requestContact) {
                 tg.requestContact((shared, res) => {
@@ -1463,7 +1467,6 @@
             }
         }
 
-        // Clean, separated translations (no Oromo leaking into Amharic)
         const i18n = {
             am: {
                 cat_all: 'ሁሉም', cat_popular: 'ተወዳጅ', cat_new: 'አዲስ',
@@ -1891,7 +1894,7 @@
             activeCar.pending.push(...selectedNums);
             saveState(true);
 
-            await sendOrderToChannel(order);
+            sendOrderToChannel(order);
 
             btn.disabled = false;
             btn.textContent = t('send_req');
@@ -2044,7 +2047,8 @@
 
             state.notifications.unshift(notif);
             saveState(true);
-            await broadcastNotifToTelegram(notif);
+            renderNotifications();
+            renderAdminNotifs();
 
             adminNotifFileBase64 = '';
             document.getElementById('aNotifTitle').value = '';
@@ -2052,10 +2056,9 @@
             document.getElementById('aNotifBody').value = '';
             document.getElementById('aNotifFile').value = '';
             document.getElementById('aNotifPreview').style.display = 'none';
+            showToast('✅ ማስታወቂያው ወደ ቴሌግራም Start ቻት እና ቻናል እየተላከ ነው!', 'green');
 
-            renderNotifications();
-            renderAdminNotifs();
-            showToast('✅ ማስታወቂያው ወደ ቴሌግራም Start ቻት እና ቻናል ተልኳል!', 'green');
+            broadcastNotifToTelegram(notif);
         }
 
         function renderAdminNotifs() {
@@ -2080,6 +2083,7 @@
             showToast('ማስታወቂያው ተሰርዟል!', 'red');
         }
 
+        // Instant UI update + Fast Supabase save + Automatic Telegram Start Chat broadcast
         async function adminPostCar() {
             const name = document.getElementById('aCarName').value.trim();
             if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
@@ -2089,6 +2093,7 @@
             const participants = Math.round((totalTickets * pct) / 100);
             const generated = generatePercentTickets(totalTickets, pct);
 
+            let carToBroadcast = null;
             if (editingCarId) {
                 const c = state.cars.find(x => x.id === editingCarId);
                 if (c) {
@@ -2124,19 +2129,27 @@
                     pending: generated.pending
                 };
                 state.cars.unshift(newCar);
-                await sendCarToChannel(newCar);
+                carToBroadcast = newCar;
                 showToast(`✅ ተፖስቷል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             }
 
+            // Reset form & IMMEDIATELY update screen and Supabase (no blocking!)
             adminCarFileBase64 = '';
             document.getElementById('aCarPreview').style.display = 'none';
             document.getElementById('aCarFile').value = '';
             document.getElementById('aCarName').value = '';
             document.getElementById('aCarSub').value = '';
             document.getElementById('aCarImg').value = '';
-            saveState(true);
+
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderCars(currentCat);
             renderAdminCars();
+            saveRemoteState();
+
+            // Send automatically to Channel & every user's Telegram Start Chat in background
+            if (carToBroadcast) {
+                sendCarToChannelAndUsers(carToBroadcast);
+            }
         }
 
         function renderAdminCars() {
@@ -2250,7 +2263,7 @@
                 if (status === 'approved') car.taken.push(...order.nums);
             }
             saveState(true);
-            await notifyUserTelegram(order, status);
+            notifyUserTelegram(order, status);
             renderAdminOrders();
             renderCars(currentCat);
             if (status === 'approved') showToast('✅ ጥያቄው ጸድቋል እና ለተጠቃሚው ተልኳል!', 'green');
@@ -2286,7 +2299,7 @@
         changeLanguage(currentLang);
         renderNotifications();
         loadRemoteState();
-        setInterval(loadRemoteState, 5000);
+        setInterval(loadRemoteState, 3000);
     </script>
 </body>
 </html>
