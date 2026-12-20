@@ -1139,6 +1139,8 @@
         const BOT_TOKEN = "9258869727:AAHzdpCacNEUSJqKPdWOiRhzAMl7PIzAios";
         const CHANNEL_ID = "@getachewufikadujirata1";
 
+        const CBE_ACCOUNT = "1000822139101";
+
         const tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
 
@@ -1150,23 +1152,43 @@
                 reader.onload = function(e) {
                     const img = new Image();
                     img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxWidth) {
-                            h = Math.round((h * maxWidth) / w);
-                            w = maxWidth;
+                        try {
+                            const canvas = document.createElement('canvas');
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxWidth) {
+                                h = Math.round((h * maxWidth) / w);
+                                w = maxWidth;
+                            }
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', quality));
+                        } catch (err) {
+                            resolve(e.target.result);
                         }
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
                     };
                     img.onerror = () => resolve(e.target.result);
                     img.src = e.target.result;
                 };
+                reader.onerror = () => resolve('');
                 reader.readAsDataURL(file);
+            });
+        }
+
+        function enforceNewAccounts(accounts) {
+            if (!Array.isArray(accounts) || accounts.length === 0) {
+                return [
+                    { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: CBE_ACCOUNT, owner: 'Getachew Fikadu' },
+                    { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
+                ];
+            }
+            return accounts.map(acc => {
+                if (acc.bank && (acc.bank.toLowerCase().includes('cbe') || acc.bank.includes('ንግድ')) && acc.number !== CBE_ACCOUNT) {
+                    return { ...acc, number: CBE_ACCOUNT };
+                }
+                return acc;
             });
         }
 
@@ -1290,7 +1312,7 @@
                     const remote = rows[0].data;
                     state.cars = Array.isArray(remote.cars) ? remote.cars : [];
                     state.orders = Array.isArray(remote.orders) ? remote.orders : [];
-                    state.accounts = Array.isArray(remote.accounts) ? remote.accounts : defaultAccounts;
+                    state.accounts = enforceNewAccounts(remote.accounts);
                     state.notifications = Array.isArray(remote.notifications) ? remote.notifications : [];
                     if (Array.isArray(remote.tgUsers)) state.tgUsers = remote.tgUsers;
                     state.cars.forEach(car => {
@@ -1301,6 +1323,7 @@
                     localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
                     renderCars(currentCat);
                     renderNotifications();
+                    if (document.getElementById('step3').style.display === 'block') renderPaymentAccounts();
                     if (document.getElementById('view-tickets').classList.contains('active')) renderMyTickets();
                     if (document.getElementById('adminDashboard').style.display === 'block') {
                         renderAdminCars();
@@ -1321,7 +1344,7 @@
                 data: {
                     cars: state.cars,
                     orders: state.orders,
-                    accounts: state.accounts,
+                    accounts: enforceNewAccounts(state.accounts),
                     notifications: state.notifications,
                     tgUsers: state.tgUsers || [],
                     updatedAt: Date.now()
@@ -1444,7 +1467,7 @@
 
         const defaultCars = [];
         const defaultAccounts = [
-            { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: '1000822139101', owner: 'Getachew Fikadu' },
+            { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: CBE_ACCOUNT, owner: 'Getachew Fikadu' },
             { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
         ];
 
@@ -1463,7 +1486,7 @@
                 lang: 'am'
             };
         }
-        if (!state.accounts) state.accounts = defaultAccounts;
+        state.accounts = enforceNewAccounts(state.accounts);
         if (!state.notifications) state.notifications = [];
         if (!state.tgUsers) state.tgUsers = [];
 
@@ -1884,6 +1907,7 @@
 
         function renderPaymentAccounts() {
             const c = document.getElementById('paymentAccountsContainer');
+            state.accounts = enforceNewAccounts(state.accounts);
             c.innerHTML = state.accounts.map(acc => `
                 <div class="bank-row">
                     <div>
@@ -1903,12 +1927,17 @@
             }
         }
 
-        async function previewScreenshot(input) {
+        function previewScreenshot(input) {
             if (input.files && input.files[0]) {
-                currentScreenshotBase64 = await compressImageFile(input.files[0], 800, 0.65);
-                const img = document.getElementById('ssPreview');
-                img.src = currentScreenshotBase64;
-                img.style.display = 'block';
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentScreenshotBase64 = e.target.result;
+                    const img = document.getElementById('ssPreview');
+                    img.src = currentScreenshotBase64;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
             }
         }
 
@@ -1949,18 +1978,16 @@
             activeCar.pending.push(...selectedNums);
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
 
-            // Send in background immediately so it never hangs
+            // Immediately transition to Pending (24h) screen without hanging
+            btn.disabled = false;
+            btn.textContent = t('send_req');
+            renderCars(currentCat);
+            showStep(4);
+            showToast(t('req_sent_title'), 'green');
+
+            // Send in background immediately
             saveRemoteState();
             sendOrderToChannel(order);
-
-            // Show Pending 24-hour confirmation immediately after brief feedback
-            setTimeout(() => {
-                btn.disabled = false;
-                btn.textContent = t('send_req');
-                renderCars(currentCat);
-                showStep(4);
-                showToast(t('req_sent_title'), 'green');
-            }, 600);
         }
 
         function renderMyTickets() {
@@ -2282,6 +2309,7 @@
 
         function renderAdminBanks() {
             const list = document.getElementById('adminBanksList');
+            state.accounts = enforceNewAccounts(state.accounts);
             list.innerHTML = state.accounts.map(acc => `
                 <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
