@@ -735,6 +735,18 @@
         }
         .bank-row:last-child { margin-bottom: 0; }
 
+        .bank-warning {
+            margin-top: 10px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: rgba(69, 10, 10, 0.55);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            color: #fca5a5;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -986,8 +998,9 @@
 
             <div id="step3" style="display:none;">
                 <div class="bank-card">
-                    <p style="color:var(--gold-bright); font-weight:800; margin-bottom:8px;" data-i18n="pay_info">የክፍያ አካውንቶች</p>
+                    <p style="color:var(--gold-bright); font-weight:800; margin-bottom:8px;" data-i18n="pay_info">የክፍያ አካውንት</p>
                     <div id="paymentAccountsContainer"></div>
+                    <div class="bank-warning">⚠️ ወደ ሌላ አካውንት እንዳይልኩ በደንብ አረጋግጠው ይላኩ!</div>
                 </div>
                 <div class="form-group">
                     <label data-i18n="sender_acc">ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)</label>
@@ -1105,7 +1118,7 @@
                 <div id="admin-banks" style="display:none;">
                     <div class="form-group"><label>የባንክ / አካውንት ስም (የፈለጉትን ይጻፉ)</label><input type="text" id="aBankName" class="form-input" placeholder="ምሳሌ: CBE, Telebirr, Awash..."></div>
                     <div class="form-group"><label>አካውንት ቁጥር / ስልክ</label><input type="text" id="aBankNum" class="form-input" placeholder="1000... / 09..."></div>
-                    <div class="form-group"><label>የባለቤቱ ስም</label><input type="text" id="aBankOwner" class="form-input" placeholder="Getachew Fikadu"></div>
+                    <div class="form-group"><label>የባለቤቱ ስም</label><input type="text" id="aBankOwner" class="form-input" placeholder="ጌታቸው ፈቃዱ ጅራታ"></div>
                     <button type="button" class="btn btn-full" style="margin-bottom:14px;" onclick="adminAddBank()">አካውንት ጨምር</button>
                     <div id="adminBanksList"></div>
                 </div>
@@ -1140,11 +1153,20 @@
         const CHANNEL_ID = "@getachewufikadujirata1";
 
         const CBE_ACCOUNT = "1000822139101";
+        const CBE_OWNER = "ጌታቸው ፈቃዱ ጅራታ";
 
         const tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
 
         let isSyncing = false;
+
+        function safeSaveLocal() {
+            try {
+                localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            } catch (e) {
+                console.warn('localStorage full or blocked:', e);
+            }
+        }
 
         function compressImageFile(file, maxWidth = 800, quality = 0.65) {
             return new Promise((resolve) => {
@@ -1177,19 +1199,11 @@
             });
         }
 
-        function enforceNewAccounts(accounts) {
-            if (!Array.isArray(accounts) || accounts.length === 0) {
-                return [
-                    { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: CBE_ACCOUNT, owner: 'Getachew Fikadu' },
-                    { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
-                ];
-            }
-            return accounts.map(acc => {
-                if (acc.bank && (acc.bank.toLowerCase().includes('cbe') || acc.bank.includes('ንግድ')) && acc.number !== CBE_ACCOUNT) {
-                    return { ...acc, number: CBE_ACCOUNT };
-                }
-                return acc;
-            });
+        // CBE ONLY (Telebirr removed) with owner name ጌታቸው ፈቃዱ ጅራታ
+        function enforceNewAccounts() {
+            return [
+                { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: CBE_ACCOUNT, owner: CBE_OWNER }
+            ];
         }
 
         function autoCalcParticipants() {
@@ -1312,7 +1326,7 @@
                     const remote = rows[0].data;
                     state.cars = Array.isArray(remote.cars) ? remote.cars : [];
                     state.orders = Array.isArray(remote.orders) ? remote.orders : [];
-                    state.accounts = enforceNewAccounts(remote.accounts);
+                    state.accounts = enforceNewAccounts();
                     state.notifications = Array.isArray(remote.notifications) ? remote.notifications : [];
                     if (Array.isArray(remote.tgUsers)) state.tgUsers = remote.tgUsers;
                     state.cars.forEach(car => {
@@ -1320,7 +1334,7 @@
                             car.endTime = Date.now() + (Math.max(1, Number(car.daysLeft) || 1) * 24 * 60 * 60 * 1000);
                         }
                     });
-                    localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+                    safeSaveLocal();
                     renderCars(currentCat);
                     renderNotifications();
                     if (document.getElementById('step3').style.display === 'block') renderPaymentAccounts();
@@ -1344,7 +1358,7 @@
                 data: {
                     cars: state.cars,
                     orders: state.orders,
-                    accounts: enforceNewAccounts(state.accounts),
+                    accounts: enforceNewAccounts(),
                     notifications: state.notifications,
                     tgUsers: state.tgUsers || [],
                     updatedAt: Date.now()
@@ -1466,10 +1480,7 @@
         }
 
         const defaultCars = [];
-        const defaultAccounts = [
-            { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: CBE_ACCOUNT, owner: 'Getachew Fikadu' },
-            { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
-        ];
+        const defaultAccounts = enforceNewAccounts();
 
         let state = null;
         try { state = JSON.parse(localStorage.getItem('gf_ekub_v8')); } catch (e) { state = null; }
@@ -1486,7 +1497,7 @@
                 lang: 'am'
             };
         }
-        state.accounts = enforceNewAccounts(state.accounts);
+        state.accounts = enforceNewAccounts();
         if (!state.notifications) state.notifications = [];
         if (!state.tgUsers) state.tgUsers = [];
 
@@ -1502,7 +1513,7 @@
         }
 
         function saveState(syncCloud = true) {
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             if (syncCloud) saveRemoteState();
         }
 
@@ -1554,7 +1565,7 @@
                 leg_free: 'ያልተያዘ', leg_sel: 'የተመረጠ', leg_pending: 'በመጠባበቅ ላይ', leg_taken: 'የተያዘ',
                 auto_pick: '⚡ ፈጣን ምርጫ', finish_continue: 'ጨርስና ቀጥል',
                 back: 'ተመለስ', continue: 'ቀጥል', ok: 'እሺ',
-                pay_info: 'የክፍያ አካውንቶች', sender_acc: 'ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)',
+                pay_info: 'የክፍያ አካውንት', sender_acc: 'ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)',
                 upload_ss: 'የክፍያ ማረጋገጫ ስክሪንሹት (ግዴታ ነው)', send_req: 'ጥያቄ ላክ', buy_btn: 'ቲኬት ይግዙ',
                 badge_popular: '⭐ ተመራጭ', badge_new: '✨ አዲስ',
                 days: 'ቀናት', hours: 'ሰዓት', mins: 'ደቂቃ', secs: 'ሰከንድ',
@@ -1612,7 +1623,7 @@
                 leg_free: 'Available', leg_sel: 'Selected', leg_pending: 'Pending', leg_taken: 'Taken',
                 auto_pick: '⚡ Quick Pick', finish_continue: 'Finish & Continue',
                 back: 'Back', continue: 'Continue', ok: 'OK',
-                pay_info: 'Payment Accounts', sender_acc: 'Sender Number (Numbers only)',
+                pay_info: 'Payment Account', sender_acc: 'Sender Number (Numbers only)',
                 upload_ss: 'Payment Screenshot (Required)', send_req: 'Submit Request', buy_btn: 'Buy Ticket',
                 badge_popular: '⭐ Featured', badge_new: '✨ New',
                 days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs',
@@ -1907,12 +1918,13 @@
 
         function renderPaymentAccounts() {
             const c = document.getElementById('paymentAccountsContainer');
-            state.accounts = enforceNewAccounts(state.accounts);
+            state.accounts = enforceNewAccounts();
             c.innerHTML = state.accounts.map(acc => `
                 <div class="bank-row">
                     <div>
                         <span style="color:var(--text-muted); font-size:11px;">${acc.bank}</span><br>
-                        <b>${acc.number}</b> <small style="color:var(--text-muted);">(${acc.owner})</small>
+                        <b style="font-size:16px; color:#fff;">${acc.number}</b><br>
+                        <small style="color:var(--gold-bright); font-weight:700;">የሚተላለፍበት ስም: ${acc.owner}</small>
                     </div>
                     <button type="button" class="copy-btn" onclick="copyText('${acc.number}')">Copy</button>
                 </div>
@@ -1976,18 +1988,18 @@
             state.orders.unshift(order);
             if (!Array.isArray(activeCar.pending)) activeCar.pending = [];
             activeCar.pending.push(...selectedNums);
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
 
-            // Immediately transition to Pending (24h) screen without hanging
+            // Send in background immediately without blocking the UI
+            saveRemoteState();
+            sendOrderToChannel(order);
+
+            // Show Pending (24h) confirmation immediately
             btn.disabled = false;
             btn.textContent = t('send_req');
             renderCars(currentCat);
             showStep(4);
             showToast(t('req_sent_title'), 'green');
-
-            // Send in background immediately
-            saveRemoteState();
-            sendOrderToChannel(order);
         }
 
         function renderMyTickets() {
@@ -2125,7 +2137,7 @@
             };
 
             state.notifications.unshift(notif);
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             renderNotifications();
             renderAdminNotifs();
             saveRemoteState();
@@ -2156,7 +2168,7 @@
 
         async function deleteAdminNotif(id) {
             state.notifications = state.notifications.filter(n => n.id !== id);
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             renderNotifications();
             renderAdminNotifs();
             await saveRemoteState();
@@ -2224,7 +2236,7 @@
             const firstCatBtn = document.querySelector('.cat-btn');
             if (firstCatBtn) firstCatBtn.classList.add('active');
 
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             renderCars('all');
             renderAdminCars();
 
@@ -2286,7 +2298,7 @@
 
         async function deleteAdminCar(id) {
             state.cars = state.cars.filter(c => c.id !== id);
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             renderCars(currentCat);
             renderAdminCars();
             await saveRemoteState();
@@ -2309,7 +2321,7 @@
 
         function renderAdminBanks() {
             const list = document.getElementById('adminBanksList');
-            state.accounts = enforceNewAccounts(state.accounts);
+            state.accounts = enforceNewAccounts();
             list.innerHTML = state.accounts.map(acc => `
                 <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
@@ -2323,7 +2335,7 @@
 
         async function deleteAdminBank(id) {
             state.accounts = state.accounts.filter(a => a.id !== id);
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             renderAdminBanks();
             await saveRemoteState();
             showToast('አካውንቱ ከሁሉም ሰው ተሰርዟል!', 'red');
@@ -2363,7 +2375,7 @@
                 car.pending = car.pending.filter(n => !order.nums.includes(n));
                 if (status === 'approved') car.taken.push(...order.nums);
             }
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             renderAdminOrders();
             renderCars(currentCat);
             await saveRemoteState();
@@ -2374,7 +2386,7 @@
 
         async function deleteAdminOrder(orderId) {
             state.orders = state.orders.filter(o => o.id !== orderId);
-            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            safeSaveLocal();
             renderAdminOrders();
             await saveRemoteState();
             showToast('ጥያቄው ከሁሉም ሰው ተሰርዟል!', 'red');
