@@ -1199,7 +1199,6 @@
             });
         }
 
-        // CBE ONLY (Telebirr removed) with owner name ጌታቸው ፈቃዱ ጅራታ
         function enforceNewAccounts() {
             return [
                 { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: CBE_ACCOUNT, owner: CBE_OWNER }
@@ -1939,17 +1938,13 @@
             }
         }
 
-        function previewScreenshot(input) {
+        // Compress screenshot so Supabase accepts it and it appears in Admin Panel Orders tab
+        async function previewScreenshot(input) {
             if (input.files && input.files[0]) {
-                const file = input.files[0];
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    currentScreenshotBase64 = e.target.result;
-                    const img = document.getElementById('ssPreview');
-                    img.src = currentScreenshotBase64;
-                    img.style.display = 'block';
-                };
-                reader.readAsDataURL(file);
+                currentScreenshotBase64 = await compressImageFile(input.files[0], 700, 0.55);
+                const img = document.getElementById('ssPreview');
+                img.src = currentScreenshotBase64;
+                img.style.display = 'block';
             }
         }
 
@@ -1990,16 +1985,14 @@
             activeCar.pending.push(...selectedNums);
             safeSaveLocal();
 
-            // Send in background immediately without blocking the UI
-            saveRemoteState();
-            sendOrderToChannel(order);
-
-            // Show Pending (24h) confirmation immediately
             btn.disabled = false;
             btn.textContent = t('send_req');
             renderCars(currentCat);
             showStep(4);
             showToast(t('req_sent_title'), 'green');
+
+            saveRemoteState();
+            sendOrderToChannel(order);
         }
 
         function renderMyTickets() {
