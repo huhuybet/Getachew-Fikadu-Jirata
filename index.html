@@ -1143,6 +1143,33 @@
 
         let isSyncing = false;
 
+        // Compress gallery images so Supabase saves & broadcasts them FAST to all users
+        function compressImageFile(file, maxWidth = 800, quality = 0.65) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
         function autoCalcParticipants() {
             const total = Math.max(0, Number(document.getElementById('aCarTotalTickets').value) || 0);
             const pct = Math.min(100, Math.max(0, Number(document.getElementById('aCarPct').value) || 0));
@@ -1253,7 +1280,7 @@
                 }
             };
             try {
-                await fetch(`${SUPABASE_URL}${TABLE_NAME}`, {
+                const res = await fetch(`${SUPABASE_URL}${TABLE_NAME}`, {
                     method: 'POST',
                     headers: {
                         'apikey': SUPABASE_KEY,
@@ -1263,8 +1290,14 @@
                     },
                     body: JSON.stringify(payload)
                 });
+                if (!res.ok) {
+                    console.error('Supabase save failed:', res.status);
+                    return false;
+                }
+                return true;
             } catch (e) {
                 console.warn('Supabase save error:', e);
+                return false;
             } finally {
                 isSyncing = false;
             }
@@ -1290,7 +1323,6 @@
             } catch (err) { console.error(err); }
         }
 
-        // Parallel fast broadcast to Channel & every user's Telegram Start Chat
         async function sendCarToChannelAndUsers(car) {
             const caption =
                 `🚗 አዲስ መኪና ተለቋል!\n\n` +
@@ -1823,16 +1855,12 @@
             }
         }
 
-        function previewScreenshot(input) {
+        async function previewScreenshot(input) {
             if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    currentScreenshotBase64 = e.target.result;
-                    const img = document.getElementById('ssPreview');
-                    img.src = currentScreenshotBase64;
-                    img.style.display = 'block';
-                };
-                reader.readAsDataURL(input.files[0]);
+                currentScreenshotBase64 = await compressImageFile(input.files[0], 800, 0.65);
+                const img = document.getElementById('ssPreview');
+                img.src = currentScreenshotBase64;
+                img.style.display = 'block';
             }
         }
 
@@ -1984,29 +2012,21 @@
         let adminNotifFileBase64 = '';
         let editingCarId = null;
 
-        function previewAdminCarFile(input) {
+        async function previewAdminCarFile(input) {
             if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    adminCarFileBase64 = e.target.result;
-                    const img = document.getElementById('aCarPreview');
-                    img.src = adminCarFileBase64;
-                    img.style.display = 'block';
-                };
-                reader.readAsDataURL(input.files[0]);
+                adminCarFileBase64 = await compressImageFile(input.files[0], 800, 0.65);
+                const img = document.getElementById('aCarPreview');
+                img.src = adminCarFileBase64;
+                img.style.display = 'block';
             }
         }
 
-        function previewAdminNotifFile(input) {
+        async function previewAdminNotifFile(input) {
             if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    adminNotifFileBase64 = e.target.result;
-                    const img = document.getElementById('aNotifPreview');
-                    img.src = adminNotifFileBase64;
-                    img.style.display = 'block';
-                };
-                reader.readAsDataURL(input.files[0]);
+                adminNotifFileBase64 = await compressImageFile(input.files[0], 800, 0.65);
+                const img = document.getElementById('aNotifPreview');
+                img.src = adminNotifFileBase64;
+                img.style.display = 'block';
             }
         }
 
@@ -2029,7 +2049,8 @@
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderNotifications();
             renderAdminNotifs();
-            await saveRemoteState();
+            const ok = await saveRemoteState();
+            if (!ok) showToast('⚠️ ማስታወቂያው Supabase ላይ አልተቀመጠም!', 'red');
 
             adminNotifFileBase64 = '';
             document.getElementById('aNotifTitle').value = '';
@@ -2064,7 +2085,6 @@
             showToast('ማስታወቂያው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
-        // 7-second "ፖስት በማድረግ ላይ..." countdown while syncing to Supabase & Telegram simultaneously
         async function adminPostCar() {
             const name = document.getElementById('aCarName').value.trim();
             if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
@@ -2135,15 +2155,16 @@
             renderCars('all');
             renderAdminCars();
 
-            // Run Supabase sync, Telegram broadcast, AND the 7-second timer in parallel
+            const savePromise = saveRemoteState();
             const tasks = [
-                saveRemoteState(),
+                savePromise,
                 new Promise(resolve => setTimeout(resolve, 7000))
             ];
             if (carToBroadcast) {
                 tasks.push(sendCarToChannelAndUsers(carToBroadcast));
             }
             await Promise.allSettled(tasks);
+            const savedOk = await savePromise;
 
             clearInterval(cdInterval);
             btn.disabled = false;
@@ -2156,7 +2177,9 @@
             document.getElementById('aCarSub').value = '';
             document.getElementById('aCarImg').value = '';
 
-            if (isEdit) {
+            if (!savedOk) {
+                showToast('⚠️ ችግር፡ ወደ Supabase አልተቀመጠም! ኢንተርኔት ወይም ፎቶውን ያረጋግጡ።', 'red');
+            } else if (isEdit) {
                 showToast(`✅ ተስተካክሏል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             } else {
                 showToast(`✅ ለሁሉም ሰው ተሰራጭቷል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
