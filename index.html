@@ -1140,6 +1140,8 @@
         const tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
 
+        let isSyncing = false;
+
         function autoCalcParticipants() {
             const total = Math.max(0, Number(document.getElementById('aCarTotalTickets').value) || 0);
             const pct = Math.min(100, Math.max(0, Number(document.getElementById('aCarPct').value) || 0));
@@ -1201,9 +1203,12 @@
             if (changed) saveState(true);
         }
 
+        // Always trusts the latest Supabase remote state so deletes/posts sync to ALL users
         async function loadRemoteState() {
+            if (isSyncing) return;
             try {
                 const res = await fetch(`${SUPABASE_URL}${TABLE_NAME}?id=eq.${STATE_ROW_ID}&select=data`, {
+                    cache: 'no-store',
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -1213,12 +1218,11 @@
                 const rows = await res.json();
                 if (rows && rows.length > 0 && rows[0].data) {
                     const remote = rows[0].data;
-                    if (Array.isArray(remote.cars)) state.cars = remote.cars;
-                    if (Array.isArray(remote.orders)) state.orders = remote.orders;
-                    if (Array.isArray(remote.accounts)) state.accounts = remote.accounts;
-                    if (Array.isArray(remote.notifications)) state.notifications = remote.notifications;
+                    state.cars = Array.isArray(remote.cars) ? remote.cars : [];
+                    state.orders = Array.isArray(remote.orders) ? remote.orders : [];
+                    state.accounts = Array.isArray(remote.accounts) ? remote.accounts : defaultAccounts;
+                    state.notifications = Array.isArray(remote.notifications) ? remote.notifications : [];
                     if (Array.isArray(remote.tgUsers)) state.tgUsers = remote.tgUsers;
-                    ensurePercentTickets();
                     localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
                     renderCars(currentCat);
                     renderNotifications();
@@ -1236,6 +1240,7 @@
         }
 
         async function saveRemoteState() {
+            isSyncing = true;
             const payload = {
                 id: STATE_ROW_ID,
                 data: {
@@ -1260,6 +1265,8 @@
                 });
             } catch (e) {
                 console.warn('Supabase save error:', e);
+            } finally {
+                isSyncing = false;
             }
         }
 
@@ -1283,7 +1290,6 @@
             } catch (err) { console.error(err); }
         }
 
-        // Automatically sends new car announcement to Channel AND every user's Telegram Start Chat
         async function sendCarToChannelAndUsers(car) {
             const caption =
                 `🚗 አዲስ መኪና ተለቋል!\n\n` +
@@ -1355,39 +1361,7 @@
             } catch (err) { console.error('User notify error:', err); }
         }
 
-        const defaultCars = [
-            {
-                id: 'car1',
-                name: 'LEOPARD 8 2025 MODEL',
-                sub: 'SILVER COLOR • 19 Gech Mekina Ekub',
-                img: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
-                price: 8000,
-                totalTickets: 100,
-                daysLeft: 5,
-                pct: 20,
-                participants: 20,
-                cat: 'popular',
-                rating: 5,
-                taken: [3, 9, 14, 19, 24, 28, 33, 39, 44, 49, 53, 58, 62, 67, 71, 76, 82, 88, 93, 98],
-                pending: [7, 41, 79]
-            },
-            {
-                id: 'car2',
-                name: 'TOYOTA HILUX 2024',
-                sub: 'WHITE • 20 Gech Mekina Ekub',
-                img: 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80',
-                price: 5000,
-                totalTickets: 100,
-                daysLeft: 12,
-                pct: 28,
-                participants: 28,
-                cat: 'new',
-                rating: 4,
-                taken: [],
-                pending: []
-            }
-        ];
-
+        const defaultCars = [];
         const defaultAccounts = [
             { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: '1000528139489', owner: 'Getachew Fikadu' },
             { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
@@ -1396,7 +1370,7 @@
         let state = null;
         try { state = JSON.parse(localStorage.getItem('gf_ekub_v8')); } catch (e) { state = null; }
 
-        if (!state || !state.cars) {
+        if (!state || !Array.isArray(state.cars)) {
             state = {
                 cars: defaultCars,
                 orders: [],
@@ -1602,6 +1576,10 @@
             let filtered = cat === 'all' ? [...state.cars] : state.cars.filter(c => c.cat === cat);
             if (cat === 'all') {
                 filtered.sort((a, b) => (a.cat === 'popular' ? 0 : 1) - (b.cat === 'popular' ? 0 : 1));
+            }
+            if (filtered.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:28px;">${t('no_tickets')}</p>`;
+                return;
             }
             list.innerHTML = filtered.map((car, idx) => {
                 let stars = '';
@@ -1892,7 +1870,8 @@
             state.orders.unshift(order);
             if (!Array.isArray(activeCar.pending)) activeCar.pending = [];
             activeCar.pending.push(...selectedNums);
-            saveState(true);
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
+            await saveRemoteState();
 
             sendOrderToChannel(order);
 
@@ -2046,9 +2025,10 @@
             };
 
             state.notifications.unshift(notif);
-            saveState(true);
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderNotifications();
             renderAdminNotifs();
+            await saveRemoteState();
 
             adminNotifFileBase64 = '';
             document.getElementById('aNotifTitle').value = '';
@@ -2076,14 +2056,13 @@
 
         async function deleteAdminNotif(id) {
             state.notifications = state.notifications.filter(n => n.id !== id);
-            await saveRemoteState();
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderNotifications();
             renderAdminNotifs();
-            showToast('ማስታወቂያው ተሰርዟል!', 'red');
+            await saveRemoteState();
+            showToast('ማስታወቂያው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
-        // Instant UI update + Fast Supabase save + Automatic Telegram Start Chat broadcast
         async function adminPostCar() {
             const name = document.getElementById('aCarName').value.trim();
             if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
@@ -2133,7 +2112,6 @@
                 showToast(`✅ ተፖስቷል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             }
 
-            // Reset form & IMMEDIATELY update screen and Supabase (no blocking!)
             adminCarFileBase64 = '';
             document.getElementById('aCarPreview').style.display = 'none';
             document.getElementById('aCarFile').value = '';
@@ -2144,9 +2122,8 @@
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderCars(currentCat);
             renderAdminCars();
-            saveRemoteState();
+            await saveRemoteState();
 
-            // Send automatically to Channel & every user's Telegram Start Chat in background
             if (carToBroadcast) {
                 sendCarToChannelAndUsers(carToBroadcast);
             }
@@ -2186,10 +2163,10 @@
 
         async function deleteAdminCar(id) {
             state.cars = state.cars.filter(c => c.id !== id);
-            await saveRemoteState();
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderCars(currentCat);
             renderAdminCars();
+            await saveRemoteState();
             showToast('መኪናው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
@@ -2222,10 +2199,10 @@
 
         async function deleteAdminBank(id) {
             state.accounts = state.accounts.filter(a => a.id !== id);
-            await saveRemoteState();
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderAdminBanks();
-            showToast('አካውንቱ ተሰርዟል!', 'red');
+            await saveRemoteState();
+            showToast('አካውንቱ ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
         function renderAdminOrders() {
@@ -2262,19 +2239,20 @@
                 car.pending = car.pending.filter(n => !order.nums.includes(n));
                 if (status === 'approved') car.taken.push(...order.nums);
             }
-            saveState(true);
-            notifyUserTelegram(order, status);
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderAdminOrders();
             renderCars(currentCat);
+            await saveRemoteState();
+            notifyUserTelegram(order, status);
             if (status === 'approved') showToast('✅ ጥያቄው ጸድቋል እና ለተጠቃሚው ተልኳል!', 'green');
             else showToast('❌ ጥያቄው ውድቅ ሆኗል እና ለተጠቃሚው ተልኳል!', 'red');
         }
 
         async function deleteAdminOrder(orderId) {
             state.orders = state.orders.filter(o => o.id !== orderId);
-            await saveRemoteState();
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderAdminOrders();
+            await saveRemoteState();
             showToast('ጥያቄው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
 
@@ -2295,7 +2273,6 @@
             }
         }
 
-        ensurePercentTickets();
         changeLanguage(currentLang);
         renderNotifications();
         loadRemoteState();
