@@ -1227,8 +1227,51 @@
                     if (car.pending.length === 0) car.pending = generated.pending;
                     changed = true;
                 }
+                if (!car.endTime) {
+                    car.endTime = Date.now() + (Math.max(1, Number(car.daysLeft) || 1) * 24 * 60 * 60 * 1000);
+                    changed = true;
+                }
             });
             if (changed) saveState(true);
+        }
+
+        function pad2(n) {
+            return String(Math.max(0, n)).padStart(2, '0');
+        }
+
+        function getCountdownParts(car) {
+            if (!car.endTime) {
+                car.endTime = Date.now() + (Math.max(1, Number(car.daysLeft) || 1) * 24 * 60 * 60 * 1000);
+            }
+            const diff = Math.max(0, car.endTime - Date.now());
+            const totalSecs = Math.floor(diff / 1000);
+            const days = Math.floor(totalSecs / 86400);
+            const hours = Math.floor((totalSecs % 86400) / 3600);
+            const mins = Math.floor((totalSecs % 3600) / 60);
+            const secs = totalSecs % 60;
+            return {
+                d: pad2(days),
+                h: pad2(hours),
+                m: pad2(mins),
+                s: pad2(secs)
+            };
+        }
+
+        function tickCountdowns() {
+            document.querySelectorAll('.countdown-box[data-car-id]').forEach(box => {
+                const carId = box.getAttribute('data-car-id');
+                const car = state.cars.find(c => c.id === carId);
+                if (!car) return;
+                const p = getCountdownParts(car);
+                const dEl = box.querySelector('.cd-d');
+                const hEl = box.querySelector('.cd-h');
+                const mEl = box.querySelector('.cd-m');
+                const sEl = box.querySelector('.cd-s');
+                if (dEl) dEl.textContent = p.d;
+                if (hEl) hEl.textContent = p.h;
+                if (mEl) mEl.textContent = p.m;
+                if (sEl) sEl.textContent = p.s;
+            });
         }
 
         async function loadRemoteState() {
@@ -1250,6 +1293,11 @@
                     state.accounts = Array.isArray(remote.accounts) ? remote.accounts : defaultAccounts;
                     state.notifications = Array.isArray(remote.notifications) ? remote.notifications : [];
                     if (Array.isArray(remote.tgUsers)) state.tgUsers = remote.tgUsers;
+                    state.cars.forEach(car => {
+                        if (!car.endTime) {
+                            car.endTime = Date.now() + (Math.max(1, Number(car.daysLeft) || 1) * 24 * 60 * 60 * 1000);
+                        }
+                    });
                     localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
                     renderCars(currentCat);
                     renderNotifications();
@@ -1619,7 +1667,7 @@
                 for (let i = 1; i <= 5; i++) {
                     stars += `<span class="${i <= car.rating ? 'filled' : ''}" onclick="rateCar('${car.id}', ${i})">★</span>`;
                 }
-                const d = Math.max(0, car.daysLeft - 1);
+                const p = getCountdownParts(car);
                 const cardCls = (idx === 0 || car.cat === 'popular') ? 'hero-card' : 'car-card';
                 const badgeTxt = car.cat === 'popular' ? t('badge_popular') : t('badge_new');
                 return `
@@ -1634,11 +1682,11 @@
                     <div class="car-body">
                         <div class="car-title">${car.name}</div>
                         <div class="car-subtitle">${car.sub}</div>
-                        <div class="countdown-box">
-                            <div class="cd-item"><b>0${d}</b><span>${t('days')}</span></div>
-                            <div class="cd-item"><b>23</b><span>${t('hours')}</span></div>
-                            <div class="cd-item"><b>59</b><span>${t('mins')}</span></div>
-                            <div class="cd-item"><b>45</b><span>${t('secs')}</span></div>
+                        <div class="countdown-box" data-car-id="${car.id}">
+                            <div class="cd-item"><b class="cd-d">${p.d}</b><span>${t('days')}</span></div>
+                            <div class="cd-item"><b class="cd-h">${p.h}</b><span>${t('hours')}</span></div>
+                            <div class="cd-item"><b class="cd-m">${p.m}</b><span>${t('mins')}</span></div>
+                            <div class="cd-item"><b class="cd-s">${p.s}</b><span>${t('secs')}</span></div>
                         </div>
                         <div class="progress-info">
                             <span class="pct">${car.pct}% ${t('sold')}</span>
@@ -2094,6 +2142,8 @@
 
             const imgSrc = adminCarFileBase64 || document.getElementById('aCarImg').value.trim() || 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80';
             const totalTickets = Number(document.getElementById('aCarTotalTickets').value) || 100;
+            const daysLeft = Math.max(1, Number(document.getElementById('aCarDays').value) || 1);
+            const endTime = Date.now() + (daysLeft * 24 * 60 * 60 * 1000);
             const pct = Number(document.getElementById('aCarPct').value) || 0;
             const participants = Math.round((totalTickets * pct) / 100);
             const generated = generatePercentTickets(totalTickets, pct);
@@ -2108,7 +2158,8 @@
                     if (adminCarFileBase64 || document.getElementById('aCarImg').value.trim()) c.img = imgSrc;
                     c.price = Number(document.getElementById('aCarPrice').value) || c.price;
                     c.totalTickets = totalTickets;
-                    c.daysLeft = Number(document.getElementById('aCarDays').value) || c.daysLeft;
+                    c.daysLeft = daysLeft;
+                    c.endTime = endTime;
                     c.pct = pct;
                     c.participants = participants;
                     c.cat = document.getElementById('aCarCat').value;
@@ -2124,7 +2175,8 @@
                     img: imgSrc,
                     price: Number(document.getElementById('aCarPrice').value) || 8000,
                     totalTickets: totalTickets,
-                    daysLeft: Number(document.getElementById('aCarDays').value) || 5,
+                    daysLeft: daysLeft,
+                    endTime: endTime,
                     pct: pct,
                     participants: participants,
                     cat: document.getElementById('aCarCat').value,
@@ -2317,6 +2369,7 @@
         renderNotifications();
         loadRemoteState();
         setInterval(loadRemoteState, 2000);
+        setInterval(tickCountdowns, 1000);
     </script>
 </body>
 </html>
