@@ -1007,10 +1007,10 @@
 
             <div id="step4" style="display:none; text-align:center; padding: 14px 0;">
                 <div class="status-box-green">
-                    <div style="font-size: 52px; margin-bottom: 10px;">✅</div>
-                    <h3 style="color:#6ee7b7; margin-bottom:8px; font-size:20px;" data-i18n="req_sent_title">ጥያቄው በተሳካ ሁኔታ ተልኳል!</h3>
+                    <div style="font-size: 52px; margin-bottom: 10px;">⏳</div>
+                    <h3 style="color:#6ee7b7; margin-bottom:8px; font-size:20px;" data-i18n="req_sent_title">ጥያቄው በተሳካ ሁኔታ ተልኳል! (Pending)</h3>
                     <p style="font-size:13px; color:#d1fae5; line-height:1.6;" data-i18n="req_sent_sub">
-                        ስክሪንሹትዎ ተልኳል። በአድሚን እስከሚረጋገጥ እስከ 24 ሰዓት ሊፈጅ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።
+                        ስክሪንሹትዎ ተልኳል። አድሚን እስከሚያረጋግጥ እስከ 24 ሰዓት ሊወስድ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።
                     </p>
                 </div>
                 <button type="button" class="btn btn-green btn-full" onclick="closeModal('buyModal')" data-i18n="ok">እሺ</button>
@@ -1444,7 +1444,7 @@
 
         const defaultCars = [];
         const defaultAccounts = [
-            { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: '1000528139489', owner: 'Getachew Fikadu' },
+            { id: 'acc1', bank: 'CBE (ንግድ ባንክ)', number: '1000822139101', owner: 'Getachew Fikadu' },
             { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
         ];
 
@@ -1536,7 +1536,7 @@
                 badge_popular: '⭐ ተመራጭ', badge_new: '✨ አዲስ',
                 days: 'ቀናት', hours: 'ሰዓት', mins: 'ደቂቃ', secs: 'ሰከንድ',
                 sold: 'ተሽጧል', participants: 'ተሳታፊዎች', per_ticket: 'የአንድ ቲኬት ዋጋ',
-                currency: 'ብር', copy: 'ኮፒ', copied: 'ኮፒ ተደርጓል',
+                currency: 'ብር', copy: 'Copy', copied: 'Copied',
                 notif_title: '🔔 ማሳወቂያዎች', no_notif: 'ምንም ማሳወቂያ የለም።',
                 no_tickets: 'ምንም ቲኬት አልተገኘም።', status_approved: '✅ ጸድቋል', status_pending: '⏳ በመጠባበቅ ላይ',
                 stat_active: 'የጸደቀ', stat_pending: 'በመጠባበቅ ላይ', stat_total: 'ጠቅላላ',
@@ -1544,8 +1544,8 @@
                 share_contact_sub: 'ከቴሌግራም ጋር ለመገናኘት ከታች ያለውን Share Contact ይጫኑ።',
                 promo_4_plus_1: '🎁 4 ትኬት የቆረጠ 1 ትኬት ነፃ ያገኛል!',
                 lbl_car: 'መኪና:', lbl_nums: 'የተመረጡ ቁጥሮች:', lbl_free: 'ነፃ ትኬት:', lbl_total: 'ጠቅላላ ዋጋ:',
-                req_sent_title: 'ጥያቄው በተሳካ ሁኔታ ተልኳል!',
-                req_sent_sub: 'ስክሪንሹትዎ ተልኳል። በአድሚን እስከሚረጋገጥ እስከ 24 ሰዓት ሊፈጅ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።',
+                req_sent_title: 'ጥያቄው በተሳካ ሁኔታ ተልኳል! (Pending)',
+                req_sent_sub: 'ስክሪንሹትዎ ተልኳል። አድሚን እስከሚያረጋግጥ እስከ 24 ሰዓት ሊወስድ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።',
                 free_badge: '🎁 {n} ነፃ ትኬት አግኝተዋል!',
                 select_more: 'እባክዎ {n} ተጨማሪ ቁጥር ይምረጡ',
                 enough_selected: '✅ በቂ ቁጥሮች መርጠዋል! «ጨርስና ቀጥል» ይጫኑ',
@@ -1565,7 +1565,7 @@
                 badge_popular: '⭐ Filatamaa', badge_new: '✨ Haaraa',
                 days: 'Guyyaa', hours: 'Sa\'aatii', mins: 'Daqiiqaa', secs: 'Sakondii',
                 sold: 'Gurgurameera', participants: 'Hirmaattota', per_ticket: 'Gatii tikkeettii tokkoo',
-                currency: 'Birrii', copy: 'Koppii', copied: 'Koppii ta\'eera',
+                currency: 'Birrii', copy: 'Copy', copied: 'Copied',
                 notif_title: '🔔 Beeksisawwan', no_notif: 'Beeksisni hin jiru.',
                 no_tickets: 'Tikkeettiin hin argamne.', status_approved: '✅ Mirkanaa\'eera', status_pending: '⏳ Eeggachaa jira',
                 stat_active: 'Mirkanaa\'e', stat_pending: 'Eeggachaa', stat_total: 'Waliigala',
@@ -1573,7 +1573,7 @@
                 share_contact_sub: 'Telegiraamii waliin walqunnamuuf Share Contact tuqaa.',
                 promo_4_plus_1: '🎁 Tikkeettii 4 kan bite 1 bilisaan argata!',
                 lbl_car: 'Konkolaataa:', lbl_nums: 'Lakkoofsota filataman:', lbl_free: 'Tikkeettii Bilisaa:', lbl_total: 'Gatii Waliigalaa:',
-                req_sent_title: 'Gaaffiin keessan milkaa\'inaan ergameera!',
+                req_sent_title: 'Gaaffiin keessan milkaa\'inaan ergameera! (Pending)',
                 req_sent_sub: 'Iskiriinshuutiin ergameera. Hanga adimin mirkaneessutti hanga sa\'aatii 24 fudhachuu danda\'a, obsaan eegaa.',
                 free_badge: '🎁 Tikkeettii {n} bilisaan argattaniittu!',
                 select_more: 'Maaloo lakkoofsa dabalataa {n} filadhaa',
@@ -1602,7 +1602,7 @@
                 share_contact_sub: 'Tap Share Contact below to connect with Telegram.',
                 promo_4_plus_1: '🎁 Buy 4 Tickets, Get 1 Free!',
                 lbl_car: 'Car:', lbl_nums: 'Selected Numbers:', lbl_free: 'Free Ticket:', lbl_total: 'Total Price:',
-                req_sent_title: 'Request Submitted Successfully!',
+                req_sent_title: 'Request Submitted Successfully! (Pending)',
                 req_sent_sub: 'Your screenshot has been sent. Please wait up to 24 hours for admin verification.',
                 free_badge: '🎁 You got {n} free ticket(s)!',
                 select_more: 'Please select {n} more number(s)',
@@ -1890,16 +1890,16 @@
                         <span style="color:var(--text-muted); font-size:11px;">${acc.bank}</span><br>
                         <b>${acc.number}</b> <small style="color:var(--text-muted);">(${acc.owner})</small>
                     </div>
-                    <button type="button" class="copy-btn" onclick="copyText('${acc.number}')">${t('copy')}</button>
+                    <button type="button" class="copy-btn" onclick="copyText('${acc.number}')">Copy</button>
                 </div>
             `).join('');
         }
 
         function copyText(txt) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(txt).then(() => showToast(`${t('copied')}: ${txt}`, 'green'));
+                navigator.clipboard.writeText(txt).then(() => showToast(`Copied: ${txt}`, 'green'));
             } else {
-                showToast(`${t('copied')}: ${txt}`, 'green');
+                showToast(`Copied: ${txt}`, 'green');
             }
         }
 
@@ -1925,6 +1925,7 @@
 
             const btn = document.getElementById('submitOrderBtn');
             btn.disabled = true;
+            btn.textContent = 'ጥያቄ በመላክ ላይ...';
 
             const pricing = calcPricing(selectedQty, activeCar.price);
             const order = {
@@ -1948,26 +1949,18 @@
             activeCar.pending.push(...selectedNums);
             localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
 
-            // Send in background immediately so it never blocks or freezes
+            // Send in background immediately so it never hangs
             saveRemoteState();
             sendOrderToChannel(order);
 
-            // 4-second countdown (4 -> 3 -> 2 -> 1) then complete immediately
-            let secs = 4;
-            btn.textContent = `በመላክ ላይ... ${secs}`;
-            const sendTimer = setInterval(() => {
-                secs--;
-                if (secs > 0) {
-                    btn.textContent = `በመላክ ላይ... ${secs}`;
-                } else {
-                    clearInterval(sendTimer);
-                    btn.disabled = false;
-                    btn.textContent = t('send_req');
-                    renderCars(currentCat);
-                    showStep(4);
-                    showToast(t('req_sent_title'), 'green');
-                }
-            }, 1000);
+            // Show Pending 24-hour confirmation immediately after brief feedback
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = t('send_req');
+                renderCars(currentCat);
+                showStep(4);
+                showToast(t('req_sent_title'), 'green');
+            }, 600);
         }
 
         function renderMyTickets() {
