@@ -983,9 +983,11 @@
                     <p style="color:var(--gold-bright); font-weight:800; margin-bottom:8px;" data-i18n="pay_info">የክፍያ አካውንቶች</p>
                     <div id="paymentAccountsContainer"></div>
                 </div>
+                <!-- የተላለፈበት ቁጥር ብቻ (Numbers Only) -->
                 <div class="form-group">
-                    <label data-i18n="sender_acc">ገንዘብ የላኩበት ሂሳብ/ስልክ</label>
-                    <input type="text" id="senderAcc" class="form-input" placeholder="09XXXXXXXX / 1000...">
+                    <label data-i18n="sender_acc">ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)</label>
+                    <input type="tel" id="senderAcc" class="form-input" inputmode="numeric" placeholder="09XXXXXXXX / 1000..."
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                 </div>
                 <div class="form-group">
                     <label data-i18n="upload_ss">የክፍያ ማረጋገጫ ስክሪንሹት (ግዴታ ነው)</label>
@@ -1034,6 +1036,7 @@
                     <button class="admin-tab" onclick="switchAdminTab('banks', this)">አካውንቶች</button>
                 </div>
 
+                <!-- አንዱ ከአንዱ በታች (Vertical layout) + የቲኬት ብዛት -->
                 <div id="admin-cars">
                     <div class="form-group"><label>የመኪና ስም</label><input type="text" id="aCarName" class="form-input" placeholder="LEOPARD 8 2025"></div>
                     <div class="form-group"><label>ሞዴል / ቀለም</label><input type="text" id="aCarSub" class="form-input" placeholder="SILVER COLOR"></div>
@@ -1043,12 +1046,11 @@
                         <input type="text" id="aCarImg" class="form-input" placeholder="https://...">
                         <img id="aCarPreview" class="ss-preview" style="display:none;" alt="Car preview">
                     </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <div class="form-group"><label>የቲኬት ዋጋ (ብር)</label><input type="number" id="aCarPrice" class="form-input" value="8000"></div>
-                        <div class="form-group"><label>ቀሪ ቀናት</label><input type="number" id="aCarDays" class="form-input" value="5"></div>
-                        <div class="form-group"><label>የተሸጠ %</label><input type="number" id="aCarPct" class="form-input" value="15"></div>
-                        <div class="form-group"><label>ተሳታፊዎች</label><input type="number" id="aCarUsers" class="form-input" value="120"></div>
-                    </div>
+                    <div class="form-group"><label>የቲኬት ዋጋ (ብር)</label><input type="number" id="aCarPrice" class="form-input" value="8000"></div>
+                    <div class="form-group"><label>የቲኬት ብዛት (ጠቅላላ እጣ)</label><input type="number" id="aCarTotalTickets" class="form-input" value="100"></div>
+                    <div class="form-group"><label>ቀሪ ቀናት</label><input type="number" id="aCarDays" class="form-input" value="5"></div>
+                    <div class="form-group"><label>የተሸጠ %</label><input type="number" id="aCarPct" class="form-input" value="15"></div>
+                    <div class="form-group"><label>ተሳታፊዎች</label><input type="number" id="aCarUsers" class="form-input" value="120"></div>
                     <div class="form-group">
                         <label>ምድብ</label>
                         <select id="aCarCat" class="form-input">
@@ -1094,9 +1096,6 @@
     </div>
 
     <script>
-        // ============================================================
-        // Supabase & Telegram Configuration
-        // ============================================================
         const SUPABASE_URL = "https://jpvlkhwchwmxmuxjudwr.supabase.co/rest/v1/";
         const SUPABASE_KEY = "sb_publishable_vIMw4NXnunzVn3bS2wNwcg_yNo8jaj7";
         const SYSTEM_ID = "0946161962";
@@ -1126,9 +1125,6 @@
             return new Blob([uInt8Array], { type: contentType });
         }
 
-        // ============================================================
-        // Supabase Cloud Sync (ሁሉንም ተጠቃሚዎች በቅጽበት ያገናኛል)
-        // ============================================================
         async function loadRemoteState() {
             try {
                 const res = await fetch(`${SUPABASE_URL}${TABLE_NAME}?id=eq.${STATE_ROW_ID}&select=data`, {
@@ -1209,6 +1205,7 @@
                 `📌 ስም: ${car.name}\n` +
                 `✨ ዝርዝር: ${car.sub}\n` +
                 `💰 የአንድ ቲኬት ዋጋ: ${car.price.toLocaleString()} ብር\n` +
+                `🎫 የቲኬት ብዛት: ${car.totalTickets || 100}\n` +
                 `📊 የተሸጠ: ${car.pct}%\n\n` +
                 `አሁኑኑ ገብተው ቲኬትዎን ይቁረጡ!`;
             try {
@@ -1228,12 +1225,12 @@
             } catch (err) { console.error(err); }
         }
 
-        // Send Accept / Reject notification directly to User's Telegram chat
+        // Send Accept / Reject notification directly to User's Telegram Start Chat
         async function notifyUserTelegram(order, status) {
             if (!order.tgUserId) return;
             const msg = status === 'approved'
                 ? `✅ እንኳን ደስ አለዎት!\n\nየቲኬት ጥያቄዎ ጸድቋል!\n🚗 መኪና: ${order.carName}\n🔢 የተያዙ ቁጥሮች: #${order.nums.join(', #')}\n💰 ዋጋ: ${order.total.toLocaleString()} ብር\n\nመልካም እድል!`
-                : `❌ ጥያቄዎ ውድቅ ሆኗል!\n\n🚗 መኪና: ${order.carName}\n🔢 ቁጥሮች: #${order.nums.join(', #')}\nእባክዎ የክፍያ ስክሪንሹቱን እና ገንዘብ የላኩበትን አካውንት በትክክል አረጋግጠው በድጋሚ ይሞክሩ።`;
+                : `❌ ጥያቄዎ ውድቅ ሆኗል!\n\n🚗 መኪና: ${order.carName}\n🔢 ቁጥሮች: #${order.nums.join(', #')}\nእባክዎ የክፍያ ስክሪንሹቱን እና ገንዘብ የላኩበትን ቁጥር በትክክል አረጋግጠው በድጋሚ ይሞክሩ።`;
             try {
                 await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
                     method: 'POST',
@@ -1250,6 +1247,7 @@
                 sub: 'SILVER COLOR • 19 Gech Mekina Ekub',
                 img: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
                 price: 8000,
+                totalTickets: 100,
                 daysLeft: 5,
                 pct: 48,
                 participants: 420,
@@ -1264,6 +1262,7 @@
                 sub: 'WHITE • 20 Gech Mekina Ekub',
                 img: 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=800&q=80',
                 price: 5000,
+                totalTickets: 100,
                 daysLeft: 12,
                 pct: 28,
                 participants: 215,
@@ -1354,7 +1353,7 @@
                 save: 'መረጃ አስቀምጥ', winners: '🔔 አሸናፊዎች', ticket_qty: 'የቲኬት ብዛት',
                 leg_free: 'ያልተያዘ', leg_sel: 'የተመረጠ', leg_taken: 'የተያዘ',
                 finish_continue: 'ጨርስና ቀጥል', back: 'ተመለስ', continue: 'ቀጥል',
-                pay_info: 'የክፍያ አካውንቶች', sender_acc: 'ገንዘብ የላኩበት ሂሳብ/ስልክ',
+                pay_info: 'የክፍያ አካውንቶች', sender_acc: 'ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)',
                 upload_ss: 'የክፍያ ማረጋገጫ ስክሪንሹት (ግዴታ ነው)', send_req: 'ጥያቄ ላክ', buy_btn: 'ቲኬት ይግዙ'
             },
             om: {
@@ -1364,7 +1363,7 @@
                 save: 'Olkaa\'i', winners: '🔔 Injifattoota', ticket_qty: 'Baay\'ina Tikkeettii',
                 leg_free: 'Hin qabamne', leg_sel: 'Filatame', leg_taken: 'Qabameera',
                 finish_continue: 'Xumuriitii Itti Fufi', back: 'Deebi\'i', continue: 'Itti Fufi',
-                pay_info: 'Herrega Kaffaltii', sender_acc: 'Herrega irraa ergame',
+                pay_info: 'Herrega Kaffaltii', sender_acc: 'Lakkoofsa irraa ergame',
                 upload_ss: 'Iskiriinshuutii Kaffaltii (Dirqama)', send_req: 'Gaaffii Ergi', buy_btn: 'Tikkeettii Biti'
             },
             en: {
@@ -1374,7 +1373,7 @@
                 save: 'Save Info', winners: '🔔 Winners', ticket_qty: 'Ticket Quantity',
                 leg_free: 'Available', leg_sel: 'Selected', leg_taken: 'Taken',
                 finish_continue: 'Finish & Continue', back: 'Back', continue: 'Continue',
-                pay_info: 'Payment Accounts', sender_acc: 'Sender Account/Phone',
+                pay_info: 'Payment Accounts', sender_acc: 'Sender Number (Numbers only)',
                 upload_ss: 'Payment Screenshot (Required)', send_req: 'Submit Request', buy_btn: 'Buy Ticket'
             }
         };
@@ -1510,8 +1509,9 @@
 
         function renderTicketGrid() {
             const grid = document.getElementById('ticketGrid');
+            const totalT = Number(activeCar.totalTickets) || 100;
             let html = '';
-            for (let i = 1; i <= 100; i++) {
+            for (let i = 1; i <= totalT; i++) {
                 const isTaken = activeCar.taken.includes(i);
                 const isPending = activeCar.pending.includes(i);
                 const isSel = selectedNums.includes(i);
@@ -1537,8 +1537,9 @@
         }
 
         function autoPick() {
+            const totalT = Number(activeCar.totalTickets) || 100;
             const available = [];
-            for (let i = 1; i <= 100; i++) {
+            for (let i = 1; i <= totalT; i++) {
                 if (!activeCar.taken.includes(i) && !activeCar.pending.includes(i)) available.push(i);
             }
             selectedNums = [];
@@ -1615,11 +1616,10 @@
 
         async function submitOrder() {
             const sender = document.getElementById('senderAcc').value.trim();
-            if (!sender) {
-                showToast('እባክዎ ገንዘብ የላኩበትን ሂሳብ ወይም ስልክ ያስገቡ!', 'red');
+            if (!sender || !/^[0-9]+$/.test(sender)) {
+                showToast('እባክዎ ገንዘብ የላኩበትን ቁጥር ብቻ ያስገቡ!', 'red');
                 return;
             }
-            // ስክሪንሹት ግዴታ ነው
             if (!currentScreenshotBase64) {
                 showToast('እባክዎ መጀመሪያ የክፍያ ስክሪንሹት ፎቶ ይምረጡ!', 'red');
                 return;
@@ -1708,13 +1708,10 @@
         function openNotifications() { document.getElementById('notifModal').classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-        // ============================================================
-        // Strictly Private Admin Trigger (0946161962 ONLY)
-        // ============================================================
         let adminClicks = 0;
         let clickTimer = null;
         document.getElementById('adminTrigger').addEventListener('click', () => {
-            if (state.user.phone !== SYSTEM_ID) return; // ሌላ ስልክ ከሆነ ምንም አያሳይም!
+            if (state.user.phone !== SYSTEM_ID) return;
             adminClicks++;
             clearTimeout(clickTimer);
             clickTimer = setTimeout(() => adminClicks = 0, 2200);
@@ -1769,6 +1766,7 @@
             const name = document.getElementById('aCarName').value.trim();
             if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
             const imgSrc = adminCarFileBase64 || document.getElementById('aCarImg').value.trim() || 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80';
+            const totalTickets = Number(document.getElementById('aCarTotalTickets').value) || 100;
 
             if (editingCarId) {
                 const c = state.cars.find(x => x.id === editingCarId);
@@ -1777,6 +1775,7 @@
                     c.sub = document.getElementById('aCarSub').value.trim() || c.sub;
                     if (adminCarFileBase64 || document.getElementById('aCarImg').value.trim()) c.img = imgSrc;
                     c.price = Number(document.getElementById('aCarPrice').value) || c.price;
+                    c.totalTickets = totalTickets;
                     c.daysLeft = Number(document.getElementById('aCarDays').value) || c.daysLeft;
                     c.pct = Number(document.getElementById('aCarPct').value) || c.pct;
                     c.participants = Number(document.getElementById('aCarUsers').value) || c.participants;
@@ -1792,6 +1791,7 @@
                     sub: document.getElementById('aCarSub').value.trim() || 'NEW MODEL',
                     img: imgSrc,
                     price: Number(document.getElementById('aCarPrice').value) || 8000,
+                    totalTickets: totalTickets,
                     daysLeft: Number(document.getElementById('aCarDays').value) || 5,
                     pct: Number(document.getElementById('aCarPct').value) || 0,
                     participants: Number(document.getElementById('aCarUsers').value) || 0,
@@ -1822,7 +1822,7 @@
                 <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                     <div>
                         <b>${c.name}</b>
-                        <div style="font-size:11px; color:var(--text-muted);">${c.price.toLocaleString()} ብር • ${c.pct}% ተሸጧል</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${c.price.toLocaleString()} ብር • ${c.totalTickets || 100} እጣ • ${c.pct}% ተሸጧል</div>
                     </div>
                     <div style="display:flex; gap:6px;">
                         <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:11px;" onclick="editAdminCar('${c.id}')">Edit</button>
@@ -1840,6 +1840,7 @@
             document.getElementById('aCarSub').value = c.sub;
             document.getElementById('aCarImg').value = c.img.startsWith('data:') ? '' : c.img;
             document.getElementById('aCarPrice').value = c.price;
+            document.getElementById('aCarTotalTickets').value = c.totalTickets || 100;
             document.getElementById('aCarDays').value = c.daysLeft;
             document.getElementById('aCarPct').value = c.pct;
             document.getElementById('aCarUsers').value = c.participants;
@@ -1958,7 +1959,6 @@
             }
         }
 
-        // Initialize & Auto-Sync every 5 seconds so Posts/Deletes/Updates show everywhere
         changeLanguage(currentLang);
         loadRemoteState();
         setInterval(loadRemoteState, 5000);
