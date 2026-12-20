@@ -620,7 +620,19 @@
             border: 1px solid var(--border);
             padding: 12px 14px;
             border-radius: 14px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
+        }
+
+        .promo-banner {
+            background: rgba(6, 78, 59, 0.45);
+            border: 1px dashed var(--green);
+            color: #a7f3d0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
         }
 
         .qty-controls {
@@ -791,7 +803,7 @@
 
     <div id="statusToast" class="status-toast"></div>
 
-    <!-- ONBOARDING OVERLAY -->
+    <!-- ONBOARDING OVERLAY: Step 1 Language, Step 2 Direct Telegram Share Contact ONLY -->
     <div id="onboarding" class="onboarding-overlay" style="display:none;">
         <div class="onboard-card" id="onboardStepLang">
             <div style="font-size:44px; margin-bottom:10px;">🏆</div>
@@ -804,14 +816,9 @@
 
         <div class="onboard-card" id="onboardStepContact" style="display:none;">
             <div style="font-size:44px; margin-bottom:10px;">📱</div>
-            <h3 style="color:var(--gold-bright); margin-bottom:8px;" data-i18n="verify_phone">ስልክ ቁጥር ያረጋግጡ</h3>
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;" data-i18n="verify_phone_sub">ከቴሌግራም ጋር ለመገናኘትና ቲኬትዎን ለመያዝ ስልክ ቁጥርዎን ያጋሩ።</p>
-            <button class="btn btn-full" style="margin-bottom:10px;" onclick="shareTelegramContact()">📲 Share Contact</button>
-            <div style="font-size:11px; color:var(--text-muted); margin:10px 0;" data-i18n="or_manual">ወይም በእጅ ያስገቡ</div>
-            <input type="text" id="onboardName" class="form-input" placeholder="ሙሉ ስም" style="margin-bottom:8px;">
-            <input type="tel" id="onboardPhone" class="form-input" maxlength="10" placeholder="09XXXXXXXX"
-                   oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" style="margin-bottom:12px;">
-            <button class="btn btn-green btn-full" onclick="finishOnboardingManual()" data-i18n="continue">ቀጥል</button>
+            <h3 style="color:var(--gold-bright); margin-bottom:8px;" data-i18n="share_contact_title">Share Contact</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;" data-i18n="share_contact_sub">ከቴሌግራም ጋር ለመገናኘት ከታች ያለውን Share Contact ይጫኑ።</p>
+            <button class="btn btn-green btn-full" onclick="shareTelegramContact()">📲 Share Contact</button>
         </div>
     </div>
 
@@ -853,13 +860,13 @@
         <section id="view-tickets" class="view">
             <h3 style="margin-bottom: 12px; font-size:18px;" data-i18n="my_tickets_title">ቲኬቶቼ</h3>
             <div class="form-group">
-                <input type="text" id="searchPhone" class="form-input" maxlength="10" placeholder="ስልክ ቁጥር ያስገቡ (ምሳሌ: 0946...)"
+                <input type="text" id="searchPhone" class="form-input" maxlength="10" placeholder="09XXXXXXXX"
                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10); renderMyTickets();">
             </div>
             <div class="stats-grid">
-                <div class="stat-card"><b id="statActive">0</b><small>Active</small></div>
-                <div class="stat-card"><b id="statPending">0</b><small>Pending</small></div>
-                <div class="stat-card"><b id="statTotal">0</b><small>Total</small></div>
+                <div class="stat-card"><b id="statActive">0</b><small data-i18n="stat_active">Active</small></div>
+                <div class="stat-card"><b id="statPending">0</b><small data-i18n="stat_pending">Pending</small></div>
+                <div class="stat-card"><b id="statTotal">0</b><small data-i18n="stat_total">Total</small></div>
             </div>
             <div id="myTicketsList"></div>
         </section>
@@ -867,11 +874,11 @@
         <section id="view-profile" class="view">
             <div class="car-card" style="padding: 22px 18px; text-align: center;">
                 <div style="font-size: 52px; margin-bottom: 10px;">👤</div>
-                <h3 id="profileName" style="font-size:19px;">ተጠቃሚ</h3>
-                <p id="profilePhone" style="color: var(--gold); margin: 6px 0 18px; font-weight:700;">ስልክ አልተመዘገበም</p>
+                <h3 id="profileName" style="font-size:19px;">-</h3>
+                <p id="profilePhone" style="color: var(--gold); margin: 6px 0 18px; font-weight:700;">-</p>
                 <div class="form-group" style="text-align: left;">
                     <label data-i18n="full_name">ሙሉ ስም</label>
-                    <input type="text" id="userNameInput" class="form-input" placeholder="ስምዎን ያስገቡ">
+                    <input type="text" id="userNameInput" class="form-input" placeholder="ሙሉ ስም">
                 </div>
                 <div class="form-group" style="text-align: left;">
                     <label data-i18n="phone_number">ስልክ ቁጥር</label>
@@ -890,7 +897,7 @@
         <nav class="bottom-nav">
             <button class="nav-item active" onclick="switchView('home', this)">
                 <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-                <span data-i18n="nav_home">Home</span>
+                <span data-i18n="nav_home">መነሻ</span>
             </button>
             <button class="nav-item" onclick="switchView('tickets', this)">
                 <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
@@ -923,6 +930,8 @@
             </div>
 
             <div id="step1">
+                <div class="promo-banner" data-i18n="promo_4_plus_1">🎁 4 ትኬት የቆረጠ 1 ትኬት ነፃ ያገኛል!</div>
+
                 <div class="qty-box">
                     <div>
                         <small style="color:var(--text-muted);" data-i18n="ticket_qty">የቲኬት ብዛት</small>
@@ -939,7 +948,7 @@
                 <div class="legend">
                     <span><i class="dot" style="background:#1c202a; border:1px solid #2d3342;"></i> <span data-i18n="leg_free">ያልተያዘ</span></span>
                     <span><i class="dot" style="background:var(--green);"></i> <span data-i18n="leg_sel">የተመረጠ</span></span>
-                    <span><i class="dot" style="background:#4a3508;"></i> Pending</span>
+                    <span><i class="dot" style="background:#4a3508;"></i> <span data-i18n="leg_pending">በመጠባበቅ ላይ</span></span>
                     <span><i class="dot" style="background:var(--red);"></i> <span data-i18n="leg_taken">የተያዘ</span></span>
                 </div>
 
@@ -961,10 +970,10 @@
                 </div>
                 <div class="form-group">
                     <label data-i18n="full_name">ሙሉ ስም</label>
-                    <input type="text" id="buyName" class="form-input" placeholder="ሙሉ ስምዎን ያስገቡ">
+                    <input type="text" id="buyName" class="form-input" placeholder="ሙሉ ስም">
                 </div>
                 <div class="form-group">
-                    <label data-i18n="phone_number">ስልክ ቁጥር (10 አሃዝ - 09/07)</label>
+                    <label data-i18n="phone_number">ስልክ ቁጥር</label>
                     <input type="tel" id="buyPhone" class="form-input" maxlength="10" placeholder="09XXXXXXXX"
                            oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
                 </div>
@@ -1131,7 +1140,6 @@
         const tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
 
-        // Auto-calculate participants from totalTickets and pct
         function autoCalcParticipants() {
             const total = Math.max(0, Number(document.getElementById('aCarTotalTickets').value) || 0);
             const pct = Math.min(100, Math.max(0, Number(document.getElementById('aCarPct').value) || 0));
@@ -1211,7 +1219,7 @@
                     if (Array.isArray(remote.notifications)) state.notifications = remote.notifications;
                     if (Array.isArray(remote.tgUsers)) state.tgUsers = remote.tgUsers;
                     ensurePercentTickets();
-                    localStorage.setItem('gf_ekub_v7', JSON.stringify(state));
+                    localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
                     renderCars(currentCat);
                     renderNotifications();
                     if (document.getElementById('view-tickets').classList.contains('active')) renderMyTickets();
@@ -1283,6 +1291,7 @@
                 `💰 የአንድ ቲኬት ዋጋ: ${car.price.toLocaleString()} ብር\n` +
                 `🎫 የቲኬት ብዛት: ${car.totalTickets || 100}\n` +
                 `📊 የተሸጠ: ${car.pct}%\n\n` +
+                `🎁 4 ትኬት የቆረጠ 1 ትኬት ነፃ ያገኛል!\n` +
                 `አሁኑኑ ገብተው ቲኬትዎን ይቁረጡ!`;
             try {
                 if (car.img && car.img.startsWith('data:')) {
@@ -1380,7 +1389,7 @@
         ];
 
         let state = null;
-        try { state = JSON.parse(localStorage.getItem('gf_ekub_v7')); } catch (e) { state = null; }
+        try { state = JSON.parse(localStorage.getItem('gf_ekub_v8')); } catch (e) { state = null; }
 
         if (!state || !state.cars) {
             state = {
@@ -1410,7 +1419,7 @@
         }
 
         function saveState(syncCloud = true) {
-            localStorage.setItem('gf_ekub_v7', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             if (syncCloud) saveRemoteState();
         }
 
@@ -1425,45 +1434,43 @@
             saveState(false);
             document.getElementById('onboardStepLang').style.display = 'none';
             document.getElementById('onboardStepContact').style.display = 'block';
-            if (state.user.name) document.getElementById('onboardName').value = state.user.name;
         }
 
+        // Direct Telegram Share Contact ONLY (goes straight into the app)
         function shareTelegramContact() {
             if (tg && tg.requestContact) {
-                tg.requestContact((shared) => {
-                    if (shared && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                        const u = tg.initDataUnsafe.user;
-                        state.user.name = [u.first_name, u.last_name].filter(Boolean).join(' ');
+                tg.requestContact((shared, res) => {
+                    if (shared) {
+                        const contact = (res && res.responseUnsafe && res.responseUnsafe.contact) ? res.responseUnsafe.contact : null;
+                        if (contact) {
+                            if (contact.phone_number) {
+                                let p = String(contact.phone_number).replace(/[^0-9]/g, '');
+                                if (p.startsWith('251')) p = '0' + p.slice(3);
+                                state.user.phone = p.slice(0, 10);
+                            }
+                            const fn = [contact.first_name, contact.last_name].filter(Boolean).join(' ');
+                            if (fn) state.user.name = fn;
+                        }
+                        state.onboarded = true;
+                        saveState(false);
+                        document.getElementById('onboarding').style.display = 'none';
                     }
-                    state.onboarded = true;
-                    saveState(false);
-                    document.getElementById('onboarding').style.display = 'none';
                 });
             } else {
-                showToast(t('err_manual_contact'), 'red');
+                state.onboarded = true;
+                saveState(false);
+                document.getElementById('onboarding').style.display = 'none';
             }
         }
 
-        function finishOnboardingManual() {
-            const name = document.getElementById('onboardName').value.trim();
-            const phone = document.getElementById('onboardPhone').value.trim();
-            if (!name || !/^(09|07)\d{8}$/.test(phone)) {
-                return showToast(t('err_phone_name'), 'red');
-            }
-            state.user = { name, phone };
-            state.onboarded = true;
-            saveState(false);
-            document.getElementById('onboarding').style.display = 'none';
-        }
-
-        // Complete translations for Amharic, Afaan Oromo, and English
+        // Clean, separated translations (no Oromo leaking into Amharic)
         const i18n = {
             am: {
                 cat_all: 'ሁሉም', cat_popular: 'ተወዳጅ', cat_new: 'አዲስ',
-                nav_home: 'Home', nav_tickets: 'ቲኬቶቼ', nav_profile: 'መገለጫ',
+                nav_home: 'መነሻ', nav_tickets: 'ቲኬቶቼ', nav_profile: 'መገለጫ',
                 my_tickets_title: 'ቲኬቶቼ', full_name: 'ሙሉ ስም', phone_number: 'ስልክ ቁጥር',
                 save: 'መረጃ አስቀምጥ', ticket_qty: 'የቲኬት ብዛት',
-                leg_free: 'ያልተያዘ', leg_sel: 'የተመረጠ', leg_taken: 'የተያዘ',
+                leg_free: 'ያልተያዘ', leg_sel: 'የተመረጠ', leg_pending: 'በመጠባበቅ ላይ', leg_taken: 'የተያዘ',
                 auto_pick: '⚡ ፈጣን ምርጫ', finish_continue: 'ጨርስና ቀጥል',
                 back: 'ተመለስ', continue: 'ቀጥል', ok: 'እሺ',
                 pay_info: 'የክፍያ አካውንቶች', sender_acc: 'ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)',
@@ -1474,8 +1481,10 @@
                 currency: 'ብር', copy: 'ኮፒ', copied: 'ኮፒ ተደርጓል',
                 notif_title: '🔔 ማሳወቂያዎች', no_notif: 'ምንም ማሳወቂያ የለም።',
                 no_tickets: 'ምንም ቲኬት አልተገኘም።', status_approved: '✅ ጸድቋል', status_pending: '⏳ በመጠባበቅ ላይ',
-                verify_phone: 'ስልክ ቁጥር ያረጋግጡ', verify_phone_sub: 'ከቴሌግራም ጋር ለመገናኘትና ቲኬትዎን ለመያዝ ስልክ ቁጥርዎን ያጋሩ።',
-                or_manual: 'ወይም በእጅ ያስገቡ',
+                stat_active: 'የጸደቀ', stat_pending: 'በመጠባበቅ ላይ', stat_total: 'ጠቅላላ',
+                share_contact_title: 'ስልክ ቁጥር ያጋሩ',
+                share_contact_sub: 'ከቴሌግራም ጋር ለመገናኘት ከታች ያለውን Share Contact ይጫኑ።',
+                promo_4_plus_1: '🎁 4 ትኬት የቆረጠ 1 ትኬት ነፃ ያገኛል!',
                 lbl_car: 'መኪና:', lbl_nums: 'የተመረጡ ቁጥሮች:', lbl_free: 'ነፃ ትኬት:', lbl_total: 'ጠቅላላ ዋጋ:',
                 req_sent_title: 'ጥያቄው በተሳካ ሁኔታ ተልኳል!',
                 req_sent_sub: 'ስክሪንሹትዎ ተልኳል። በአድሚን እስከሚረጋገጥ እስከ 24 ሰዓት ሊፈጅ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።',
@@ -1483,14 +1492,14 @@
                 select_more: 'እባክዎ {n} ተጨማሪ ቁጥር ይምረጡ',
                 enough_selected: '✅ በቂ ቁጥሮች መርጠዋል! «ጨርስና ቀጥል» ይጫኑ',
                 err_phone_name: 'እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!',
-                err_manual_contact: 'እባክዎ ስም እና ስልክ ቁጥር ከታች ያስገቡ!'
+                err_max_qty: 'ከ {n} ቁጥር በላይ መምረጥ አይችሉም!'
             },
             om: {
                 cat_all: 'Hunda', cat_popular: 'Jaalatamaa', cat_new: 'Haaraa',
                 nav_home: 'Mana', nav_tickets: 'Tikkeettii koo', nav_profile: 'Piroofaayilii',
                 my_tickets_title: 'Tikkeettii Koo', full_name: 'Maqaa Guutuu', phone_number: 'Lakkoofsa Bilbilaa',
                 save: 'Olkaa\'i', ticket_qty: 'Baay\'ina Tikkeettii',
-                leg_free: 'Hin qabamne', leg_sel: 'Filatame', leg_taken: 'Qabameera',
+                leg_free: 'Hin qabamne', leg_sel: 'Filatame', leg_pending: 'Eeggachaa', leg_taken: 'Qabameera',
                 auto_pick: '⚡ Filannoo Ariifataa', finish_continue: 'Xumuriitii Itti Fufi',
                 back: 'Deebi\'i', continue: 'Itti Fufi', ok: 'Tole',
                 pay_info: 'Herrega Kaffaltii', sender_acc: 'Lakkoofsa irraa ergame (Lakkoofsa qofa)',
@@ -1501,8 +1510,10 @@
                 currency: 'Birrii', copy: 'Koppii', copied: 'Koppii ta\'eera',
                 notif_title: '🔔 Beeksisawwan', no_notif: 'Beeksisni hin jiru.',
                 no_tickets: 'Tikkeettiin hin argamne.', status_approved: '✅ Mirkanaa\'eera', status_pending: '⏳ Eeggachaa jira',
-                verify_phone: 'Lakkoofsa Bilbilaa Mirkaneessi', verify_phone_sub: 'Telegiraamii waliin walqunnamuuf lakkoofsa bilbilaa keessan qoodaa.',
-                or_manual: 'Yookiin harkaan galchaa',
+                stat_active: 'Mirkanaa\'e', stat_pending: 'Eeggachaa', stat_total: 'Waliigala',
+                share_contact_title: 'Share Contact',
+                share_contact_sub: 'Telegiraamii waliin walqunnamuuf Share Contact tuqaa.',
+                promo_4_plus_1: '🎁 Tikkeettii 4 kan bite 1 bilisaan argata!',
                 lbl_car: 'Konkolaataa:', lbl_nums: 'Lakkoofsota filataman:', lbl_free: 'Tikkeettii Bilisaa:', lbl_total: 'Gatii Waliigalaa:',
                 req_sent_title: 'Gaaffiin keessan milkaa\'inaan ergameera!',
                 req_sent_sub: 'Iskiriinshuutiin ergameera. Hanga adimin mirkaneessutti hanga sa\'aatii 24 fudhachuu danda\'a, obsaan eegaa.',
@@ -1510,14 +1521,14 @@
                 select_more: 'Maaloo lakkoofsa dabalataa {n} filadhaa',
                 enough_selected: '✅ Lakkoofsi ga\'aan filatameera! «Xumuriitii Itti Fufi» tuqaa',
                 err_phone_name: 'Maaloo maqaa guutuu fi lakkoofsa bilbilaa dijiitii 10 (09/07...) galchaa!',
-                err_manual_contact: 'Maaloo maqaa fi lakkoofsa bilbilaa armaan gaditti galchaa!'
+                err_max_qty: 'Lakkoofsa {n} ol filachuu hin dandeessan!'
             },
             en: {
                 cat_all: 'All', cat_popular: 'Popular', cat_new: 'New',
                 nav_home: 'Home', nav_tickets: 'My Tickets', nav_profile: 'Profile',
                 my_tickets_title: 'My Tickets', full_name: 'Full Name', phone_number: 'Phone Number',
                 save: 'Save Info', ticket_qty: 'Ticket Quantity',
-                leg_free: 'Available', leg_sel: 'Selected', leg_taken: 'Taken',
+                leg_free: 'Available', leg_sel: 'Selected', leg_pending: 'Pending', leg_taken: 'Taken',
                 auto_pick: '⚡ Quick Pick', finish_continue: 'Finish & Continue',
                 back: 'Back', continue: 'Continue', ok: 'OK',
                 pay_info: 'Payment Accounts', sender_acc: 'Sender Number (Numbers only)',
@@ -1528,8 +1539,10 @@
                 currency: 'ETB', copy: 'Copy', copied: 'Copied',
                 notif_title: '🔔 Notifications', no_notif: 'No notifications yet.',
                 no_tickets: 'No tickets found.', status_approved: '✅ Approved', status_pending: '⏳ Pending',
-                verify_phone: 'Verify Phone Number', verify_phone_sub: 'Share your phone number to connect with Telegram and hold your tickets.',
-                or_manual: 'Or enter manually',
+                stat_active: 'Active', stat_pending: 'Pending', stat_total: 'Total',
+                share_contact_title: 'Share Contact',
+                share_contact_sub: 'Tap Share Contact below to connect with Telegram.',
+                promo_4_plus_1: '🎁 Buy 4 Tickets, Get 1 Free!',
                 lbl_car: 'Car:', lbl_nums: 'Selected Numbers:', lbl_free: 'Free Ticket:', lbl_total: 'Total Price:',
                 req_sent_title: 'Request Submitted Successfully!',
                 req_sent_sub: 'Your screenshot has been sent. Please wait up to 24 hours for admin verification.',
@@ -1537,23 +1550,26 @@
                 select_more: 'Please select {n} more number(s)',
                 enough_selected: '✅ Enough numbers selected! Tap Finish & Continue',
                 err_phone_name: 'Please enter your full name and a 10-digit phone number (09/07...)!',
-                err_manual_contact: 'Please enter your name and phone number below!'
+                err_max_qty: 'You cannot select more than {n} number(s)!'
             }
         };
 
-        let currentLang = state.lang || 'am';
+        let currentLang = (state.lang && i18n[state.lang]) ? state.lang : 'am';
         function t(key) {
             return (i18n[currentLang] && i18n[currentLang][key]) || i18n.am[key] || key;
         }
 
         function changeLanguage(lang) {
+            if (!i18n[lang]) lang = 'am';
             currentLang = lang;
             state.lang = lang;
             document.documentElement.lang = lang;
+            const sel = document.getElementById('langSelect');
+            if (sel) sel.value = lang;
             saveState(false);
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
+                if (i18n[lang][key]) el.textContent = i18n[lang][key];
             });
             renderCars(currentCat);
             renderNotifications();
@@ -1578,7 +1594,6 @@
             renderCars(cat);
         }
 
-        // Featured (popular) cars ALWAYS appear FIRST when viewing 'all'
         function renderCars(cat) {
             const list = document.getElementById('carsList');
             let filtered = cat === 'all' ? [...state.cars] : state.cars.filter(c => c.cat === cat);
@@ -1690,7 +1705,6 @@
             }
         }
 
-        // Buy 4, Get 1 Free calculation
         function calcPricing(qty, unitPrice) {
             const freeTickets = Math.floor(qty / 4);
             const paidQty = qty - freeTickets;
@@ -1746,7 +1760,7 @@
                 selectedNums = selectedNums.filter(n => n !== num);
             } else {
                 if (selectedNums.length < selectedQty) selectedNums.push(num);
-                else showToast(`ከ ${selectedQty} ቁጥር በላይ መምረጥ አይችሉም!`, 'red');
+                else showToast(t('err_max_qty').replace('{n}', selectedQty), 'red');
             }
             updateQtyUI();
             renderTicketGrid();
@@ -2060,7 +2074,7 @@
         async function deleteAdminNotif(id) {
             state.notifications = state.notifications.filter(n => n.id !== id);
             await saveRemoteState();
-            localStorage.setItem('gf_ekub_v7', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderNotifications();
             renderAdminNotifs();
             showToast('ማስታወቂያው ተሰርዟል!', 'red');
@@ -2160,7 +2174,7 @@
         async function deleteAdminCar(id) {
             state.cars = state.cars.filter(c => c.id !== id);
             await saveRemoteState();
-            localStorage.setItem('gf_ekub_v7', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderCars(currentCat);
             renderAdminCars();
             showToast('መኪናው ከሁሉም ሰው ተሰርዟል!', 'red');
@@ -2196,7 +2210,7 @@
         async function deleteAdminBank(id) {
             state.accounts = state.accounts.filter(a => a.id !== id);
             await saveRemoteState();
-            localStorage.setItem('gf_ekub_v7', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderAdminBanks();
             showToast('አካውንቱ ተሰርዟል!', 'red');
         }
@@ -2246,7 +2260,7 @@
         async function deleteAdminOrder(orderId) {
             state.orders = state.orders.filter(o => o.id !== orderId);
             await saveRemoteState();
-            localStorage.setItem('gf_ekub_v7', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v8', JSON.stringify(state));
             renderAdminOrders();
             showToast('ጥያቄው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
