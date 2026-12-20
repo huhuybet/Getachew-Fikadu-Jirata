@@ -763,18 +763,20 @@
             display: flex;
             gap: 6px;
             margin-bottom: 14px;
+            overflow-x: auto;
         }
 
         .admin-tab {
             flex: 1;
             padding: 9px 6px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             border-radius: 10px;
             background: var(--bg-main);
             color: var(--text-muted);
             border: 1px solid var(--border);
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .admin-tab.active {
@@ -907,16 +909,7 @@
                 <h3 data-i18n="winners">🔔 አሸናፊዎች</h3>
                 <button class="close-btn" onclick="closeModal('notifModal')">×</button>
             </div>
-            <div id="notifList">
-                <div class="ticket-item">
-                    <b style="color: var(--gold);">🏆 የ1ኛ ዙር አሸናፊ</b>
-                    <p style="margin-top:4px; color:var(--text-muted);">እንኳን ደስ አለዎት! አቶ አበበ ከበደ (ቲኬት #045) የ2025 Toyota Hilux አሸናፊ ሆነዋል።</p>
-                </div>
-                <div class="ticket-item">
-                    <b style="color: var(--green);">🎉 አዲስ መኪና ተለቋል</b>
-                    <p style="margin-top:4px; color:var(--text-muted);">Leopard 8 2025 Model እቁብ ተጀምሯል። አሁኑኑ ቲኬትዎን ይቁረጡ!</p>
-                </div>
-            </div>
+            <div id="notifList"></div>
         </div>
     </div>
 
@@ -1032,9 +1025,11 @@
                 <div class="admin-tabs">
                     <button class="admin-tab active" onclick="switchAdminTab('cars', this)">መኪና ፖስት</button>
                     <button class="admin-tab" onclick="switchAdminTab('orders', this)">ጥያቄዎች</button>
+                    <button class="admin-tab" onclick="switchAdminTab('notifs', this)">ኖቲፊኬሽን</button>
                     <button class="admin-tab" onclick="switchAdminTab('banks', this)">አካውንቶች</button>
                 </div>
 
+                <!-- Cars Tab -->
                 <div id="admin-cars">
                     <div class="form-group"><label>የመኪና ስም</label><input type="text" id="aCarName" class="form-input" placeholder="LEOPARD 8 2025"></div>
                     <div class="form-group"><label>ሞዴል / ቀለም</label><input type="text" id="aCarSub" class="form-input" placeholder="SILVER COLOR"></div>
@@ -1047,7 +1042,7 @@
                     <div class="form-group"><label>የቲኬት ዋጋ (ብር)</label><input type="number" id="aCarPrice" class="form-input" value="8000"></div>
                     <div class="form-group"><label>የቲኬት ብዛት (ጠቅላላ እጣ)</label><input type="number" id="aCarTotalTickets" class="form-input" value="100"></div>
                     <div class="form-group"><label>ቀሪ ቀናት</label><input type="number" id="aCarDays" class="form-input" value="5"></div>
-                    <div class="form-group"><label>የተሸጠ %</label><input type="number" id="aCarPct" class="form-input" value="20"></div>
+                    <div class="form-group"><label>የተሸጠ % (በትክክል ቀይ ያደርጋል)</label><input type="number" id="aCarPct" class="form-input" value="15"></div>
                     <div class="form-group"><label>ተሳታፊዎች</label><input type="number" id="aCarUsers" class="form-input" value="120"></div>
                     <div class="form-group">
                         <label>ምድብ</label>
@@ -1063,10 +1058,37 @@
                     <div id="adminCarsList"></div>
                 </div>
 
+                <!-- Orders Tab -->
                 <div id="admin-orders" style="display:none;">
                     <div id="adminOrdersList"></div>
                 </div>
 
+                <!-- Notifications Tab (Photo Picker + Car Name + Broadcast to Telegram) -->
+                <div id="admin-notifs" style="display:none;">
+                    <div class="form-group">
+                        <label>ርዕስ (ምሳሌ፡ አዲስ መኪና / አሸናፊ)</label>
+                        <input type="text" id="aNotifTitle" class="form-input" placeholder="🎉 አዲስ መኪና ተለቋል!">
+                    </div>
+                    <div class="form-group">
+                        <label>የመኪና ስም (አማራጭ)</label>
+                        <input type="text" id="aNotifCar" class="form-input" placeholder="LEOPARD 8 2025">
+                    </div>
+                    <div class="form-group">
+                        <label>ዝርዝር መልእክት</label>
+                        <textarea id="aNotifBody" class="form-input" rows="3" placeholder="መልእክትዎን እዚህ ይጻፉ..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>ፎቶ ከጋለሪ ይምረጡ (አማራጭ)</label>
+                        <input type="file" id="aNotifFile" accept="image/*" class="form-input" onchange="previewAdminNotifFile(this)">
+                        <img id="aNotifPreview" class="ss-preview" style="display:none;" alt="Notification preview">
+                    </div>
+                    <button type="button" class="btn btn-full btn-green" onclick="adminSendNotification()">ኖቲፊኬሽን ላክና ቴሌግራም ላይ ፖስት አድርግ</button>
+
+                    <h4 style="color:var(--gold-bright); margin:18px 0 10px; font-size:14px;">የተላኩ ኖቲፊኬሽኖች</h4>
+                    <div id="adminNotifsList"></div>
+                </div>
+
+                <!-- Banks Tab -->
                 <div id="admin-banks" style="display:none;">
                     <div class="form-group"><label>የባንክ / አካውንት ስም (የፈለጉትን ይጻፉ)</label><input type="text" id="aBankName" class="form-input" placeholder="ምሳሌ: CBE, Telebirr, Awash..."></div>
                     <div class="form-group"><label>አካውንት ቁጥር / ስልክ</label><input type="text" id="aBankNum" class="form-input" placeholder="1000... / 09..."></div>
@@ -1123,39 +1145,25 @@
             return new Blob([uInt8Array], { type: contentType });
         }
 
-        // Generate scattered (ዝብርቅርቅ) Taken (red) based on % and a few Pending (yellow)
-        function generatePercentTickets(totalTickets, pct, existingTaken = [], existingPending = []) {
+        // Exact percentage calculator: e.g., 100 tickets & 15% => EXACTLY 15 red (taken) scattered randomly
+        function generatePercentTickets(totalTickets, pct) {
             const total = Math.max(1, Number(totalTickets) || 100);
-            const targetTaken = Math.min(total, Math.max(0, Math.round((total * (Number(pct) || 0)) / 100)));
+            const safePct = Math.min(100, Math.max(0, Number(pct) || 0));
+            const targetTaken = Math.round((total * safePct) / 100);
 
-            const takenSet = new Set(existingTaken.filter(n => n >= 1 && n <= total));
-            const pendingSet = new Set(existingPending.filter(n => n >= 1 && n <= total && !takenSet.has(n)));
-
-            // Available pool shuffled randomly (Fisher-Yates)
             const pool = [];
-            for (let i = 1; i <= total; i++) {
-                if (!takenSet.has(i) && !pendingSet.has(i)) pool.push(i);
-            }
+            for (let i = 1; i <= total; i++) pool.push(i);
             for (let i = pool.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pool[i], pool[j]] = [pool[j], pool[i]];
             }
 
-            // Fill red (taken) up to target percentage
-            while (takenSet.size < targetTaken && pool.length > 0) {
-                takenSet.add(pool.pop());
-            }
+            const taken = pool.slice(0, targetTaken).sort((a, b) => a - b);
+            const remaining = pool.slice(targetTaken);
+            const pendingCount = Math.min(remaining.length, safePct > 0 ? Math.min(3, Math.floor(Math.random() * 3) + 1) : 0);
+            const pending = remaining.slice(0, pendingCount).sort((a, b) => a - b);
 
-            // Add 1 to 3 scattered yellow (pending) if none exist or very few
-            const targetPending = Math.min(pool.length, Math.max(pendingSet.size, Math.min(3, Math.floor(Math.random() * 3) + 1)));
-            while (pendingSet.size < targetPending && pool.length > 0) {
-                pendingSet.add(pool.pop());
-            }
-
-            return {
-                taken: Array.from(takenSet).sort((a, b) => a - b),
-                pending: Array.from(pendingSet).sort((a, b) => a - b)
-            };
+            return { taken, pending };
         }
 
         async function loadRemoteState() {
@@ -1173,12 +1181,15 @@
                     if (Array.isArray(remote.cars)) state.cars = remote.cars;
                     if (Array.isArray(remote.orders)) state.orders = remote.orders;
                     if (Array.isArray(remote.accounts)) state.accounts = remote.accounts;
-                    localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
+                    if (Array.isArray(remote.notifications)) state.notifications = remote.notifications;
+                    localStorage.setItem('gf_ekub_v6', JSON.stringify(state));
                     renderCars(currentCat);
+                    renderNotifications();
                     if (document.getElementById('view-tickets').classList.contains('active')) renderMyTickets();
                     if (document.getElementById('adminDashboard').style.display === 'block') {
                         renderAdminCars();
                         renderAdminOrders();
+                        renderAdminNotifs();
                         renderAdminBanks();
                     }
                 }
@@ -1194,6 +1205,7 @@
                     cars: state.cars,
                     orders: state.orders,
                     accounts: state.accounts,
+                    notifications: state.notifications,
                     updatedAt: Date.now()
                 }
             };
@@ -1258,6 +1270,28 @@
             } catch (err) { console.error(err); }
         }
 
+        async function broadcastNotifToTelegram(notif) {
+            const caption =
+                `${notif.title}\n` +
+                (notif.carName ? `🚗 መኪና: ${notif.carName}\n` : '') +
+                `\n${notif.body}`;
+            try {
+                if (notif.img && notif.img.startsWith('data:')) {
+                    const formData = new FormData();
+                    formData.append('chat_id', CHANNEL_ID);
+                    formData.append('caption', caption);
+                    formData.append('photo', base64ToBlob(notif.img), 'notif.jpg');
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: formData });
+                } else {
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chat_id: CHANNEL_ID, text: caption })
+                    });
+                }
+            } catch (err) { console.error('Notif channel error:', err); }
+        }
+
         async function notifyUserTelegram(order, status) {
             if (!order.tgUserId) return;
             const msg = status === 'approved'
@@ -1310,20 +1344,27 @@
             { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
         ];
 
+        const defaultNotifs = [
+            { id: 'n1', title: '🏆 የ1ኛ ዙር አሸናፊ', carName: 'Toyota Hilux 2025', body: 'እንኳን ደስ አለዎት! አቶ አበበ ከበደ (ቲኬት #045) አሸናፊ ሆነዋል።', img: '', date: 'ዛሬ' },
+            { id: 'n2', title: '🎉 አዲስ መኪና ተለቋል', carName: 'Leopard 8 2025', body: 'Leopard 8 2025 Model እቁብ ተጀምሯል። አሁኑኑ ቲኬትዎን ይቁረጡ!', img: '', date: 'ዛሬ' }
+        ];
+
         let state = null;
-        try { state = JSON.parse(localStorage.getItem('gf_ekub_v5')); } catch (e) { state = null; }
+        try { state = JSON.parse(localStorage.getItem('gf_ekub_v6')); } catch (e) { state = null; }
 
         if (!state || !state.cars) {
             state = {
                 cars: defaultCars,
                 orders: [],
                 accounts: defaultAccounts,
+                notifications: defaultNotifs,
                 user: { name: '', phone: '' },
                 onboarded: false,
                 lang: 'am'
             };
         }
         if (!state.accounts) state.accounts = defaultAccounts;
+        if (!state.notifications) state.notifications = defaultNotifs;
 
         const currentTgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
         if (currentTgUser && !state.user.name) {
@@ -1331,7 +1372,7 @@
         }
 
         function saveState(syncCloud = true) {
-            localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v6', JSON.stringify(state));
             if (syncCloud) saveRemoteState();
         }
 
@@ -1481,6 +1522,24 @@
                     </div>
                 </div>`;
             }).join('');
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifList');
+            const badge = document.getElementById('notifCount');
+            badge.textContent = state.notifications.length;
+            if (state.notifications.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">ምንም ማሳወቂያ የለም።</p>`;
+                return;
+            }
+            list.innerHTML = state.notifications.map(n => `
+                <div class="ticket-item">
+                    <b style="color: var(--gold-bright);">${n.title}</b>
+                    ${n.carName ? `<div style="font-size:12px; color:var(--green); margin-top:2px;">🚗 ${n.carName}</div>` : ''}
+                    <p style="margin-top:4px; color:var(--text-muted);">${n.body}</p>
+                    ${n.img ? `<img src="${n.img}" class="ss-preview" alt="Notification image">` : ''}
+                </div>
+            `).join('');
         }
 
         function rateCar(id, r) {
@@ -1689,7 +1748,6 @@
             showToast('✅ ጥያቄው በተሳካ ሁኔታ ተልኳል!', 'green');
         }
 
-        // «ቲኬቶቼ» ውስጥ ውድቅ (rejected) የሆኑት እንዳይታዩ ተደርጓል
         function renderMyTickets() {
             const phone = document.getElementById('searchPhone').value.trim() || state.user.phone;
             const list = document.getElementById('myTicketsList');
@@ -1740,7 +1798,10 @@
             showToast('✅ መረጃዎ በትክክል ተቀምጧል!', 'green');
         }
 
-        function openNotifications() { document.getElementById('notifModal').classList.add('active'); }
+        function openNotifications() {
+            renderNotifications();
+            document.getElementById('notifModal').classList.add('active');
+        }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
         let adminClicks = 0;
@@ -1767,6 +1828,7 @@
                 document.getElementById('adminDashboard').style.display = 'block';
                 renderAdminCars();
                 renderAdminOrders();
+                renderAdminNotifs();
                 renderAdminBanks();
             } else {
                 showToast('የተሳሳተ የይለፍ ቃል!', 'red');
@@ -1778,10 +1840,12 @@
             btn.classList.add('active');
             document.getElementById('admin-cars').style.display = tab === 'cars' ? 'block' : 'none';
             document.getElementById('admin-orders').style.display = tab === 'orders' ? 'block' : 'none';
+            document.getElementById('admin-notifs').style.display = tab === 'notifs' ? 'block' : 'none';
             document.getElementById('admin-banks').style.display = tab === 'banks' ? 'block' : 'none';
         }
 
         let adminCarFileBase64 = '';
+        let adminNotifFileBase64 = '';
         let editingCarId = null;
 
         function previewAdminCarFile(input) {
@@ -1797,12 +1861,79 @@
             }
         }
 
+        function previewAdminNotifFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    adminNotifFileBase64 = e.target.result;
+                    const img = document.getElementById('aNotifPreview');
+                    img.src = adminNotifFileBase64;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function adminSendNotification() {
+            const title = document.getElementById('aNotifTitle').value.trim();
+            const carName = document.getElementById('aNotifCar').value.trim();
+            const body = document.getElementById('aNotifBody').value.trim();
+            if (!title || !body) return showToast('እባክዎ ርዕስ እና መልእክት ያስገቡ!', 'red');
+
+            const notif = {
+                id: 'n_' + Date.now(),
+                title,
+                carName,
+                body,
+                img: adminNotifFileBase64 || '',
+                date: new Date().toLocaleDateString()
+            };
+
+            state.notifications.unshift(notif);
+            saveState(true);
+            await broadcastNotifToTelegram(notif);
+
+            adminNotifFileBase64 = '';
+            document.getElementById('aNotifTitle').value = '';
+            document.getElementById('aNotifCar').value = '';
+            document.getElementById('aNotifBody').value = '';
+            document.getElementById('aNotifFile').value = '';
+            document.getElementById('aNotifPreview').style.display = 'none';
+
+            renderNotifications();
+            renderAdminNotifs();
+            showToast('✅ ኖቲፊኬሽኑ ተልኳልና ቴሌግራም ላይ ተፖስቷል!', 'green');
+        }
+
+        function renderAdminNotifs() {
+            const list = document.getElementById('adminNotifsList');
+            list.innerHTML = state.notifications.map(n => `
+                <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div>
+                        <b>${n.title}</b>
+                        <div style="font-size:11px; color:var(--text-muted);">${n.carName ? n.carName + ' • ' : ''}${n.date}</div>
+                    </div>
+                    <button type="button" class="btn btn-red" style="padding:6px 10px; font-size:11px;" onclick="requestDelete(() => deleteAdminNotif('${n.id}'))">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        async function deleteAdminNotif(id) {
+            state.notifications = state.notifications.filter(n => n.id !== id);
+            await saveRemoteState();
+            localStorage.setItem('gf_ekub_v6', JSON.stringify(state));
+            renderNotifications();
+            renderAdminNotifs();
+            showToast('ኖቲፊኬሽኑ ተሰርዟል!', 'red');
+        }
+
         async function adminPostCar() {
             const name = document.getElementById('aCarName').value.trim();
             if (!name) return showToast('የመኪና ስም ያስገቡ!', 'red');
             const imgSrc = adminCarFileBase64 || document.getElementById('aCarImg').value.trim() || 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80';
             const totalTickets = Number(document.getElementById('aCarTotalTickets').value) || 100;
             const pct = Number(document.getElementById('aCarPct').value) || 0;
+            const generated = generatePercentTickets(totalTickets, pct);
 
             if (editingCarId) {
                 const c = state.cars.find(x => x.id === editingCarId);
@@ -1816,15 +1947,13 @@
                     c.pct = pct;
                     c.participants = Number(document.getElementById('aCarUsers').value) || c.participants;
                     c.cat = document.getElementById('aCarCat').value;
-                    const generated = generatePercentTickets(totalTickets, pct, c.taken, c.pending);
                     c.taken = generated.taken;
                     c.pending = generated.pending;
                 }
                 editingCarId = null;
                 document.getElementById('aCarSaveBtn').textContent = 'መኪና ፖስት አድርግ';
-                showToast('✅ መኪናው በተሳካ ሁኔታ ተስተካክሏል!', 'green');
+                showToast(`✅ ተስተካክሏል! (${generated.taken.length} ቁጥሮች በቀይ ተይዘዋል)`, 'green');
             } else {
-                const generated = generatePercentTickets(totalTickets, pct, [], []);
                 const newCar = {
                     id: 'car_' + Date.now(),
                     name,
@@ -1842,7 +1971,7 @@
                 };
                 state.cars.unshift(newCar);
                 await sendCarToChannel(newCar);
-                showToast('✅ አዲስ መኪና በተሳካ ሁኔታ ተፖስቷል!', 'green');
+                showToast(`✅ ተፖስቷል! (${generated.taken.length} ቁጥሮች በቀይ ተይዘዋል)`, 'green');
             }
 
             adminCarFileBase64 = '';
@@ -1862,7 +1991,7 @@
                 <div class="ticket-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                     <div>
                         <b>${c.name}</b>
-                        <div style="font-size:11px; color:var(--text-muted);">${c.price.toLocaleString()} ብር • ${c.totalTickets || 100} እጣ • ${c.pct}% ተሸጧል</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${c.price.toLocaleString()} ብር • ${c.totalTickets || 100} እጣ • ${c.pct}% (${(c.taken||[]).length} ቀይ)</div>
                     </div>
                     <div style="display:flex; gap:6px;">
                         <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:11px;" onclick="editAdminCar('${c.id}')">Edit</button>
@@ -1891,7 +2020,7 @@
         async function deleteAdminCar(id) {
             state.cars = state.cars.filter(c => c.id !== id);
             await saveRemoteState();
-            localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v6', JSON.stringify(state));
             renderCars(currentCat);
             renderAdminCars();
             showToast('መኪናው ከሁሉም ሰው ተሰርዟል!', 'red');
@@ -1927,7 +2056,7 @@
         async function deleteAdminBank(id) {
             state.accounts = state.accounts.filter(a => a.id !== id);
             await saveRemoteState();
-            localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v6', JSON.stringify(state));
             renderAdminBanks();
             showToast('አካውንቱ ተሰርዟል!', 'red');
         }
@@ -1977,7 +2106,7 @@
         async function deleteAdminOrder(orderId) {
             state.orders = state.orders.filter(o => o.id !== orderId);
             await saveRemoteState();
-            localStorage.setItem('gf_ekub_v5', JSON.stringify(state));
+            localStorage.setItem('gf_ekub_v6', JSON.stringify(state));
             renderAdminOrders();
             showToast('ጥያቄው ከሁሉም ሰው ተሰርዟል!', 'red');
         }
@@ -2000,6 +2129,7 @@
         }
 
         changeLanguage(currentLang);
+        renderNotifications();
         loadRemoteState();
         setInterval(loadRemoteState, 5000);
     </script>
