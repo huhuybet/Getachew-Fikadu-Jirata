@@ -804,14 +804,14 @@
 
         <div class="onboard-card" id="onboardStepContact" style="display:none;">
             <div style="font-size:44px; margin-bottom:10px;">📱</div>
-            <h3 style="color:var(--gold-bright); margin-bottom:8px;">ስልክ ቁጥር ያረጋግጡ</h3>
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">ከቴሌግራም ጋር ለመገናኘትና ቲኬትዎን ለመያዝ ስልክ ቁጥርዎን ያጋሩ።</p>
+            <h3 style="color:var(--gold-bright); margin-bottom:8px;" data-i18n="verify_phone">ስልክ ቁጥር ያረጋግጡ</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;" data-i18n="verify_phone_sub">ከቴሌግራም ጋር ለመገናኘትና ቲኬትዎን ለመያዝ ስልክ ቁጥርዎን ያጋሩ።</p>
             <button class="btn btn-full" style="margin-bottom:10px;" onclick="shareTelegramContact()">📲 Share Contact</button>
-            <div style="font-size:11px; color:var(--text-muted); margin:10px 0;">ወይም በእጅ ያስገቡ</div>
+            <div style="font-size:11px; color:var(--text-muted); margin:10px 0;" data-i18n="or_manual">ወይም በእጅ ያስገቡ</div>
             <input type="text" id="onboardName" class="form-input" placeholder="ሙሉ ስም" style="margin-bottom:8px;">
             <input type="tel" id="onboardPhone" class="form-input" maxlength="10" placeholder="09XXXXXXXX"
                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" style="margin-bottom:12px;">
-            <button class="btn btn-green btn-full" onclick="finishOnboardingManual()">ቀጥል</button>
+            <button class="btn btn-green btn-full" onclick="finishOnboardingManual()" data-i18n="continue">ቀጥል</button>
         </div>
     </div>
 
@@ -907,7 +907,7 @@
     <div class="modal-overlay" id="notifModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>🔔 ማሳወቂያዎች</h3>
+                <h3 data-i18n="notif_title">🔔 ማሳወቂያዎች</h3>
                 <button class="close-btn" onclick="closeModal('notifModal')">×</button>
             </div>
             <div id="notifList"></div>
@@ -927,6 +927,7 @@
                     <div>
                         <small style="color:var(--text-muted);" data-i18n="ticket_qty">የቲኬት ብዛት</small>
                         <div class="price-tag" id="calcTotal">8,000 ብር</div>
+                        <small id="freeTicketBadge" style="color:var(--green); font-weight:700; display:none;"></small>
                     </div>
                     <div class="qty-controls">
                         <button type="button" class="qty-btn" onclick="changeQty(-1)">-</button>
@@ -946,16 +947,17 @@
                 <div class="ticket-grid" id="ticketGrid"></div>
 
                 <div style="display:flex; gap:10px;">
-                    <button type="button" class="btn btn-secondary" style="flex:1;" onclick="autoPick()">⚡ ፈጣን ምርጫ</button>
+                    <button type="button" class="btn btn-secondary" style="flex:1;" onclick="autoPick()" data-i18n="auto_pick">⚡ ፈጣን ምርጫ</button>
                     <button type="button" class="btn" style="flex:2;" onclick="goToStep2()" data-i18n="finish_continue">ጨርስና ቀጥል</button>
                 </div>
             </div>
 
             <div id="step2" style="display:none;">
                 <div class="bank-card">
-                    <div class="bank-row"><span>መኪና:</span> <b id="confCarName"></b></div>
-                    <div class="bank-row"><span>የተመረጡ ቁጥሮች:</span> <b id="confNums" style="color:var(--green);"></b></div>
-                    <div class="bank-row"><span>ጠቅላላ ዋጋ:</span> <b id="confPrice" style="color:var(--gold-bright);"></b></div>
+                    <div class="bank-row"><span data-i18n="lbl_car">መኪና:</span> <b id="confCarName"></b></div>
+                    <div class="bank-row"><span data-i18n="lbl_nums">የተመረጡ ቁጥሮች:</span> <b id="confNums" style="color:var(--green);"></b></div>
+                    <div class="bank-row" id="confFreeRow" style="display:none;"><span data-i18n="lbl_free">ነፃ ትኬት:</span> <b id="confFree" style="color:var(--green);"></b></div>
+                    <div class="bank-row"><span data-i18n="lbl_total">ጠቅላላ ዋጋ:</span> <b id="confPrice" style="color:var(--gold-bright);"></b></div>
                 </div>
                 <div class="form-group">
                     <label data-i18n="full_name">ሙሉ ስም</label>
@@ -996,12 +998,12 @@
             <div id="step4" style="display:none; text-align:center; padding: 14px 0;">
                 <div class="status-box-green">
                     <div style="font-size: 52px; margin-bottom: 10px;">✅</div>
-                    <h3 style="color:#6ee7b7; margin-bottom:8px; font-size:20px;">ጥያቄው በተሳካ ሁኔታ ተልኳል!</h3>
-                    <p style="font-size:13px; color:#d1fae5; line-height:1.6;">
+                    <h3 style="color:#6ee7b7; margin-bottom:8px; font-size:20px;" data-i18n="req_sent_title">ጥያቄው በተሳካ ሁኔታ ተልኳል!</h3>
+                    <p style="font-size:13px; color:#d1fae5; line-height:1.6;" data-i18n="req_sent_sub">
                         ስክሪንሹትዎ ተልኳል። በአድሚን እስከሚረጋገጥ እስከ 24 ሰዓት ሊፈጅ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።
                     </p>
                 </div>
-                <button type="button" class="btn btn-green btn-full" onclick="closeModal('buyModal')">እሺ</button>
+                <button type="button" class="btn btn-green btn-full" onclick="closeModal('buyModal')" data-i18n="ok">እሺ</button>
             </div>
         </div>
     </div>
@@ -1041,10 +1043,10 @@
                         <img id="aCarPreview" class="ss-preview" style="display:none;" alt="Car preview">
                     </div>
                     <div class="form-group"><label>የቲኬት ዋጋ (ብር)</label><input type="number" id="aCarPrice" class="form-input" value="8000"></div>
-                    <div class="form-group"><label>የቲኬት ብዛት (ጠቅላላ እጣ)</label><input type="number" id="aCarTotalTickets" class="form-input" value="100"></div>
+                    <div class="form-group"><label>የቲኬት ብዛት (ጠቅላላ እጣ)</label><input type="number" id="aCarTotalTickets" class="form-input" value="100" oninput="autoCalcParticipants()"></div>
                     <div class="form-group"><label>ቀሪ ቀናት</label><input type="number" id="aCarDays" class="form-input" value="5"></div>
-                    <div class="form-group"><label>የተሸጠ % (በትክክል ቀይ ያደርጋል)</label><input type="number" id="aCarPct" class="form-input" value="20"></div>
-                    <div class="form-group"><label>ተሳታፊዎች</label><input type="number" id="aCarUsers" class="form-input" value="120"></div>
+                    <div class="form-group"><label>የተሸጠ % (በትክክል ቀይ ያደርጋል)</label><input type="number" id="aCarPct" class="form-input" value="20" oninput="autoCalcParticipants()"></div>
+                    <div class="form-group"><label>ተሳታፊዎች (አውቶማቲክ ስሌት)</label><input type="number" id="aCarUsers" class="form-input" value="20" readonly></div>
                     <div class="form-group">
                         <label>ምድብ</label>
                         <select id="aCarCat" class="form-input">
@@ -1064,7 +1066,7 @@
                     <div id="adminOrdersList"></div>
                 </div>
 
-                <!-- Announcements / Broadcast Tab (Direct to Telegram Start Chat & Channel) -->
+                <!-- Announcements Tab -->
                 <div id="admin-notifs" style="display:none;">
                     <div class="form-group">
                         <label>ርዕስ (ምሳሌ፡ አዲስ መኪና / አሸናፊ)</label>
@@ -1129,6 +1131,13 @@
         const tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
 
+        // Auto-calculate participants from totalTickets and pct
+        function autoCalcParticipants() {
+            const total = Math.max(0, Number(document.getElementById('aCarTotalTickets').value) || 0);
+            const pct = Math.min(100, Math.max(0, Number(document.getElementById('aCarPct').value) || 0));
+            document.getElementById('aCarUsers').value = Math.round((total * pct) / 100);
+        }
+
         function showToast(msg, type = 'green') {
             const t = document.getElementById('statusToast');
             t.textContent = msg;
@@ -1146,7 +1155,6 @@
             return new Blob([uInt8Array], { type: contentType });
         }
 
-        // Exact percentage calculator: e.g., 100 tickets & 20% => EXACTLY 20 red (taken) scattered randomly
         function generatePercentTickets(totalTickets, pct) {
             const total = Math.max(1, Number(totalTickets) || 100);
             const safePct = Math.min(100, Math.max(0, Number(pct) || 0));
@@ -1167,7 +1175,6 @@
             return { taken, pending };
         }
 
-        // Auto-fix any car (like Leopard 8) whose taken list is empty or doesn't match its percentage
         function ensurePercentTickets() {
             let changed = false;
             state.cars.forEach(car => {
@@ -1249,10 +1256,11 @@
         }
 
         async function sendOrderToChannel(order) {
+            const freeText = order.freeTickets > 0 ? `\n🎁 ነፃ ትኬት: ${order.freeTickets}` : '';
             const caption =
                 `🆕 አዲስ የቲኬት ጥያቄ!\n\n` +
                 `🚗 መኪና: ${order.carName}\n` +
-                `🔢 ቁጥሮች: #${order.nums.join(', #')}\n` +
+                `🔢 ቁጥሮች: #${order.nums.join(', #')}${freeText}\n` +
                 `💰 ጠቅላላ: ${order.total.toLocaleString()} ብር\n` +
                 `👤 ስም: ${order.name}\n` +
                 `📞 ስልክ: ${order.phone}\n` +
@@ -1293,7 +1301,6 @@
             } catch (err) { console.error(err); }
         }
 
-        // Send announcement to Channel AND every user's Telegram Start Chat
         async function broadcastNotifToTelegram(notif) {
             const caption =
                 `${notif.title}\n` +
@@ -1344,7 +1351,7 @@
                 totalTickets: 100,
                 daysLeft: 5,
                 pct: 20,
-                participants: 420,
+                participants: 20,
                 cat: 'popular',
                 rating: 5,
                 taken: [3, 9, 14, 19, 24, 28, 33, 39, 44, 49, 53, 58, 62, 67, 71, 76, 82, 88, 93, 98],
@@ -1359,7 +1366,7 @@
                 totalTickets: 100,
                 daysLeft: 12,
                 pct: 28,
-                participants: 215,
+                participants: 28,
                 cat: 'new',
                 rating: 4,
                 taken: [],
@@ -1372,7 +1379,6 @@
             { id: 'acc2', bank: 'Telebirr (ቴሌብር)', number: '0946161962', owner: 'Getachew Fikadu' }
         ];
 
-        // ኖቲፊኬሽን ምልክት ውስጥ የነበሩ ነባር መልእክቶች ተሰርዘዋል (ባዶ ነው)
         let state = null;
         try { state = JSON.parse(localStorage.getItem('gf_ekub_v7')); } catch (e) { state = null; }
 
@@ -1434,7 +1440,7 @@
                     document.getElementById('onboarding').style.display = 'none';
                 });
             } else {
-                showToast('እባክዎ ስም እና ስልክ ቁጥር ከታች ያስገቡ!', 'red');
+                showToast(t('err_manual_contact'), 'red');
             }
         }
 
@@ -1442,7 +1448,7 @@
             const name = document.getElementById('onboardName').value.trim();
             const phone = document.getElementById('onboardPhone').value.trim();
             if (!name || !/^(09|07)\d{8}$/.test(phone)) {
-                return showToast('እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!', 'red');
+                return showToast(t('err_phone_name'), 'red');
             }
             state.user = { name, phone };
             state.onboarded = true;
@@ -1450,6 +1456,7 @@
             document.getElementById('onboarding').style.display = 'none';
         }
 
+        // Complete translations for Amharic, Afaan Oromo, and English
         const i18n = {
             am: {
                 cat_all: 'ሁሉም', cat_popular: 'ተወዳጅ', cat_new: 'አዲስ',
@@ -1457,9 +1464,26 @@
                 my_tickets_title: 'ቲኬቶቼ', full_name: 'ሙሉ ስም', phone_number: 'ስልክ ቁጥር',
                 save: 'መረጃ አስቀምጥ', ticket_qty: 'የቲኬት ብዛት',
                 leg_free: 'ያልተያዘ', leg_sel: 'የተመረጠ', leg_taken: 'የተያዘ',
-                finish_continue: 'ጨርስና ቀጥል', back: 'ተመለስ', continue: 'ቀጥል',
+                auto_pick: '⚡ ፈጣን ምርጫ', finish_continue: 'ጨርስና ቀጥል',
+                back: 'ተመለስ', continue: 'ቀጥል', ok: 'እሺ',
                 pay_info: 'የክፍያ አካውንቶች', sender_acc: 'ገንዘብ የላኩበት ቁጥር (ቁጥር ብቻ)',
-                upload_ss: 'የክፍያ ማረጋገጫ ስክሪንሹት (ግዴታ ነው)', send_req: 'ጥያቄ ላክ', buy_btn: 'ቲኬት ይግዙ'
+                upload_ss: 'የክፍያ ማረጋገጫ ስክሪንሹት (ግዴታ ነው)', send_req: 'ጥያቄ ላክ', buy_btn: 'ቲኬት ይግዙ',
+                badge_popular: '⭐ ተመራጭ', badge_new: '✨ አዲስ',
+                days: 'ቀናት', hours: 'ሰዓት', mins: 'ደቂቃ', secs: 'ሰከንድ',
+                sold: 'ተሽጧል', participants: 'ተሳታፊዎች', per_ticket: 'የአንድ ቲኬት ዋጋ',
+                currency: 'ብር', copy: 'ኮፒ', copied: 'ኮፒ ተደርጓል',
+                notif_title: '🔔 ማሳወቂያዎች', no_notif: 'ምንም ማሳወቂያ የለም።',
+                no_tickets: 'ምንም ቲኬት አልተገኘም።', status_approved: '✅ ጸድቋል', status_pending: '⏳ በመጠባበቅ ላይ',
+                verify_phone: 'ስልክ ቁጥር ያረጋግጡ', verify_phone_sub: 'ከቴሌግራም ጋር ለመገናኘትና ቲኬትዎን ለመያዝ ስልክ ቁጥርዎን ያጋሩ።',
+                or_manual: 'ወይም በእጅ ያስገቡ',
+                lbl_car: 'መኪና:', lbl_nums: 'የተመረጡ ቁጥሮች:', lbl_free: 'ነፃ ትኬት:', lbl_total: 'ጠቅላላ ዋጋ:',
+                req_sent_title: 'ጥያቄው በተሳካ ሁኔታ ተልኳል!',
+                req_sent_sub: 'ስክሪንሹትዎ ተልኳል። በአድሚን እስከሚረጋገጥ እስከ 24 ሰዓት ሊፈጅ ይችላል፣ እባክዎ ትንሽ ይጠብቁ።',
+                free_badge: '🎁 {n} ነፃ ትኬት አግኝተዋል!',
+                select_more: 'እባክዎ {n} ተጨማሪ ቁጥር ይምረጡ',
+                enough_selected: '✅ በቂ ቁጥሮች መርጠዋል! «ጨርስና ቀጥል» ይጫኑ',
+                err_phone_name: 'እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!',
+                err_manual_contact: 'እባክዎ ስም እና ስልክ ቁጥር ከታች ያስገቡ!'
             },
             om: {
                 cat_all: 'Hunda', cat_popular: 'Jaalatamaa', cat_new: 'Haaraa',
@@ -1467,9 +1491,26 @@
                 my_tickets_title: 'Tikkeettii Koo', full_name: 'Maqaa Guutuu', phone_number: 'Lakkoofsa Bilbilaa',
                 save: 'Olkaa\'i', ticket_qty: 'Baay\'ina Tikkeettii',
                 leg_free: 'Hin qabamne', leg_sel: 'Filatame', leg_taken: 'Qabameera',
-                finish_continue: 'Xumuriitii Itti Fufi', back: 'Deebi\'i', continue: 'Itti Fufi',
-                pay_info: 'Herrega Kaffaltii', sender_acc: 'Lakkoofsa irraa ergame',
-                upload_ss: 'Iskiriinshuutii Kaffaltii (Dirqama)', send_req: 'Gaaffii Ergi', buy_btn: 'Tikkeettii Biti'
+                auto_pick: '⚡ Filannoo Ariifataa', finish_continue: 'Xumuriitii Itti Fufi',
+                back: 'Deebi\'i', continue: 'Itti Fufi', ok: 'Tole',
+                pay_info: 'Herrega Kaffaltii', sender_acc: 'Lakkoofsa irraa ergame (Lakkoofsa qofa)',
+                upload_ss: 'Iskiriinshuutii Kaffaltii (Dirqama)', send_req: 'Gaaffii Ergi', buy_btn: 'Tikkeettii Biti',
+                badge_popular: '⭐ Filatamaa', badge_new: '✨ Haaraa',
+                days: 'Guyyaa', hours: 'Sa\'aatii', mins: 'Daqiiqaa', secs: 'Sakondii',
+                sold: 'Gurgurameera', participants: 'Hirmaattota', per_ticket: 'Gatii tikkeettii tokkoo',
+                currency: 'Birrii', copy: 'Koppii', copied: 'Koppii ta\'eera',
+                notif_title: '🔔 Beeksisawwan', no_notif: 'Beeksisni hin jiru.',
+                no_tickets: 'Tikkeettiin hin argamne.', status_approved: '✅ Mirkanaa\'eera', status_pending: '⏳ Eeggachaa jira',
+                verify_phone: 'Lakkoofsa Bilbilaa Mirkaneessi', verify_phone_sub: 'Telegiraamii waliin walqunnamuuf lakkoofsa bilbilaa keessan qoodaa.',
+                or_manual: 'Yookiin harkaan galchaa',
+                lbl_car: 'Konkolaataa:', lbl_nums: 'Lakkoofsota filataman:', lbl_free: 'Tikkeettii Bilisaa:', lbl_total: 'Gatii Waliigalaa:',
+                req_sent_title: 'Gaaffiin keessan milkaa\'inaan ergameera!',
+                req_sent_sub: 'Iskiriinshuutiin ergameera. Hanga adimin mirkaneessutti hanga sa\'aatii 24 fudhachuu danda\'a, obsaan eegaa.',
+                free_badge: '🎁 Tikkeettii {n} bilisaan argattaniittu!',
+                select_more: 'Maaloo lakkoofsa dabalataa {n} filadhaa',
+                enough_selected: '✅ Lakkoofsi ga\'aan filatameera! «Xumuriitii Itti Fufi» tuqaa',
+                err_phone_name: 'Maaloo maqaa guutuu fi lakkoofsa bilbilaa dijiitii 10 (09/07...) galchaa!',
+                err_manual_contact: 'Maaloo maqaa fi lakkoofsa bilbilaa armaan gaditti galchaa!'
             },
             en: {
                 cat_all: 'All', cat_popular: 'Popular', cat_new: 'New',
@@ -1477,22 +1518,47 @@
                 my_tickets_title: 'My Tickets', full_name: 'Full Name', phone_number: 'Phone Number',
                 save: 'Save Info', ticket_qty: 'Ticket Quantity',
                 leg_free: 'Available', leg_sel: 'Selected', leg_taken: 'Taken',
-                finish_continue: 'Finish & Continue', back: 'Back', continue: 'Continue',
+                auto_pick: '⚡ Quick Pick', finish_continue: 'Finish & Continue',
+                back: 'Back', continue: 'Continue', ok: 'OK',
                 pay_info: 'Payment Accounts', sender_acc: 'Sender Number (Numbers only)',
-                upload_ss: 'Payment Screenshot (Required)', send_req: 'Submit Request', buy_btn: 'Buy Ticket'
+                upload_ss: 'Payment Screenshot (Required)', send_req: 'Submit Request', buy_btn: 'Buy Ticket',
+                badge_popular: '⭐ Featured', badge_new: '✨ New',
+                days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs',
+                sold: 'Sold', participants: 'Participants', per_ticket: 'Price per ticket',
+                currency: 'ETB', copy: 'Copy', copied: 'Copied',
+                notif_title: '🔔 Notifications', no_notif: 'No notifications yet.',
+                no_tickets: 'No tickets found.', status_approved: '✅ Approved', status_pending: '⏳ Pending',
+                verify_phone: 'Verify Phone Number', verify_phone_sub: 'Share your phone number to connect with Telegram and hold your tickets.',
+                or_manual: 'Or enter manually',
+                lbl_car: 'Car:', lbl_nums: 'Selected Numbers:', lbl_free: 'Free Ticket:', lbl_total: 'Total Price:',
+                req_sent_title: 'Request Submitted Successfully!',
+                req_sent_sub: 'Your screenshot has been sent. Please wait up to 24 hours for admin verification.',
+                free_badge: '🎁 You got {n} free ticket(s)!',
+                select_more: 'Please select {n} more number(s)',
+                enough_selected: '✅ Enough numbers selected! Tap Finish & Continue',
+                err_phone_name: 'Please enter your full name and a 10-digit phone number (09/07...)!',
+                err_manual_contact: 'Please enter your name and phone number below!'
             }
         };
 
         let currentLang = state.lang || 'am';
+        function t(key) {
+            return (i18n[currentLang] && i18n[currentLang][key]) || i18n.am[key] || key;
+        }
+
         function changeLanguage(lang) {
             currentLang = lang;
             state.lang = lang;
+            document.documentElement.lang = lang;
             saveState(false);
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (i18n[lang][key]) el.textContent = i18n[lang][key];
+                if (i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
             });
             renderCars(currentCat);
+            renderNotifications();
+            if (document.getElementById('view-tickets').classList.contains('active')) renderMyTickets();
+            if (document.getElementById('buyModal').classList.contains('active') && activeCar) updateQtyUI();
         }
 
         function switchView(viewName, btn) {
@@ -1512,21 +1578,26 @@
             renderCars(cat);
         }
 
+        // Featured (popular) cars ALWAYS appear FIRST when viewing 'all'
         function renderCars(cat) {
             const list = document.getElementById('carsList');
-            const filtered = cat === 'all' ? state.cars : state.cars.filter(c => c.cat === cat);
+            let filtered = cat === 'all' ? [...state.cars] : state.cars.filter(c => c.cat === cat);
+            if (cat === 'all') {
+                filtered.sort((a, b) => (a.cat === 'popular' ? 0 : 1) - (b.cat === 'popular' ? 0 : 1));
+            }
             list.innerHTML = filtered.map((car, idx) => {
                 let stars = '';
                 for (let i = 1; i <= 5; i++) {
                     stars += `<span class="${i <= car.rating ? 'filled' : ''}" onclick="rateCar('${car.id}', ${i})">★</span>`;
                 }
                 const d = Math.max(0, car.daysLeft - 1);
-                const cardCls = idx === 0 ? 'hero-card' : 'car-card';
+                const cardCls = (idx === 0 || car.cat === 'popular') ? 'hero-card' : 'car-card';
+                const badgeTxt = car.cat === 'popular' ? t('badge_popular') : t('badge_new');
                 return `
                 <div class="${cardCls}">
                     <div class="hero-img-wrap">
                         <img src="${car.img}" class="car-img" alt="${car.name}">
-                        <span class="badge-top-left">${car.cat === 'popular' ? '⭐ ተመራጭ' : '✨ አዲስ'}</span>
+                        <span class="badge-top-left">${badgeTxt}</span>
                         <div class="top-right-overlay">
                             <div class="stars-overlay">${stars}</div>
                         </div>
@@ -1535,21 +1606,21 @@
                         <div class="car-title">${car.name}</div>
                         <div class="car-subtitle">${car.sub}</div>
                         <div class="countdown-box">
-                            <div class="cd-item"><b>0${d}</b><span>ቀናት</span></div>
-                            <div class="cd-item"><b>23</b><span>ሰዓት</span></div>
-                            <div class="cd-item"><b>59</b><span>ደቂቃ</span></div>
-                            <div class="cd-item"><b>45</b><span>ሰከንድ</span></div>
+                            <div class="cd-item"><b>0${d}</b><span>${t('days')}</span></div>
+                            <div class="cd-item"><b>23</b><span>${t('hours')}</span></div>
+                            <div class="cd-item"><b>59</b><span>${t('mins')}</span></div>
+                            <div class="cd-item"><b>45</b><span>${t('secs')}</span></div>
                         </div>
                         <div class="progress-info">
-                            <span class="pct">${car.pct}% ተሽጧል</span>
-                            <span class="users">👥 ${car.participants} ተሳታፊዎች</span>
+                            <span class="pct">${car.pct}% ${t('sold')}</span>
+                            <span class="users">👥 ${car.participants} ${t('participants')}</span>
                         </div>
                         <div class="progress-track">
                             <div class="progress-fill" style="width:${car.pct}%"></div>
                         </div>
                         <div class="car-footer">
-                            <div class="price-tag">${car.price.toLocaleString()} ብር <small>የአንድ ቲኬት ዋጋ</small></div>
-                            <button type="button" class="btn" onclick="openBuyModal('${car.id}')">${i18n[currentLang].buy_btn}</button>
+                            <div class="price-tag">${car.price.toLocaleString()} ${t('currency')} <small>${t('per_ticket')}</small></div>
+                            <button type="button" class="btn" onclick="openBuyModal('${car.id}')">${t('buy_btn')}</button>
                         </div>
                     </div>
                 </div>`;
@@ -1563,7 +1634,7 @@
             badge.textContent = count;
             badge.style.display = count > 0 ? 'inline-block' : 'none';
             if (count === 0) {
-                list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">ምንም ማሳወቂያ የለም።</p>`;
+                list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">${t('no_notif')}</p>`;
                 return;
             }
             list.innerHTML = state.notifications.map(n => `
@@ -1619,17 +1690,34 @@
             }
         }
 
+        // Buy 4, Get 1 Free calculation
+        function calcPricing(qty, unitPrice) {
+            const freeTickets = Math.floor(qty / 4);
+            const paidQty = qty - freeTickets;
+            return { freeTickets, paidQty, total: paidQty * unitPrice };
+        }
+
         function updateQtyUI() {
+            const pricing = calcPricing(selectedQty, activeCar.price);
             document.getElementById('qtyVal').textContent = selectedQty;
-            document.getElementById('calcTotal').textContent = (selectedQty * activeCar.price).toLocaleString() + ' ብር';
+            document.getElementById('calcTotal').textContent = pricing.total.toLocaleString() + ' ' + t('currency');
+
+            const badge = document.getElementById('freeTicketBadge');
+            if (pricing.freeTickets > 0) {
+                badge.style.display = 'block';
+                badge.textContent = t('free_badge').replace('{n}', pricing.freeTickets);
+            } else {
+                badge.style.display = 'none';
+            }
+
             const rem = selectedQty - selectedNums.length;
             const hint = document.getElementById('selectionHint');
             if (rem > 0) {
                 hint.style.color = '#e0b84c';
-                hint.textContent = `እባክዎ ${rem} ተጨማሪ ቁጥር ይምረጡ`;
+                hint.textContent = t('select_more').replace('{n}', rem);
             } else {
                 hint.style.color = '#10b981';
-                hint.textContent = `✅ በቂ ቁጥሮች መርጠዋል! «ጨርስና ቀጥል» ይጫኑ`;
+                hint.textContent = t('enough_selected');
             }
         }
 
@@ -1684,12 +1772,20 @@
         function goToStep2() {
             if (!activeCar) return;
             if (selectedNums.length < selectedQty) {
-                showToast(`እባክዎ ${selectedQty - selectedNums.length} ተጨማሪ ቁጥር ይምረጡ`, 'red');
+                showToast(t('select_more').replace('{n}', selectedQty - selectedNums.length), 'red');
                 return;
             }
+            const pricing = calcPricing(selectedQty, activeCar.price);
             document.getElementById('confCarName').textContent = activeCar.name;
             document.getElementById('confNums').textContent = selectedNums.map(n => '#' + n).join(', ');
-            document.getElementById('confPrice').textContent = (selectedQty * activeCar.price).toLocaleString() + ' ብር';
+            document.getElementById('confPrice').textContent = pricing.total.toLocaleString() + ' ' + t('currency');
+            const freeRow = document.getElementById('confFreeRow');
+            if (pricing.freeTickets > 0) {
+                freeRow.style.display = 'flex';
+                document.getElementById('confFree').textContent = `${pricing.freeTickets} (${t('lbl_free')})`;
+            } else {
+                freeRow.style.display = 'none';
+            }
             document.getElementById('buyName').value = state.user.name || '';
             document.getElementById('buyPhone').value = state.user.phone || '';
             showStep(2);
@@ -1701,7 +1797,7 @@
             const name = document.getElementById('buyName').value.trim();
             const phone = document.getElementById('buyPhone').value.trim();
             if (!name || !/^(09|07)\d{8}$/.test(phone)) {
-                showToast('እባክዎ ሙሉ ስም እና 10 አሃዝ ስልክ ቁጥር (09/07...) ያስገቡ!', 'red');
+                showToast(t('err_phone_name'), 'red');
                 return;
             }
             state.user = { name, phone };
@@ -1718,16 +1814,16 @@
                         <span style="color:var(--text-muted); font-size:11px;">${acc.bank}</span><br>
                         <b>${acc.number}</b> <small style="color:var(--text-muted);">(${acc.owner})</small>
                     </div>
-                    <button type="button" class="copy-btn" onclick="copyText('${acc.number}')">ኮፒ</button>
+                    <button type="button" class="copy-btn" onclick="copyText('${acc.number}')">${t('copy')}</button>
                 </div>
             `).join('');
         }
 
         function copyText(txt) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(txt).then(() => showToast('ኮፒ ተደርጓል: ' + txt, 'green'));
+                navigator.clipboard.writeText(txt).then(() => showToast(`${t('copied')}: ${txt}`, 'green'));
             } else {
-                showToast('ኮፒ: ' + txt, 'green');
+                showToast(`${t('copied')}: ${txt}`, 'green');
             }
         }
 
@@ -1747,24 +1843,26 @@
         async function submitOrder() {
             const sender = document.getElementById('senderAcc').value.trim();
             if (!sender || !/^[0-9]+$/.test(sender)) {
-                showToast('እባክዎ ገንዘብ የላኩበትን ቁጥር ብቻ ያስገቡ!', 'red');
+                showToast(t('sender_acc'), 'red');
                 return;
             }
             if (!currentScreenshotBase64) {
-                showToast('እባክዎ መጀመሪያ የክፍያ ስክሪንሹት ፎቶ ይምረጡ!', 'red');
+                showToast(t('upload_ss'), 'red');
                 return;
             }
 
             const btn = document.getElementById('submitOrderBtn');
             btn.disabled = true;
-            btn.textContent = 'እየተላከ ነው...';
+            btn.textContent = '...';
 
+            const pricing = calcPricing(selectedQty, activeCar.price);
             const order = {
                 id: 'ORD-' + Date.now(),
                 carId: activeCar.id,
                 carName: activeCar.name,
                 nums: [...selectedNums],
-                total: selectedQty * activeCar.price,
+                freeTickets: pricing.freeTickets,
+                total: pricing.total,
                 name: state.user.name,
                 phone: state.user.phone,
                 sender: sender,
@@ -1782,10 +1880,10 @@
             await sendOrderToChannel(order);
 
             btn.disabled = false;
-            btn.textContent = i18n[currentLang].send_req;
+            btn.textContent = t('send_req');
             renderCars(currentCat);
             showStep(4);
-            showToast('✅ ጥያቄው በተሳካ ሁኔታ ተልኳል!', 'green');
+            showToast(t('req_sent_title'), 'green');
         }
 
         function renderMyTickets() {
@@ -1799,21 +1897,21 @@
             document.getElementById('statTotal').textContent = myOrders.length;
 
             if (myOrders.length === 0) {
-                list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">ምንም ቲኬት አልተገኘም።</p>`;
+                list.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">${t('no_tickets')}</p>`;
                 return;
             }
 
             list.innerHTML = myOrders.map(o => {
                 const boxClass = o.status === 'approved' ? 'status-box-green' : 'ticket-item';
-                const statusLabel = o.status === 'approved' ? '✅ ጸድቋል' : '⏳ በመጠባበቅ ላይ';
+                const statusLabel = o.status === 'approved' ? t('status_approved') : t('status_pending');
                 return `
                 <div class="${boxClass}">
                     <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
                         <b>${o.carName}</b>
                         <span style="font-weight:800;">${statusLabel}</span>
                     </div>
-                    <p>ቁጥሮች: <b style="color:var(--gold-bright);">${o.nums.map(n=>'#'+n).join(', ')}</b></p>
-                    <p style="opacity:0.85; margin-top:4px;">ዋጋ: ${o.total.toLocaleString()} ብር | ቀን: ${o.date}</p>
+                    <p>${t('lbl_nums')} <b style="color:var(--gold-bright);">${o.nums.map(n=>'#'+n).join(', ')}</b></p>
+                    <p style="opacity:0.85; margin-top:4px;">${t('lbl_total')} ${o.total.toLocaleString()} ${t('currency')} | ${o.date}</p>
                 </div>`;
             }).join('');
         }
@@ -1821,21 +1919,21 @@
         function loadProfile() {
             document.getElementById('userNameInput').value = state.user.name || '';
             document.getElementById('userPhoneInput').value = state.user.phone || '';
-            document.getElementById('profileName').textContent = state.user.name || 'ተጠቃሚ';
-            document.getElementById('profilePhone').textContent = state.user.phone || 'ስልክ አልተመዘገበም';
+            document.getElementById('profileName').textContent = state.user.name || '-';
+            document.getElementById('profilePhone').textContent = state.user.phone || '-';
         }
 
         function saveProfile() {
             const name = document.getElementById('userNameInput').value.trim();
             const phone = document.getElementById('userPhoneInput').value.trim();
             if (phone && !/^(09|07)\d{8}$/.test(phone)) {
-                return showToast('ስልክ ቁጥር በ09 ወይም 07 ተጀምሮ 10 አሃዝ መሆን አለበት!', 'red');
+                return showToast(t('err_phone_name'), 'red');
             }
             state.user.name = name;
             state.user.phone = phone;
             saveState(false);
             loadProfile();
-            showToast('✅ መረጃዎ በትክክል ተቀምጧል!', 'green');
+            showToast('✅ ' + t('save'), 'green');
         }
 
         function openNotifications() {
@@ -1866,6 +1964,7 @@
             if (p === '1962' || p === '4616') {
                 document.getElementById('adminLoginView').style.display = 'none';
                 document.getElementById('adminDashboard').style.display = 'block';
+                autoCalcParticipants();
                 renderAdminCars();
                 renderAdminOrders();
                 renderAdminNotifs();
@@ -1973,6 +2072,7 @@
             const imgSrc = adminCarFileBase64 || document.getElementById('aCarImg').value.trim() || 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80';
             const totalTickets = Number(document.getElementById('aCarTotalTickets').value) || 100;
             const pct = Number(document.getElementById('aCarPct').value) || 0;
+            const participants = Math.round((totalTickets * pct) / 100);
             const generated = generatePercentTickets(totalTickets, pct);
 
             if (editingCarId) {
@@ -1985,14 +2085,14 @@
                     c.totalTickets = totalTickets;
                     c.daysLeft = Number(document.getElementById('aCarDays').value) || c.daysLeft;
                     c.pct = pct;
-                    c.participants = Number(document.getElementById('aCarUsers').value) || c.participants;
+                    c.participants = participants;
                     c.cat = document.getElementById('aCarCat').value;
                     c.taken = generated.taken;
                     c.pending = generated.pending;
                 }
                 editingCarId = null;
                 document.getElementById('aCarSaveBtn').textContent = 'መኪና ፖስት አድርግ';
-                showToast(`✅ ተስተካክሏል! (${generated.taken.length} ቁጥሮች በቀይ ተይዘዋል)`, 'green');
+                showToast(`✅ ተስተካክሏል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             } else {
                 const newCar = {
                     id: 'car_' + Date.now(),
@@ -2003,7 +2103,7 @@
                     totalTickets: totalTickets,
                     daysLeft: Number(document.getElementById('aCarDays').value) || 5,
                     pct: pct,
-                    participants: Number(document.getElementById('aCarUsers').value) || 0,
+                    participants: participants,
                     cat: document.getElementById('aCarCat').value,
                     rating: 5,
                     taken: generated.taken,
@@ -2011,7 +2111,7 @@
                 };
                 state.cars.unshift(newCar);
                 await sendCarToChannel(newCar);
-                showToast(`✅ ተፖስቷል! (${generated.taken.length} ቁጥሮች በቀይ ተይዘዋል)`, 'green');
+                showToast(`✅ ተፖስቷል! (${generated.taken.length} ቀይ / ${participants} ተሳታፊ)`, 'green');
             }
 
             adminCarFileBase64 = '';
@@ -2052,7 +2152,7 @@
             document.getElementById('aCarTotalTickets').value = c.totalTickets || 100;
             document.getElementById('aCarDays').value = c.daysLeft;
             document.getElementById('aCarPct').value = c.pct;
-            document.getElementById('aCarUsers').value = c.participants;
+            autoCalcParticipants();
             document.getElementById('aCarCat').value = c.cat;
             document.getElementById('aCarSaveBtn').textContent = 'ማስተካከያውን አስቀምጥ';
         }
